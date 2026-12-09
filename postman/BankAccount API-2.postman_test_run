@@ -1,0 +1,580 @@
+{
+	"id": "bec197c1-1cf4-4894-9379-47e7ac7b73d3",
+	"name": "BankAccount API",
+	"timestamp": "2026-12-09T13:07:00.976Z",
+	"collection_id": "60801022-125ecd7e-c61c-4563-86e6-0cb486cd4149",
+	"folder_id": "60801022-a2dd8f2f-b0cb-4b6f-9232-f2f98a2d5e32",
+	"environment_id": "0",
+	"totalPass": 9,
+	"delay": 0,
+	"persist": true,
+	"status": "finished",
+	"startedAt": "2026-12-09T13:06:56.259Z",
+	"totalFail": 9,
+	"results": [
+		{
+			"id": "83e8ac43-b161-4341-a13a-a530300f9c37",
+			"name": "H01/H07 setup - Hesap ac (STANDARD 1000)",
+			"url": "<API_BASE_URL>/api/accounts",
+			"time": 380,
+			"responseCode": {
+				"code": 201,
+				"name": "Created"
+			},
+			"tests": {
+				"201 (setup)": true
+			},
+			"testPassFailCounts": {
+				"201 (setup)": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				380
+			],
+			"allTests": [
+				{
+					"201 (setup)": true
+				}
+			]
+		},
+		{
+			"id": "0059baed-77a0-467f-ad74-fab11f9cbdf6",
+			"name": "H-01: 0 TL yatir => 400 bekle (R-2.2)",
+			"url": "<API_BASE_URL>/api/accounts/5460219207/deposit",
+			"time": 182,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"H-01: 0 TL reddedilmeli (400)": false
+			},
+			"testPassFailCounts": {
+				"H-01: 0 TL reddedilmeli (400)": {
+					"pass": 0,
+					"fail": 1
+				}
+			},
+			"times": [
+				182
+			],
+			"allTests": [
+				{
+					"H-01: 0 TL reddedilmeli (400)": false
+				}
+			]
+		},
+		{
+			"id": "b7be890e-ff15-4346-9422-e218f261c760",
+			"name": "H07 setup - Faiz uygula (interest)",
+			"url": "<API_BASE_URL>/api/accounts/5460219207/interest",
+			"time": 139,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"200 (setup)": true
+			},
+			"testPassFailCounts": {
+				"200 (setup)": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				139
+			],
+			"allTests": [
+				{
+					"200 (setup)": true
+				}
+			]
+		},
+		{
+			"id": "fc0c8cbc-8918-46a3-a410-88aa91f56e65",
+			"name": "H-07: Faiz 1000 => bakiye 1002.50 bekle (R-8.3)",
+			"url": "<API_BASE_URL>/api/accounts/5460219207",
+			"time": 127,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"H-07: STANDARD faiz 2.50 olmali (bakiye 1002.50)": false
+			},
+			"testPassFailCounts": {
+				"H-07: STANDARD faiz 2.50 olmali (bakiye 1002.50)": {
+					"pass": 0,
+					"fail": 1
+				}
+			},
+			"times": [
+				127
+			],
+			"allTests": [
+				{
+					"H-07: STANDARD faiz 2.50 olmali (bakiye 1002.50)": false
+				}
+			]
+		},
+		{
+			"id": "6f71b111-d2dc-4974-b3a4-d530c37b3440",
+			"name": "H02 setup - Hesap ac (STANDARD 1000)",
+			"url": "<API_BASE_URL>/api/accounts",
+			"time": 219,
+			"responseCode": {
+				"code": 201,
+				"name": "Created"
+			},
+			"tests": {
+				"201 (setup)": true
+			},
+			"testPassFailCounts": {
+				"201 (setup)": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				219
+			],
+			"allTests": [
+				{
+					"201 (setup)": true
+				}
+			]
+		},
+		{
+			"id": "9a258f10-90a0-4a46-a5ef-23d5f48a0ec4",
+			"name": "H-02: Tam bakiye cek 1000 => 200 bekle (R-3.4)",
+			"url": "<API_BASE_URL>/api/accounts/9992676958/withdraw",
+			"time": 142,
+			"responseCode": {
+				"code": 422,
+				"name": "Unprocessable Entity (WebDAV) (RFC 4918)"
+			},
+			"tests": {
+				"H-02: tam bakiye cekilebilmeli (200)": false
+			},
+			"testPassFailCounts": {
+				"H-02: tam bakiye cekilebilmeli (200)": {
+					"pass": 0,
+					"fail": 1
+				}
+			},
+			"times": [
+				142
+			],
+			"allTests": [
+				{
+					"H-02: tam bakiye cekilebilmeli (200)": false
+				}
+			]
+		},
+		{
+			"id": "ecce0bab-8eb3-42ef-b6f2-91d01ec6fe50",
+			"name": "H03 setup - Hesap ac (STANDARD 1000)",
+			"url": "<API_BASE_URL>/api/accounts",
+			"time": 115,
+			"responseCode": {
+				"code": 201,
+				"name": "Created"
+			},
+			"tests": {
+				"201 (setup)": true
+			},
+			"testPassFailCounts": {
+				"201 (setup)": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				115
+			],
+			"allTests": [
+				{
+					"201 (setup)": true
+				}
+			]
+		},
+		{
+			"id": "fad5a653-a3a0-43d5-a64c-6e4a4e15b2e4",
+			"name": "H-03: Bakiyeli hesabi kapat => 409 bekle (R-7.2)",
+			"url": "<API_BASE_URL>/api/accounts/4558796441/close",
+			"time": 121,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"H-03: bakiyeli hesap kapatilamaz (409)": false
+			},
+			"testPassFailCounts": {
+				"H-03: bakiyeli hesap kapatilamaz (409)": {
+					"pass": 0,
+					"fail": 1
+				}
+			},
+			"times": [
+				121
+			],
+			"allTests": [
+				{
+					"H-03: bakiyeli hesap kapatilamaz (409)": false
+				}
+			]
+		},
+		{
+			"id": "53c917a2-94da-4d05-acc9-0692f7061c6b",
+			"name": "H04 setup - Hesap ac (STANDARD 1000)",
+			"url": "<API_BASE_URL>/api/accounts",
+			"time": 244,
+			"responseCode": {
+				"code": 201,
+				"name": "Created"
+			},
+			"tests": {
+				"201 (setup)": true
+			},
+			"testPassFailCounts": {
+				"201 (setup)": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				244
+			],
+			"allTests": [
+				{
+					"201 (setup)": true
+				}
+			]
+		},
+		{
+			"id": "64816a04-a7ac-48ab-b5ee-b1bc47a63939",
+			"name": "H-04: Ayni hesaba transfer => 400 bekle (R-4.4)",
+			"url": "<API_BASE_URL>/api/transactions/transfer",
+			"time": 122,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"H-04: ayni hesaba transfer reddedilmeli (400)": false
+			},
+			"testPassFailCounts": {
+				"H-04: ayni hesaba transfer reddedilmeli (400)": {
+					"pass": 0,
+					"fail": 1
+				}
+			},
+			"times": [
+				122
+			],
+			"allTests": [
+				{
+					"H-04: ayni hesaba transfer reddedilmeli (400)": false
+				}
+			]
+		},
+		{
+			"id": "a95b30c1-6388-4e21-a093-9e8ba743ebe1",
+			"name": "H05 setup - Kaynak ac (STANDARD 1000)",
+			"url": "<API_BASE_URL>/api/accounts",
+			"time": 144,
+			"responseCode": {
+				"code": 201,
+				"name": "Created"
+			},
+			"tests": {
+				"201 (setup)": true
+			},
+			"testPassFailCounts": {
+				"201 (setup)": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				144
+			],
+			"allTests": [
+				{
+					"201 (setup)": true
+				}
+			]
+		},
+		{
+			"id": "121dd5c5-42ec-4a75-98a8-7a4ac794f4b6",
+			"name": "H05 setup - Hedef ac (STANDARD 500)",
+			"url": "<API_BASE_URL>/api/accounts",
+			"time": 110,
+			"responseCode": {
+				"code": 201,
+				"name": "Created"
+			},
+			"tests": {
+				"201 (setup)": true
+			},
+			"testPassFailCounts": {
+				"201 (setup)": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				110
+			],
+			"allTests": [
+				{
+					"201 (setup)": true
+				}
+			]
+		},
+		{
+			"id": "a16efb25-0663-40d9-bde4-85560c0da91c",
+			"name": "H05 setup - Hedefi dondur (freeze)",
+			"url": "<API_BASE_URL>/api/accounts/5661164022/freeze",
+			"time": 143,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"200 (setup)": true
+			},
+			"testPassFailCounts": {
+				"200 (setup)": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				143
+			],
+			"allTests": [
+				{
+					"200 (setup)": true
+				}
+			]
+		},
+		{
+			"id": "fca92d35-a0b3-450b-96e2-c5a60a1dcf37",
+			"name": "H-05: FROZEN hedefe transfer => 409 bekle (R-4.3)",
+			"url": "<API_BASE_URL>/api/transactions/transfer",
+			"time": 167,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"H-05: FROZEN hedefe transfer reddedilmeli (409)": false
+			},
+			"testPassFailCounts": {
+				"H-05: FROZEN hedefe transfer reddedilmeli (409)": {
+					"pass": 0,
+					"fail": 1
+				}
+			},
+			"times": [
+				167
+			],
+			"allTests": [
+				{
+					"H-05: FROZEN hedefe transfer reddedilmeli (409)": false
+				}
+			]
+		},
+		{
+			"id": "67145a6b-ab9e-4ad7-8136-1922d650d376",
+			"name": "H06 setup - Hesap ac (PREMIUM 30000)",
+			"url": "<API_BASE_URL>/api/accounts",
+			"time": 168,
+			"responseCode": {
+				"code": 201,
+				"name": "Created"
+			},
+			"tests": {
+				"201 (setup)": true
+			},
+			"testPassFailCounts": {
+				"201 (setup)": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				168
+			],
+			"allTests": [
+				{
+					"201 (setup)": true
+				}
+			]
+		},
+		{
+			"id": "eaf2c2f3-3bac-4e97-bb1c-42554ce706e8",
+			"name": "H-06: PREMIUM tam 20000 cek => 200 bekle (R-3.5)",
+			"url": "<API_BASE_URL>/api/accounts/6785563556/withdraw",
+			"time": 122,
+			"responseCode": {
+				"code": 422,
+				"name": "Unprocessable Entity (WebDAV) (RFC 4918)"
+			},
+			"tests": {
+				"H-06: PREMIUM tam 20000 cekilebilmeli (200)": false
+			},
+			"testPassFailCounts": {
+				"H-06: PREMIUM tam 20000 cekilebilmeli (200)": {
+					"pass": 0,
+					"fail": 1
+				}
+			},
+			"times": [
+				122
+			],
+			"allTests": [
+				{
+					"H-06: PREMIUM tam 20000 cekilebilmeli (200)": false
+				}
+			]
+		},
+		{
+			"id": "71fe49e6-50e0-48bc-a0f5-e6adb5175bd8",
+			"name": "H-08: Negatif bakiyeyle hesap ac => 400 bekle (R-1.4)",
+			"url": "<API_BASE_URL>/api/accounts",
+			"time": 142,
+			"responseCode": {
+				"code": 201,
+				"name": "Created"
+			},
+			"tests": {
+				"H-08: negatif bakiye reddedilmeli (400)": false
+			},
+			"testPassFailCounts": {
+				"H-08: negatif bakiye reddedilmeli (400)": {
+					"pass": 0,
+					"fail": 1
+				}
+			},
+			"times": [
+				142
+			],
+			"allTests": [
+				{
+					"H-08: negatif bakiye reddedilmeli (400)": false
+				}
+			]
+		},
+		{
+			"id": "7b3c682a-7365-4402-a1e1-16c793c016c6",
+			"name": "H-09: Olmayan hesap => 404 bekle (R-10.2)",
+			"url": "<API_BASE_URL>/api/accounts/9999999999",
+			"time": 178,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"H-09: olmayan hesap 404 olmali": false
+			},
+			"testPassFailCounts": {
+				"H-09: olmayan hesap 404 olmali": {
+					"pass": 0,
+					"fail": 1
+				}
+			},
+			"times": [
+				178
+			],
+			"allTests": [
+				{
+					"H-09: olmayan hesap 404 olmali": false
+				}
+			]
+		}
+	],
+	"count": 1,
+	"totalTime": 2965,
+	"collection": {
+		"requests": [
+			{
+				"id": "83e8ac43-b161-4341-a13a-a530300f9c37",
+				"method": "POST"
+			},
+			{
+				"id": "0059baed-77a0-467f-ad74-fab11f9cbdf6",
+				"method": "POST"
+			},
+			{
+				"id": "b7be890e-ff15-4346-9422-e218f261c760",
+				"method": "POST"
+			},
+			{
+				"id": "fc0c8cbc-8918-46a3-a410-88aa91f56e65",
+				"method": "GET"
+			},
+			{
+				"id": "6f71b111-d2dc-4974-b3a4-d530c37b3440",
+				"method": "POST"
+			},
+			{
+				"id": "9a258f10-90a0-4a46-a5ef-23d5f48a0ec4",
+				"method": "POST"
+			},
+			{
+				"id": "ecce0bab-8eb3-42ef-b6f2-91d01ec6fe50",
+				"method": "POST"
+			},
+			{
+				"id": "fad5a653-a3a0-43d5-a64c-6e4a4e15b2e4",
+				"method": "POST"
+			},
+			{
+				"id": "53c917a2-94da-4d05-acc9-0692f7061c6b",
+				"method": "POST"
+			},
+			{
+				"id": "64816a04-a7ac-48ab-b5ee-b1bc47a63939",
+				"method": "POST"
+			},
+			{
+				"id": "a95b30c1-6388-4e21-a093-9e8ba743ebe1",
+				"method": "POST"
+			},
+			{
+				"id": "121dd5c5-42ec-4a75-98a8-7a4ac794f4b6",
+				"method": "POST"
+			},
+			{
+				"id": "a16efb25-0663-40d9-bde4-85560c0da91c",
+				"method": "POST"
+			},
+			{
+				"id": "fca92d35-a0b3-450b-96e2-c5a60a1dcf37",
+				"method": "POST"
+			},
+			{
+				"id": "67145a6b-ab9e-4ad7-8136-1922d650d376",
+				"method": "POST"
+			},
+			{
+				"id": "eaf2c2f3-3bac-4e97-bb1c-42554ce706e8",
+				"method": "POST"
+			},
+			{
+				"id": "71fe49e6-50e0-48bc-a0f5-e6adb5175bd8",
+				"method": "POST"
+			},
+			{
+				"id": "7b3c682a-7365-4402-a1e1-16c793c016c6",
+				"method": "GET"
+			}
+		]
+	}
+}
