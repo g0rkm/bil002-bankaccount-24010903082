@@ -1,0 +1,323 @@
+{
+  "info": {
+    "name": "BankAccount API",
+    "description": "BIL 002 — BankAccount API Postman koleksiyonu. baseUrl degiskenini kendi ortamina gore ayarla (yerel: http://localhost:8080). Istekleri Collection Runner ile SIRAYLA calistir: once hesaplar acilir, numaralar hesapNo/hesapNo2/hesapNo3 degiskenlerine otomatik yazilir.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "<API_BASE_URL>" },
+    { "key": "hesapNo", "value": "" },
+    { "key": "hesapNo2", "value": "" },
+    { "key": "hesapNo3", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "01 Hesap Ac #1 (STANDARD 1000)",
+      "request": {
+        "method": "POST",
+        "header": [ { "key": "Content-Type", "value": "application/json" } ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"ownerName\": \"Gorkem\",\n  \"accountType\": \"STANDARD\",\n  \"initialBalance\": 1000.0\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": { "raw": "{{baseUrl}}/api/accounts", "host": [ "{{baseUrl}}" ], "path": [ "api", "accounts" ] }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"201 Created\", function () { pm.response.to.have.status(201); });",
+              "var j = pm.response.json();",
+              "pm.collectionVariables.set(\"hesapNo\", j.accountNumber);",
+              "pm.test(\"baslangic bakiyesi 1000\", function () { pm.expect(j.balance).to.eql(1000.0); });",
+              "pm.test(\"ACTIVE dogar\", function () { pm.expect(j.status).to.eql(\"ACTIVE\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 Hesap Ac #2 (STANDARD 500)",
+      "request": {
+        "method": "POST",
+        "header": [ { "key": "Content-Type", "value": "application/json" } ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"ownerName\": \"Mutlu\",\n  \"accountType\": \"STANDARD\",\n  \"initialBalance\": 500.0\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": { "raw": "{{baseUrl}}/api/accounts", "host": [ "{{baseUrl}}" ], "path": [ "api", "accounts" ] }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"201 Created\", function () { pm.response.to.have.status(201); });",
+              "pm.collectionVariables.set(\"hesapNo2\", pm.response.json().accountNumber);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 Hesap Ac #3 (STANDARD 0 - kapatma icin)",
+      "request": {
+        "method": "POST",
+        "header": [ { "key": "Content-Type", "value": "application/json" } ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"ownerName\": \"Kapatilacak\",\n  \"accountType\": \"STANDARD\",\n  \"initialBalance\": 0.0\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": { "raw": "{{baseUrl}}/api/accounts", "host": [ "{{baseUrl}}" ], "path": [ "api", "accounts" ] }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"201 Created\", function () { pm.response.to.have.status(201); });",
+              "pm.collectionVariables.set(\"hesapNo3\", pm.response.json().accountNumber);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 Tum Hesaplar",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": { "raw": "{{baseUrl}}/api/accounts", "host": [ "{{baseUrl}}" ], "path": [ "api", "accounts" ] }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 OK\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"dizi doner\", function () { pm.expect(pm.response.json()).to.be.an(\"array\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 Hesap Bilgisi",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": { "raw": "{{baseUrl}}/api/accounts/{{hesapNo}}", "host": [ "{{baseUrl}}" ], "path": [ "api", "accounts", "{{hesapNo}}" ] }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 OK\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 Para Yatir (deposit 500)",
+      "request": {
+        "method": "POST",
+        "header": [ { "key": "Content-Type", "value": "application/json" } ],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"amount\": 500.0 }",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": { "raw": "{{baseUrl}}/api/accounts/{{hesapNo}}/deposit", "host": [ "{{baseUrl}}" ], "path": [ "api", "accounts", "{{hesapNo}}", "deposit" ] }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 OK\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 Para Cek (withdraw 200)",
+      "request": {
+        "method": "POST",
+        "header": [ { "key": "Content-Type", "value": "application/json" } ],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"amount\": 200.0 }",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": { "raw": "{{baseUrl}}/api/accounts/{{hesapNo}}/withdraw", "host": [ "{{baseUrl}}" ], "path": [ "api", "accounts", "{{hesapNo}}", "withdraw" ] }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 OK\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 Transfer (hesapNo -> hesapNo2, 250)",
+      "request": {
+        "method": "POST",
+        "header": [ { "key": "Content-Type", "value": "application/json" } ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"fromAccount\": \"{{hesapNo}}\",\n  \"toAccount\": \"{{hesapNo2}}\",\n  \"amount\": 250.0\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": { "raw": "{{baseUrl}}/api/transactions/transfer", "host": [ "{{baseUrl}}" ], "path": [ "api", "transactions", "transfer" ] }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 OK\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 Islem Gecmisi",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": { "raw": "{{baseUrl}}/api/accounts/{{hesapNo}}/transactions", "host": [ "{{baseUrl}}" ], "path": [ "api", "accounts", "{{hesapNo}}", "transactions" ] }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 OK\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"dizi doner\", function () { pm.expect(pm.response.json()).to.be.an(\"array\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 Faiz Uygula (interest)",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": { "raw": "{{baseUrl}}/api/accounts/{{hesapNo}}/interest", "host": [ "{{baseUrl}}" ], "path": [ "api", "accounts", "{{hesapNo}}", "interest" ] }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 OK\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 Dondur (freeze)",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": { "raw": "{{baseUrl}}/api/accounts/{{hesapNo}}/freeze", "host": [ "{{baseUrl}}" ], "path": [ "api", "accounts", "{{hesapNo}}", "freeze" ] }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 OK\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"durum FROZEN\", function () { pm.expect(pm.response.json().status).to.eql(\"FROZEN\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12 Dondurmayi Kaldir (unfreeze)",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": { "raw": "{{baseUrl}}/api/accounts/{{hesapNo}}/unfreeze", "host": [ "{{baseUrl}}" ], "path": [ "api", "accounts", "{{hesapNo}}", "unfreeze" ] }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 OK\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"durum ACTIVE\", function () { pm.expect(pm.response.json().status).to.eql(\"ACTIVE\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13 Hesap Kapat (bakiye 0 - hesapNo3)",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": { "raw": "{{baseUrl}}/api/accounts/{{hesapNo3}}/close", "host": [ "{{baseUrl}}" ], "path": [ "api", "accounts", "{{hesapNo3}}", "close" ] }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 OK\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"durum CLOSED\", function () { pm.expect(pm.response.json().status).to.eql(\"CLOSED\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "14 HATA ornegi: Olmayan hesap (beklenen 404)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": { "raw": "{{baseUrl}}/api/accounts/9999999999", "host": [ "{{baseUrl}}" ], "path": [ "api", "accounts", "9999999999" ] }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// R-10.2: olmayan hesap 404 donmeli. H-09: kod burada 200+null donuyor olabilir.",
+              "pm.test(\"404 bekleniyor (H-09: kod 200 donebilir)\", function () { pm.response.to.have.status(404); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
