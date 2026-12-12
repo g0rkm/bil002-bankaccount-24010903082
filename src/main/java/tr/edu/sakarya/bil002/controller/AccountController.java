@@ -42,11 +42,9 @@ public class AccountController {
     @GetMapping
     public ResponseEntity<List<Account>> getAllAccounts(
             @RequestParam(required = false) String owner) {
-        // TDD özelliği: owner verilmişse sahibe göre ara, aksi halde tümünü döndür
-        if (owner != null) {
-            return ResponseEntity.ok(accountService.searchByOwner(owner));
-        }
-        return ResponseEntity.ok(accountService.getAllAccounts());
+        // TDD özelliği: owner verilmişse sahibe göre arar; searchByOwner null/boş owner'da
+        // zaten tüm hesapları döndürdüğü için controller'da ayrıca dallanmaya gerek yok.
+        return ResponseEntity.ok(accountService.searchByOwner(owner));
     }
 
     @GetMapping("/{accountNumber}")
