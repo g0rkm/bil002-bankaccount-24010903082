@@ -73,6 +73,23 @@ public class AccountService {
         return accountRepository.findAll();
     }
 
+    /**
+     * TDD özelliği: Hesap sahibine göre arama.
+     * owner null/boş ise tüm hesaplar döner; aksi halde ownerName'i owner'ı
+     * içeren (büyük/küçük harf duyarsız) hesaplar döner.
+     */
+    @Transactional(readOnly = true)
+    public List<Account> searchByOwner(String owner) {
+        if (owner == null || owner.isBlank()) {
+            return getAllAccounts();
+        }
+        String aranan = owner.toLowerCase();
+        return accountRepository.findAll().stream()
+                .filter(hesap -> hesap.getOwnerName() != null
+                        && hesap.getOwnerName().toLowerCase().contains(aranan))
+                .toList();
+    }
+
     @Transactional
     public Account deposit(String accountNumber, Double amount) {
         Account account = getAccount(accountNumber);

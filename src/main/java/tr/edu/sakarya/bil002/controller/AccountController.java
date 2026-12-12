@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import tr.edu.sakarya.bil002.dto.AccountCreateRequest;
@@ -39,7 +40,12 @@ public class AccountController {
     }
 
     @GetMapping
-    public ResponseEntity<List<Account>> getAllAccounts() {
+    public ResponseEntity<List<Account>> getAllAccounts(
+            @RequestParam(required = false) String owner) {
+        // TDD özelliği: owner verilmişse sahibe göre ara, aksi halde tümünü döndür
+        if (owner != null) {
+            return ResponseEntity.ok(accountService.searchByOwner(owner));
+        }
         return ResponseEntity.ok(accountService.getAllAccounts());
     }
 
