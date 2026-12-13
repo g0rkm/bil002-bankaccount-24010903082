@@ -353,6 +353,8 @@ GitHub Actions üzerinde `BIL002 CI Pipeline` iş akışının yeşil (başarıl
 
 ![GitHub Actions Summary — @hata özeti](img/github-actions-hata-ozeti.png)
 
+Ekran görüntüleri `main` dalındaki `61c740a` commit'i için tetiklenen **#16** numaralı çalışmaya aittir (Status: **Success**). Summary sayfasında görünen **Annotations: 1 error** kaydı, `@hata` adımındaki testlerin bilerek kırmızı olması nedeniyle Maven'ın hata koduyla bitmesinden kaynaklanır; adım `continue-on-error: true` ile tanımlandığından pipeline'ı kırmaz ve iş akışı yeşil tamamlanır.
+
 ---
 
 ## 9. Bulunan Hatalar
