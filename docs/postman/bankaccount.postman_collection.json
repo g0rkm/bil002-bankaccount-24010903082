@@ -5,23 +5,53 @@
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
-    { "key": "baseUrl", "value": "<API_BASE_URL>" },
-    { "key": "hesapNo", "value": "" },
-    { "key": "hesapNo2", "value": "" },
-    { "key": "hesapNo3", "value": "" }
+    {
+      "key": "baseUrl",
+      "value": "<API_BASE_URL>"
+    },
+    {
+      "key": "hesapNo",
+      "value": ""
+    },
+    {
+      "key": "hesapNo2",
+      "value": ""
+    },
+    {
+      "key": "hesapNo3",
+      "value": ""
+    }
   ],
   "item": [
     {
       "name": "01 Hesap Ac #1 (STANDARD 1000)",
       "request": {
         "method": "POST",
-        "header": [ { "key": "Content-Type", "value": "application/json" } ],
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
         "body": {
           "mode": "raw",
           "raw": "{\n  \"ownerName\": \"Gorkem\",\n  \"accountType\": \"STANDARD\",\n  \"initialBalance\": 1000.0\n}",
-          "options": { "raw": { "language": "json" } }
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
         },
-        "url": { "raw": "{{baseUrl}}/api/accounts", "host": [ "{{baseUrl}}" ], "path": [ "api", "accounts" ] }
+        "url": {
+          "raw": "{{baseUrl}}/api/accounts",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "accounts"
+          ]
+        }
       },
       "event": [
         {
@@ -43,13 +73,31 @@
       "name": "02 Hesap Ac #2 (STANDARD 500)",
       "request": {
         "method": "POST",
-        "header": [ { "key": "Content-Type", "value": "application/json" } ],
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
         "body": {
           "mode": "raw",
           "raw": "{\n  \"ownerName\": \"Mutlu\",\n  \"accountType\": \"STANDARD\",\n  \"initialBalance\": 500.0\n}",
-          "options": { "raw": { "language": "json" } }
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
         },
-        "url": { "raw": "{{baseUrl}}/api/accounts", "host": [ "{{baseUrl}}" ], "path": [ "api", "accounts" ] }
+        "url": {
+          "raw": "{{baseUrl}}/api/accounts",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "accounts"
+          ]
+        }
       },
       "event": [
         {
@@ -68,13 +116,31 @@
       "name": "03 Hesap Ac #3 (STANDARD 0 - kapatma icin)",
       "request": {
         "method": "POST",
-        "header": [ { "key": "Content-Type", "value": "application/json" } ],
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
         "body": {
           "mode": "raw",
           "raw": "{\n  \"ownerName\": \"Kapatilacak\",\n  \"accountType\": \"STANDARD\",\n  \"initialBalance\": 0.0\n}",
-          "options": { "raw": { "language": "json" } }
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
         },
-        "url": { "raw": "{{baseUrl}}/api/accounts", "host": [ "{{baseUrl}}" ], "path": [ "api", "accounts" ] }
+        "url": {
+          "raw": "{{baseUrl}}/api/accounts",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "accounts"
+          ]
+        }
       },
       "event": [
         {
@@ -94,7 +160,16 @@
       "request": {
         "method": "GET",
         "header": [],
-        "url": { "raw": "{{baseUrl}}/api/accounts", "host": [ "{{baseUrl}}" ], "path": [ "api", "accounts" ] }
+        "url": {
+          "raw": "{{baseUrl}}/api/accounts",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "accounts"
+          ]
+        }
       },
       "event": [
         {
@@ -114,7 +189,17 @@
       "request": {
         "method": "GET",
         "header": [],
-        "url": { "raw": "{{baseUrl}}/api/accounts/{{hesapNo}}", "host": [ "{{baseUrl}}" ], "path": [ "api", "accounts", "{{hesapNo}}" ] }
+        "url": {
+          "raw": "{{baseUrl}}/api/accounts/{{hesapNo}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "accounts",
+            "{{hesapNo}}"
+          ]
+        }
       },
       "event": [
         {
@@ -132,13 +217,33 @@
       "name": "06 Para Yatir (deposit 500)",
       "request": {
         "method": "POST",
-        "header": [ { "key": "Content-Type", "value": "application/json" } ],
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
         "body": {
           "mode": "raw",
           "raw": "{ \"amount\": 500.0 }",
-          "options": { "raw": { "language": "json" } }
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
         },
-        "url": { "raw": "{{baseUrl}}/api/accounts/{{hesapNo}}/deposit", "host": [ "{{baseUrl}}" ], "path": [ "api", "accounts", "{{hesapNo}}", "deposit" ] }
+        "url": {
+          "raw": "{{baseUrl}}/api/accounts/{{hesapNo}}/deposit",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "accounts",
+            "{{hesapNo}}",
+            "deposit"
+          ]
+        }
       },
       "event": [
         {
@@ -156,13 +261,33 @@
       "name": "07 Para Cek (withdraw 200)",
       "request": {
         "method": "POST",
-        "header": [ { "key": "Content-Type", "value": "application/json" } ],
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
         "body": {
           "mode": "raw",
           "raw": "{ \"amount\": 200.0 }",
-          "options": { "raw": { "language": "json" } }
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
         },
-        "url": { "raw": "{{baseUrl}}/api/accounts/{{hesapNo}}/withdraw", "host": [ "{{baseUrl}}" ], "path": [ "api", "accounts", "{{hesapNo}}", "withdraw" ] }
+        "url": {
+          "raw": "{{baseUrl}}/api/accounts/{{hesapNo}}/withdraw",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "accounts",
+            "{{hesapNo}}",
+            "withdraw"
+          ]
+        }
       },
       "event": [
         {
@@ -180,13 +305,32 @@
       "name": "08 Transfer (hesapNo -> hesapNo2, 250)",
       "request": {
         "method": "POST",
-        "header": [ { "key": "Content-Type", "value": "application/json" } ],
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
         "body": {
           "mode": "raw",
           "raw": "{\n  \"fromAccount\": \"{{hesapNo}}\",\n  \"toAccount\": \"{{hesapNo2}}\",\n  \"amount\": 250.0\n}",
-          "options": { "raw": { "language": "json" } }
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
         },
-        "url": { "raw": "{{baseUrl}}/api/transactions/transfer", "host": [ "{{baseUrl}}" ], "path": [ "api", "transactions", "transfer" ] }
+        "url": {
+          "raw": "{{baseUrl}}/api/transactions/transfer",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "transactions",
+            "transfer"
+          ]
+        }
       },
       "event": [
         {
@@ -205,7 +349,18 @@
       "request": {
         "method": "GET",
         "header": [],
-        "url": { "raw": "{{baseUrl}}/api/accounts/{{hesapNo}}/transactions", "host": [ "{{baseUrl}}" ], "path": [ "api", "accounts", "{{hesapNo}}", "transactions" ] }
+        "url": {
+          "raw": "{{baseUrl}}/api/accounts/{{hesapNo}}/transactions",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "accounts",
+            "{{hesapNo}}",
+            "transactions"
+          ]
+        }
       },
       "event": [
         {
@@ -225,7 +380,18 @@
       "request": {
         "method": "POST",
         "header": [],
-        "url": { "raw": "{{baseUrl}}/api/accounts/{{hesapNo}}/interest", "host": [ "{{baseUrl}}" ], "path": [ "api", "accounts", "{{hesapNo}}", "interest" ] }
+        "url": {
+          "raw": "{{baseUrl}}/api/accounts/{{hesapNo}}/interest",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "accounts",
+            "{{hesapNo}}",
+            "interest"
+          ]
+        }
       },
       "event": [
         {
@@ -244,7 +410,18 @@
       "request": {
         "method": "POST",
         "header": [],
-        "url": { "raw": "{{baseUrl}}/api/accounts/{{hesapNo}}/freeze", "host": [ "{{baseUrl}}" ], "path": [ "api", "accounts", "{{hesapNo}}", "freeze" ] }
+        "url": {
+          "raw": "{{baseUrl}}/api/accounts/{{hesapNo}}/freeze",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "accounts",
+            "{{hesapNo}}",
+            "freeze"
+          ]
+        }
       },
       "event": [
         {
@@ -264,7 +441,18 @@
       "request": {
         "method": "POST",
         "header": [],
-        "url": { "raw": "{{baseUrl}}/api/accounts/{{hesapNo}}/unfreeze", "host": [ "{{baseUrl}}" ], "path": [ "api", "accounts", "{{hesapNo}}", "unfreeze" ] }
+        "url": {
+          "raw": "{{baseUrl}}/api/accounts/{{hesapNo}}/unfreeze",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "accounts",
+            "{{hesapNo}}",
+            "unfreeze"
+          ]
+        }
       },
       "event": [
         {
@@ -284,7 +472,18 @@
       "request": {
         "method": "POST",
         "header": [],
-        "url": { "raw": "{{baseUrl}}/api/accounts/{{hesapNo3}}/close", "host": [ "{{baseUrl}}" ], "path": [ "api", "accounts", "{{hesapNo3}}", "close" ] }
+        "url": {
+          "raw": "{{baseUrl}}/api/accounts/{{hesapNo3}}/close",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "accounts",
+            "{{hesapNo3}}",
+            "close"
+          ]
+        }
       },
       "event": [
         {
@@ -304,7 +503,17 @@
       "request": {
         "method": "GET",
         "header": [],
-        "url": { "raw": "{{baseUrl}}/api/accounts/9999999999", "host": [ "{{baseUrl}}" ], "path": [ "api", "accounts", "9999999999" ] }
+        "url": {
+          "raw": "{{baseUrl}}/api/accounts/9999999999",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "accounts",
+            "9999999999"
+          ]
+        }
       },
       "event": [
         {
@@ -320,183 +529,978 @@
       ]
     },
     {
-      "name": "HATA DOGRULAMA (canli) - H01..H09",
+      "name": "HATA DOGRULAMA (canli) - H01..H11",
       "description": "Her istek SARTNAMEYE GORE dogru sonucu bekler. Hata canlida da varsa test KIRMIZI olur. SIRAYLA calistir (setup istekleri once).",
       "item": [
         {
           "name": "H01/H07 setup - Hesap ac (STANDARD 1000)",
           "request": {
             "method": "POST",
-            "header": [ { "key": "Content-Type", "value": "application/json" } ],
-            "body": { "mode": "raw", "raw": "{\"ownerName\":\"HataTest\",\"accountType\":\"STANDARD\",\"initialBalance\":1000.0}", "options": { "raw": { "language": "json" } } },
-            "url": { "raw": "{{baseUrl}}/api/accounts", "host": [ "{{baseUrl}}" ], "path": [ "api", "accounts" ] }
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"ownerName\":\"HataTest\",\"accountType\":\"STANDARD\",\"initialBalance\":1000.0}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/accounts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "accounts"
+              ]
+            }
           },
-          "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test(\"201 (setup)\", function () { pm.response.to.have.status(201); });", "pm.collectionVariables.set(\"hA\", pm.response.json().accountNumber);" ] } } ]
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201 (setup)\", function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set(\"hA\", pm.response.json().accountNumber);"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "H-01: 0 TL yatir => 400 bekle (R-2.2)",
           "request": {
             "method": "POST",
-            "header": [ { "key": "Content-Type", "value": "application/json" } ],
-            "body": { "mode": "raw", "raw": "{ \"amount\": 0 }", "options": { "raw": { "language": "json" } } },
-            "url": { "raw": "{{baseUrl}}/api/accounts/{{hA}}/deposit", "host": [ "{{baseUrl}}" ], "path": [ "api", "accounts", "{{hA}}", "deposit" ] }
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"amount\": 0 }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/accounts/{{hA}}/deposit",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "accounts",
+                "{{hA}}",
+                "deposit"
+              ]
+            }
           },
-          "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "// Dogru: 400. H-01 varsa kod 200 doner => KIRMIZI.", "pm.test(\"H-01: 0 TL reddedilmeli (400)\", function () { pm.response.to.have.status(400); });" ] } } ]
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Dogru: 400. H-01 varsa kod 200 doner => KIRMIZI.",
+                  "pm.test(\"H-01: 0 TL reddedilmeli (400)\", function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "H07 setup - Faiz uygula (interest)",
           "request": {
             "method": "POST",
             "header": [],
-            "url": { "raw": "{{baseUrl}}/api/accounts/{{hA}}/interest", "host": [ "{{baseUrl}}" ], "path": [ "api", "accounts", "{{hA}}", "interest" ] }
+            "url": {
+              "raw": "{{baseUrl}}/api/accounts/{{hA}}/interest",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "accounts",
+                "{{hA}}",
+                "interest"
+              ]
+            }
           },
-          "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test(\"200 (setup)\", function () { pm.response.to.have.status(200); });" ] } } ]
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 (setup)\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "H-07: Faiz 1000 => bakiye 1002.50 bekle (R-8.3)",
           "request": {
             "method": "GET",
             "header": [],
-            "url": { "raw": "{{baseUrl}}/api/accounts/{{hA}}", "host": [ "{{baseUrl}}" ], "path": [ "api", "accounts", "{{hA}}" ] }
+            "url": {
+              "raw": "{{baseUrl}}/api/accounts/{{hA}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "accounts",
+                "{{hA}}"
+              ]
+            }
           },
-          "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "// Dogru: 1002.50. H-07 varsa tamsayi aritmetigi 1002.00 verir => KIRMIZI.", "pm.test(\"H-07: STANDARD faiz 2.50 olmali (bakiye 1002.50)\", function () { pm.expect(pm.response.json().balance).to.eql(1002.5); });" ] } } ]
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Dogru: 1002.50. H-07 varsa tamsayi aritmetigi 1002.00 verir => KIRMIZI.",
+                  "pm.test(\"H-07: STANDARD faiz 2.50 olmali (bakiye 1002.50)\", function () { pm.expect(pm.response.json().balance).to.eql(1002.5); });"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "H02 setup - Hesap ac (STANDARD 1000)",
           "request": {
             "method": "POST",
-            "header": [ { "key": "Content-Type", "value": "application/json" } ],
-            "body": { "mode": "raw", "raw": "{\"ownerName\":\"HataTest\",\"accountType\":\"STANDARD\",\"initialBalance\":1000.0}", "options": { "raw": { "language": "json" } } },
-            "url": { "raw": "{{baseUrl}}/api/accounts", "host": [ "{{baseUrl}}" ], "path": [ "api", "accounts" ] }
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"ownerName\":\"HataTest\",\"accountType\":\"STANDARD\",\"initialBalance\":1000.0}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/accounts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "accounts"
+              ]
+            }
           },
-          "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test(\"201 (setup)\", function () { pm.response.to.have.status(201); });", "pm.collectionVariables.set(\"hB\", pm.response.json().accountNumber);" ] } } ]
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201 (setup)\", function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set(\"hB\", pm.response.json().accountNumber);"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "H-02: Tam bakiye cek 1000 => 200 bekle (R-3.4)",
           "request": {
             "method": "POST",
-            "header": [ { "key": "Content-Type", "value": "application/json" } ],
-            "body": { "mode": "raw", "raw": "{ \"amount\": 1000.0 }", "options": { "raw": { "language": "json" } } },
-            "url": { "raw": "{{baseUrl}}/api/accounts/{{hB}}/withdraw", "host": [ "{{baseUrl}}" ], "path": [ "api", "accounts", "{{hB}}", "withdraw" ] }
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"amount\": 1000.0 }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/accounts/{{hB}}/withdraw",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "accounts",
+                "{{hB}}",
+                "withdraw"
+              ]
+            }
           },
-          "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "// Dogru: 200 (bakiyenin tamami cekilebilir). H-02 varsa kod 422 doner => KIRMIZI.", "pm.test(\"H-02: tam bakiye cekilebilmeli (200)\", function () { pm.response.to.have.status(200); });" ] } } ]
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Dogru: 200 (bakiyenin tamami cekilebilir). H-02 varsa kod 422 doner => KIRMIZI.",
+                  "pm.test(\"H-02: tam bakiye cekilebilmeli (200)\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "H03 setup - Hesap ac (STANDARD 1000)",
           "request": {
             "method": "POST",
-            "header": [ { "key": "Content-Type", "value": "application/json" } ],
-            "body": { "mode": "raw", "raw": "{\"ownerName\":\"HataTest\",\"accountType\":\"STANDARD\",\"initialBalance\":1000.0}", "options": { "raw": { "language": "json" } } },
-            "url": { "raw": "{{baseUrl}}/api/accounts", "host": [ "{{baseUrl}}" ], "path": [ "api", "accounts" ] }
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"ownerName\":\"HataTest\",\"accountType\":\"STANDARD\",\"initialBalance\":1000.0}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/accounts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "accounts"
+              ]
+            }
           },
-          "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test(\"201 (setup)\", function () { pm.response.to.have.status(201); });", "pm.collectionVariables.set(\"hC\", pm.response.json().accountNumber);" ] } } ]
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201 (setup)\", function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set(\"hC\", pm.response.json().accountNumber);"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "H-03: Bakiyeli hesabi kapat => 409 bekle (R-7.2)",
           "request": {
             "method": "POST",
             "header": [],
-            "url": { "raw": "{{baseUrl}}/api/accounts/{{hC}}/close", "host": [ "{{baseUrl}}" ], "path": [ "api", "accounts", "{{hC}}", "close" ] }
+            "url": {
+              "raw": "{{baseUrl}}/api/accounts/{{hC}}/close",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "accounts",
+                "{{hC}}",
+                "close"
+              ]
+            }
           },
-          "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "// Dogru: 409 (bakiyeli hesap kapatilamaz). H-03 varsa kod 200 doner => KIRMIZI.", "pm.test(\"H-03: bakiyeli hesap kapatilamaz (409)\", function () { pm.response.to.have.status(409); });" ] } } ]
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Dogru: 409 (bakiyeli hesap kapatilamaz). H-03 varsa kod 200 doner => KIRMIZI.",
+                  "pm.test(\"H-03: bakiyeli hesap kapatilamaz (409)\", function () { pm.response.to.have.status(409); });"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "H04 setup - Hesap ac (STANDARD 1000)",
           "request": {
             "method": "POST",
-            "header": [ { "key": "Content-Type", "value": "application/json" } ],
-            "body": { "mode": "raw", "raw": "{\"ownerName\":\"HataTest\",\"accountType\":\"STANDARD\",\"initialBalance\":1000.0}", "options": { "raw": { "language": "json" } } },
-            "url": { "raw": "{{baseUrl}}/api/accounts", "host": [ "{{baseUrl}}" ], "path": [ "api", "accounts" ] }
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"ownerName\":\"HataTest\",\"accountType\":\"STANDARD\",\"initialBalance\":1000.0}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/accounts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "accounts"
+              ]
+            }
           },
-          "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test(\"201 (setup)\", function () { pm.response.to.have.status(201); });", "pm.collectionVariables.set(\"hD\", pm.response.json().accountNumber);" ] } } ]
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201 (setup)\", function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set(\"hD\", pm.response.json().accountNumber);"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "H-04: Ayni hesaba transfer => 400 bekle (R-4.4)",
           "request": {
             "method": "POST",
-            "header": [ { "key": "Content-Type", "value": "application/json" } ],
-            "body": { "mode": "raw", "raw": "{\"fromAccount\":\"{{hD}}\",\"toAccount\":\"{{hD}}\",\"amount\":100.0}", "options": { "raw": { "language": "json" } } },
-            "url": { "raw": "{{baseUrl}}/api/transactions/transfer", "host": [ "{{baseUrl}}" ], "path": [ "api", "transactions", "transfer" ] }
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"fromAccount\":\"{{hD}}\",\"toAccount\":\"{{hD}}\",\"amount\":100.0}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/transactions/transfer",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "transactions",
+                "transfer"
+              ]
+            }
           },
-          "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "// Dogru: 400 (ayni hesaba transfer reddedilir). H-04 varsa kod 200 doner => KIRMIZI.", "pm.test(\"H-04: ayni hesaba transfer reddedilmeli (400)\", function () { pm.response.to.have.status(400); });" ] } } ]
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Dogru: 400 (ayni hesaba transfer reddedilir). H-04 varsa kod 200 doner => KIRMIZI.",
+                  "pm.test(\"H-04: ayni hesaba transfer reddedilmeli (400)\", function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "H05 setup - Kaynak ac (STANDARD 1000)",
           "request": {
             "method": "POST",
-            "header": [ { "key": "Content-Type", "value": "application/json" } ],
-            "body": { "mode": "raw", "raw": "{\"ownerName\":\"Kaynak\",\"accountType\":\"STANDARD\",\"initialBalance\":1000.0}", "options": { "raw": { "language": "json" } } },
-            "url": { "raw": "{{baseUrl}}/api/accounts", "host": [ "{{baseUrl}}" ], "path": [ "api", "accounts" ] }
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"ownerName\":\"Kaynak\",\"accountType\":\"STANDARD\",\"initialBalance\":1000.0}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/accounts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "accounts"
+              ]
+            }
           },
-          "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test(\"201 (setup)\", function () { pm.response.to.have.status(201); });", "pm.collectionVariables.set(\"hE\", pm.response.json().accountNumber);" ] } } ]
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201 (setup)\", function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set(\"hE\", pm.response.json().accountNumber);"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "H05 setup - Hedef ac (STANDARD 500)",
           "request": {
             "method": "POST",
-            "header": [ { "key": "Content-Type", "value": "application/json" } ],
-            "body": { "mode": "raw", "raw": "{\"ownerName\":\"Hedef\",\"accountType\":\"STANDARD\",\"initialBalance\":500.0}", "options": { "raw": { "language": "json" } } },
-            "url": { "raw": "{{baseUrl}}/api/accounts", "host": [ "{{baseUrl}}" ], "path": [ "api", "accounts" ] }
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"ownerName\":\"Hedef\",\"accountType\":\"STANDARD\",\"initialBalance\":500.0}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/accounts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "accounts"
+              ]
+            }
           },
-          "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test(\"201 (setup)\", function () { pm.response.to.have.status(201); });", "pm.collectionVariables.set(\"hF\", pm.response.json().accountNumber);" ] } } ]
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201 (setup)\", function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set(\"hF\", pm.response.json().accountNumber);"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "H05 setup - Hedefi dondur (freeze)",
           "request": {
             "method": "POST",
             "header": [],
-            "url": { "raw": "{{baseUrl}}/api/accounts/{{hF}}/freeze", "host": [ "{{baseUrl}}" ], "path": [ "api", "accounts", "{{hF}}", "freeze" ] }
+            "url": {
+              "raw": "{{baseUrl}}/api/accounts/{{hF}}/freeze",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "accounts",
+                "{{hF}}",
+                "freeze"
+              ]
+            }
           },
-          "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test(\"200 (setup)\", function () { pm.response.to.have.status(200); });" ] } } ]
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 (setup)\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "H-05: FROZEN hedefe transfer => 409 bekle (R-4.3)",
           "request": {
             "method": "POST",
-            "header": [ { "key": "Content-Type", "value": "application/json" } ],
-            "body": { "mode": "raw", "raw": "{\"fromAccount\":\"{{hE}}\",\"toAccount\":\"{{hF}}\",\"amount\":100.0}", "options": { "raw": { "language": "json" } } },
-            "url": { "raw": "{{baseUrl}}/api/transactions/transfer", "host": [ "{{baseUrl}}" ], "path": [ "api", "transactions", "transfer" ] }
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"fromAccount\":\"{{hE}}\",\"toAccount\":\"{{hF}}\",\"amount\":100.0}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/transactions/transfer",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "transactions",
+                "transfer"
+              ]
+            }
           },
-          "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "// Dogru: 409 (FROZEN hedefe transfer reddedilir). H-05 varsa kod 200 doner => KIRMIZI.", "pm.test(\"H-05: FROZEN hedefe transfer reddedilmeli (409)\", function () { pm.response.to.have.status(409); });" ] } } ]
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Dogru: 409 (FROZEN hedefe transfer reddedilir). H-05 varsa kod 200 doner => KIRMIZI.",
+                  "pm.test(\"H-05: FROZEN hedefe transfer reddedilmeli (409)\", function () { pm.response.to.have.status(409); });"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "H06 setup - Hesap ac (PREMIUM 30000)",
           "request": {
             "method": "POST",
-            "header": [ { "key": "Content-Type", "value": "application/json" } ],
-            "body": { "mode": "raw", "raw": "{\"ownerName\":\"HataTest\",\"accountType\":\"PREMIUM\",\"initialBalance\":30000.0}", "options": { "raw": { "language": "json" } } },
-            "url": { "raw": "{{baseUrl}}/api/accounts", "host": [ "{{baseUrl}}" ], "path": [ "api", "accounts" ] }
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"ownerName\":\"HataTest\",\"accountType\":\"PREMIUM\",\"initialBalance\":30000.0}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/accounts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "accounts"
+              ]
+            }
           },
-          "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test(\"201 (setup)\", function () { pm.response.to.have.status(201); });", "pm.collectionVariables.set(\"hG\", pm.response.json().accountNumber);" ] } } ]
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201 (setup)\", function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set(\"hG\", pm.response.json().accountNumber);"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "H-06: PREMIUM tam 20000 cek => 200 bekle (R-3.5)",
           "request": {
             "method": "POST",
-            "header": [ { "key": "Content-Type", "value": "application/json" } ],
-            "body": { "mode": "raw", "raw": "{ \"amount\": 20000.0 }", "options": { "raw": { "language": "json" } } },
-            "url": { "raw": "{{baseUrl}}/api/accounts/{{hG}}/withdraw", "host": [ "{{baseUrl}}" ], "path": [ "api", "accounts", "{{hG}}", "withdraw" ] }
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"amount\": 20000.0 }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/accounts/{{hG}}/withdraw",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "accounts",
+                "{{hG}}",
+                "withdraw"
+              ]
+            }
           },
-          "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "// Dogru: 200 (PREMIUM gunluk limit 20000 DAHIL). H-06 varsa kod 422 doner => KIRMIZI.", "pm.test(\"H-06: PREMIUM tam 20000 cekilebilmeli (200)\", function () { pm.response.to.have.status(200); });" ] } } ]
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Dogru: 200 (PREMIUM gunluk limit 20000 DAHIL). H-06 varsa kod 422 doner => KIRMIZI.",
+                  "pm.test(\"H-06: PREMIUM tam 20000 cekilebilmeli (200)\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "H-08: Negatif bakiyeyle hesap ac => 400 bekle (R-1.4)",
           "request": {
             "method": "POST",
-            "header": [ { "key": "Content-Type", "value": "application/json" } ],
-            "body": { "mode": "raw", "raw": "{\"ownerName\":\"HataTest\",\"accountType\":\"STANDARD\",\"initialBalance\":-100.0}", "options": { "raw": { "language": "json" } } },
-            "url": { "raw": "{{baseUrl}}/api/accounts", "host": [ "{{baseUrl}}" ], "path": [ "api", "accounts" ] }
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"ownerName\":\"HataTest\",\"accountType\":\"STANDARD\",\"initialBalance\":-100.0}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/accounts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "accounts"
+              ]
+            }
           },
-          "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "// Dogru: 400 (negatif baslangic bakiyesi reddedilir). H-08 varsa kod 201 doner => KIRMIZI.", "pm.test(\"H-08: negatif bakiye reddedilmeli (400)\", function () { pm.response.to.have.status(400); });" ] } } ]
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Dogru: 400 (negatif baslangic bakiyesi reddedilir). H-08 varsa kod 201 doner => KIRMIZI.",
+                  "pm.test(\"H-08: negatif bakiye reddedilmeli (400)\", function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "H-09: Olmayan hesap => 404 bekle (R-10.2)",
           "request": {
             "method": "GET",
             "header": [],
-            "url": { "raw": "{{baseUrl}}/api/accounts/9999999999", "host": [ "{{baseUrl}}" ], "path": [ "api", "accounts", "9999999999" ] }
+            "url": {
+              "raw": "{{baseUrl}}/api/accounts/9999999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "accounts",
+                "9999999999"
+              ]
+            }
           },
-          "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "// Dogru: 404. H-09 varsa kod 200+null doner => KIRMIZI.", "pm.test(\"H-09: olmayan hesap 404 olmali\", function () { pm.response.to.have.status(404); });" ] } } ]
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Dogru: 404. H-09 varsa kod 200+null doner => KIRMIZI.",
+                  "pm.test(\"H-09: olmayan hesap 404 olmali\", function () { pm.response.to.have.status(404); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "H10 setup - Hesap ac (STANDARD 100)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/accounts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "accounts"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"ownerName\":\"HataTest\",\"accountType\":\"STANDARD\",\"initialBalance\":100.0}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201 (setup)\", function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set(\"hJ\", pm.response.json().accountNumber);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "H10 setup - Hesabi dondur (freeze)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/accounts/{{hJ}}/freeze",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "accounts",
+                "{{hJ}}",
+                "freeze"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 (setup) - hesap FROZEN\", function () { pm.response.to.have.status(200); pm.expect(pm.response.json().status).to.eql(\"FROZEN\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "H-10: FROZEN hesabi tekrar dondur => 409 bekle (R-5.1)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/accounts/{{hJ}}/freeze",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "accounts",
+                "{{hJ}}",
+                "freeze"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Dogru: 409 (zaten dondurulmus hesap tekrar dondurulamaz, R-5.1 / Gereksinimler 4.2 satir 5). H-10 varsa kod 200 doner => KIRMIZI.",
+                  "pm.test(\"H-10: zaten FROZEN hesap tekrar dondurulamaz (409)\", function () { pm.response.to.have.status(409); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "H11 setup - Hesap ac (STANDARD 1000)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/accounts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "accounts"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"ownerName\":\"HataTest\",\"accountType\":\"STANDARD\",\"initialBalance\":1000.0}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201 (setup)\", function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set(\"hK\", pm.response.json().accountNumber);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "H11 setup - Hesabi dondur (freeze)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/accounts/{{hK}}/freeze",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "accounts",
+                "{{hK}}",
+                "freeze"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 (setup) - hesap FROZEN\", function () { pm.response.to.have.status(200); pm.expect(pm.response.json().status).to.eql(\"FROZEN\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "H-11: FROZEN hesaptan 100 cek => 409 bekle (R-3.3)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/accounts/{{hK}}/withdraw",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "accounts",
+                "{{hK}}",
+                "withdraw"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"amount\":100.0}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Dogru: 409 (FROZEN hesaptan cekim reddedilir, R-3.3 / Gereksinimler 4.3). H-11 varsa kod 200 doner => KIRMIZI.",
+                  "pm.test(\"H-11: FROZEN hesaptan cekim reddedilmeli (409)\", function () { pm.response.to.have.status(409); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "H-11 kontrol: FROZEN hesabin bakiyesi 1000 korunmali (G-4)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/accounts/{{hK}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "accounts",
+                "{{hK}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Dogru: reddedilen islem bakiyeyi degistirmez (G-4, 4.3). H-11 varsa bakiye 900 olur => KIRMIZI.",
+                  "pm.test(\"H-11: bakiye 1000.0 korunmali\", function () { pm.expect(pm.response.json().balance).to.be.closeTo(1000.0, 0.001); });"
+                ]
+              }
+            }
+          ]
         }
       ]
     }
