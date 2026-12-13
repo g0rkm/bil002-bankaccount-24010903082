@@ -271,9 +271,11 @@ Entegrasyon testleri `src/test/java/tr/edu/sakarya/bil002/integration/AccountCon
 
 ### Postman Koleksiyonu ve Canlı Doğrulama Özeti
 
-- **Ana Akış (`docs/postman/bankaccount.postman_collection.json`):** `01`–`14` numaralı **14** sıralı istekten oluşur; hesap açma, listeleme, sorgulama, para yatırma/çekme, transfer, işlem geçmişi, faiz, dondurma/çözme, kapatma ve olmayan hesap kontrolünü kapsar. Canlı Collection Runner çalıştırmasında (`docs/postman/BankAccount API.postman_test_run.json`) 21 doğrulamanın **20**'si geçmiş, 14. istek olan `GET /api/accounts/9999999999` beklenen `404` yerine `200` dönerek **H-09** hatasını göstermiştir.
-- **Canlı Hata Doğrulama (`HATA DOGRULAMA (canli) - H01..H11`):** Klasörün ilk sürümünde **9** hazırlık (setup) isteği ve **H-01..H-09** hatalarını hedefleyen **9** doğrulama isteği yer alıyordu. İlk canlı çalıştırmada (`docs/postman/BankAccount API-2.postman_test_run`) 9 setup doğrulaması geçmiş, 9 hata doğrulama testinin tamamı beklenen şartname davranışından saparak (`H-01`, `H-03`, `H-04`, `H-05`, `H-09` için `200`; `H-02`, `H-06` için `422`; `H-08` için `201`; `H-07` için `1002.50` yerine `1002.00` bakiye) **9** hatanın tamamını canlı ortamda doğrulamıştır.
-- **H-10 ve H-11 (ikinci canlı çalıştırma):** Durum geçişi ve EP testlerinin genişletilmesiyle sonradan bulunan bu iki hata için klasöre **4** hazırlık ve **3** doğrulama isteği eklenmiş, klasörün tamamı canlı serviste yeniden çalıştırılmıştır (`docs/postman/BankAccount API-3.postman_test_run`). Bu çalıştırmada **25** testin **13** hazırlık doğrulaması geçmiş; **H-01..H-11**'i hedefleyen **12** doğrulama testinin tamamı kırmızı sonuçlanmıştır. `H-10` için zaten `FROZEN` olan hesabı tekrar dondurma, `H-11` için `FROZEN` hesaptan 100 TL çekme isteği `409` yerine `200` dönmüş; `H-11` kontrol isteğinde dondurulmuş hesabın bakiyesinin `1000.0` olarak korunmadığı görülmüştür. Böylece `H-01`–`H-11` hatalarının tamamı canlı ortamda doğrulanmıştır (`H-12` ve `H-13` için bkz. Bölüm 9). (Dışa aktarılan çalıştırma dosyasındaki kişisel erişim token'ı `<TOKEN>` ile maskelenmiştir.)
+Koleksiyonun tamamı (`docs/postman/bankaccount.postman_collection.json`) Postman Collection Runner ile canlı servis üzerinde tek seferde çalıştırılmış, sonuç `docs/postman/BankAccount API.postman_test_run` olarak dışa aktarılmıştır: **43** istek, **51** doğrulama; **36** geçen, **15** kırmızı. (Dışa aktarılan dosyadaki kişisel erişim token'ı `<TOKEN>` ile maskelenmiştir.)
+
+- **Ana Akış (`01`–`14`):** **14** sıralı istekten oluşur; hesap açma, listeleme, sorgulama, para yatırma/çekme, transfer, işlem geçmişi, faiz, dondurma/çözme, kapatma ve olmayan hesap kontrolünü kapsar. Hesap numaraları ortam değişkenleriyle (`hesapNo`, `hesapNo2`, `hesapNo3`) istekler arasında taşınır. **21** doğrulamanın **20**'si geçmiş; 14. istek olan `GET /api/accounts/9999999999` beklenen `404` yerine `200` dönerek **H-09** hatasını göstermiştir.
+- **Canlı Hata Doğrulama (`HATA DOGRULAMA (canli) - H01..H11, H13`):** Her hata için önce hazırlık (setup) istekleriyle yeni hesap açılıp başlangıç durumu kurulur, ardından şartnamedeki doğru davranışı bekleyen doğrulama isteği gönderilir. Klasördeki **16** hazırlık doğrulamasının tamamı geçmiş; **12** hatayı hedefleyen **14** doğrulama testinin tamamı kırmızı sonuçlanmıştır: `H-01`, `H-03`, `H-04`, `H-05`, `H-09`, `H-10`, `H-11` için `200`; `H-02`, `H-06` için `422`; `H-08` için `201`; `H-07` için `1002.50` yerine `1002.00` bakiye; `H-11` kontrolünde dondurulmuş hesabın bakiyesinin `1000.0` olarak korunmaması; `H-13` için reddedilen yatırma ve çekim denemelerinden sonra işlem geçmişinde `FAILED` kaydı bulunmaması.
+- **Kapsam dışı:** Zamana bağlı **H-12** canlıda kurulamadığından klasörde yer almaz (gerekçe: Bölüm 9, H-12). Böylece `H-12` dışındaki **12** hatanın tamamı canlı ortamda doğrulanmıştır.
 
 ---
 
@@ -383,7 +385,7 @@ GitHub Actions üzerinde `BIL002 CI Pipeline` iş akışının yeşil (başarıl
 | Yakalayan test | `AccountServiceBlackBoxTest.deposit_sifirMiktar_reddedilmeli`, `AccountServiceBlackBoxTest.deposit_sifirTL_sinirDegeri` |
 | Hangi teknikle bulundu | EP + BVA |
 | Etki seviyesi | Orta |
-| Canlı serviste doğrulama | Doğrulandı (`docs/postman/BankAccount API-2.postman_test_run` — `HATA DOGRULAMA (canli) - H01..H09` klasöründe `200 OK` döndü; `docs/postman/BankAccount API-3.postman_test_run` ikinci çalıştırmasında da aynı sonuç tekrarlandı). |
+| Canlı serviste doğrulama | Doğrulandı (`docs/postman/BankAccount API.postman_test_run` — `HATA DOGRULAMA (canli) - H01..H11, H13` klasöründe `200 OK` döndü). |
 
 ### H-02 — Tam Bakiye Çekiminin Reddedilmesi
 
@@ -397,7 +399,7 @@ GitHub Actions üzerinde `BIL002 CI Pipeline` iş akışının yeşil (başarıl
 | Yakalayan test | `AccountServiceBlackBoxTest.withdraw_tamBakiye_cekilebilmeli`; `para_cekme.feature` — `"Bakiye ve günlük limit dahilinde farklı tutarlarda para çekme"` (`@hata` `Examples`: `1000→1000`) |
 | Hangi teknikle bulundu | BVA + BDD |
 | Etki seviyesi | Orta |
-| Canlı serviste doğrulama | Doğrulandı (`docs/postman/BankAccount API-2.postman_test_run` — `HATA DOGRULAMA (canli) - H01..H09` klasöründe `422 Unprocessable Entity` döndü; `docs/postman/BankAccount API-3.postman_test_run` ikinci çalıştırmasında da aynı sonuç tekrarlandı). |
+| Canlı serviste doğrulama | Doğrulandı (`docs/postman/BankAccount API.postman_test_run` — `HATA DOGRULAMA (canli) - H01..H11, H13` klasöründe `422 Unprocessable Entity` döndü). |
 
 ### H-03 — Bakiyeli ACTIVE ve FROZEN Hesabın Kapatılabilmesi
 
@@ -411,7 +413,7 @@ GitHub Actions üzerinde `BIL002 CI Pipeline` iş akışının yeşil (başarıl
 | Yakalayan test | `AccountServiceBlackBoxTest.hesap_bakiyeliHesapKapatilamaz`, `AccountServiceBlackBoxTest.hesap_dondurulmusHesapKapatma_bakiyeVarsa` |
 | Hangi teknikle bulundu | Durum geçişi |
 | Etki seviyesi | Kritik |
-| Canlı serviste doğrulama | Doğrulandı (`docs/postman/BankAccount API-2.postman_test_run` — `HATA DOGRULAMA (canli) - H01..H09` klasöründe `200 OK` döndü; `docs/postman/BankAccount API-3.postman_test_run` ikinci çalıştırmasında da aynı sonuç tekrarlandı). |
+| Canlı serviste doğrulama | Doğrulandı (`docs/postman/BankAccount API.postman_test_run` — `HATA DOGRULAMA (canli) - H01..H11, H13` klasöründe `200 OK` döndü). |
 
 ### H-04 — Aynı Hesaba Transferin Kabul Edilmesi
 
@@ -425,7 +427,7 @@ GitHub Actions üzerinde `BIL002 CI Pipeline` iş akışının yeşil (başarıl
 | Yakalayan test | `AccountServiceBlackBoxTest.transfer_ayniHesap_reddedilmeli`, `AccountControllerIntegrationTest.transfer_ayniHesap_400Donmeli` |
 | Hangi teknikle bulundu | Karar tablosu (K4) + API |
 | Etki seviyesi | Yüksek |
-| Canlı serviste doğrulama | Doğrulandı (`docs/postman/BankAccount API-2.postman_test_run` — `HATA DOGRULAMA (canli) - H01..H09` klasöründe `200 OK` döndü; `docs/postman/BankAccount API-3.postman_test_run` ikinci çalıştırmasında da aynı sonuç tekrarlandı). |
+| Canlı serviste doğrulama | Doğrulandı (`docs/postman/BankAccount API.postman_test_run` — `HATA DOGRULAMA (canli) - H01..H11, H13` klasöründe `200 OK` döndü). |
 
 ### H-05 — Hedef Hesap FROZEN İken Transferin Gerçekleşmesi
 
@@ -439,7 +441,7 @@ GitHub Actions üzerinde `BIL002 CI Pipeline` iş akışının yeşil (başarıl
 | Yakalayan test | `AccountServiceBlackBoxTest.transfer_hedefDondurulmus_reddedilmeli` |
 | Hangi teknikle bulundu | Karar tablosu (K6) |
 | Etki seviyesi | Yüksek |
-| Canlı serviste doğrulama | Doğrulandı (`docs/postman/BankAccount API-2.postman_test_run` — `HATA DOGRULAMA (canli) - H01..H09` klasöründe `200 OK` döndü; `docs/postman/BankAccount API-3.postman_test_run` ikinci çalıştırmasında da aynı sonuç tekrarlandı). |
+| Canlı serviste doğrulama | Doğrulandı (`docs/postman/BankAccount API.postman_test_run` — `HATA DOGRULAMA (canli) - H01..H11, H13` klasöründe `200 OK` döndü). |
 
 ### H-06 — PREMIUM Hesapta Günlük Tam 20.000 TL Çekimin Reddedilmesi
 
@@ -453,7 +455,7 @@ GitHub Actions üzerinde `BIL002 CI Pipeline` iş akışının yeşil (başarıl
 | Yakalayan test | `AccountServiceBlackBoxTest.withdraw_premiumGunlukLimitTam_20000_cekilebilmeli` |
 | Hangi teknikle bulundu | BVA |
 | Etki seviyesi | Orta |
-| Canlı serviste doğrulama | Doğrulandı (`docs/postman/BankAccount API-2.postman_test_run` — `HATA DOGRULAMA (canli) - H01..H09` klasöründe `422 Unprocessable Entity` döndü; `docs/postman/BankAccount API-3.postman_test_run` ikinci çalıştırmasında da aynı sonuç tekrarlandı). |
+| Canlı serviste doğrulama | Doğrulandı (`docs/postman/BankAccount API.postman_test_run` — `HATA DOGRULAMA (canli) - H01..H11, H13` klasöründe `422 Unprocessable Entity` döndü). |
 
 ### H-07 — Faiz Hesaplamasında Tamsayı Aritmetiği Nedeniyle Kuruş Kaybı
 
@@ -467,7 +469,7 @@ GitHub Actions üzerinde `BIL002 CI Pipeline` iş akışının yeşil (başarıl
 | Yakalayan test | `AccountServiceWhiteBoxTest.calculateInterest_standartHesap_dogruFaiz`, `AccountServiceWhiteBoxTest.calculateInterest_premiumHesap_dogruFaiz`; `faiz.feature` — `"Aylık faiz kuruşa yuvarlanarak bakiyeye eklenir"` (`@hata` `Examples`) |
 | Hangi teknikle bulundu | Beyaz kutu + BDD |
 | Etki seviyesi | Kritik (yanlış bakiye) |
-| Canlı serviste doğrulama | Doğrulandı (`docs/postman/BankAccount API-2.postman_test_run` — `HATA DOGRULAMA (canli) - H01..H09` klasöründe `STANDARD 1000` için bakiye `1002.00` döndü; `docs/postman/BankAccount API-3.postman_test_run` ikinci çalıştırmasında da aynı sonuç tekrarlandı). |
+| Canlı serviste doğrulama | Doğrulandı (`docs/postman/BankAccount API.postman_test_run` — `HATA DOGRULAMA (canli) - H01..H11, H13` klasöründe `STANDARD 1000` için bakiye `1002.00` döndü). |
 
 ### H-08 — Negatif Başlangıç Bakiyesiyle Hesap Açılabilmesi
 
@@ -481,7 +483,7 @@ GitHub Actions üzerinde `BIL002 CI Pipeline` iş akışının yeşil (başarıl
 | Yakalayan test | `AccountServiceWhiteBoxTest.createAccount_negatifBakiye_reddedilmeli`, `AccountServiceBlackBoxTest.createAccount_negatifBaslangicBakiyesi_reddedilmeli` (`-0.01`) |
 | Hangi teknikle bulundu | Beyaz kutu + EP/BVA |
 | Etki seviyesi | Kritik |
-| Canlı serviste doğrulama | Doğrulandı (`docs/postman/BankAccount API-2.postman_test_run` — `HATA DOGRULAMA (canli) - H01..H09` klasöründe `201 Created` döndü; `docs/postman/BankAccount API-3.postman_test_run` ikinci çalıştırmasında da aynı sonuç tekrarlandı). |
+| Canlı serviste doğrulama | Doğrulandı (`docs/postman/BankAccount API.postman_test_run` — `HATA DOGRULAMA (canli) - H01..H11, H13` klasöründe `201 Created` döndü). |
 
 ### H-09 — Olmayan Hesap Sorgusunda 404 Yerine 200 ve Boş Gövde Dönmesi
 
@@ -495,7 +497,7 @@ GitHub Actions üzerinde `BIL002 CI Pipeline` iş akışının yeşil (başarıl
 | Yakalayan test | `AccountControllerIntegrationTest.getAccount_bulunamayan_404Donmeli` |
 | Hangi teknikle bulundu | API (MockMvc entegrasyon + Postman) |
 | Etki seviyesi | Orta |
-| Canlı serviste doğrulama | Doğrulandı (`docs/postman/BankAccount API-2.postman_test_run` — `HATA DOGRULAMA (canli) - H01..H09` klasöründe `200 OK` döndü; `docs/postman/BankAccount API-3.postman_test_run` ikinci çalıştırmasında da aynı sonuç tekrarlandı). |
+| Canlı serviste doğrulama | Doğrulandı (`docs/postman/BankAccount API.postman_test_run` — `HATA DOGRULAMA (canli) - H01..H11, H13` klasöründe `200 OK` döndü). |
 
 ### H-10 — Zaten FROZEN Olan Hesabın Tekrar Dondurulabilmesi
 
@@ -509,7 +511,7 @@ GitHub Actions üzerinde `BIL002 CI Pipeline` iş akışının yeşil (başarıl
 | Yakalayan test | `AccountServiceBlackBoxTest.hesap_dondurulmusHesapTekrarDondurulamaz`, `AccountControllerIntegrationTest.freeze_dondurulmusHesap_409Donmeli`, `hesap_dondurma.feature` — `"Zaten dondurulmuş hesap tekrar dondurulamaz"` |
 | Hangi teknikle bulundu | Durum geçişi + API + BDD |
 | Etki seviyesi | Orta (durum değişmiyor; yanlış yanıt kodu) |
-| Canlı serviste doğrulama | Doğrulandı (`docs/postman/BankAccount API-3.postman_test_run` — `HATA DOGRULAMA (canli) - H01..H11` klasöründe ikinci dondurma isteği `409` yerine `200 OK` döndü). |
+| Canlı serviste doğrulama | Doğrulandı (`docs/postman/BankAccount API.postman_test_run` — `HATA DOGRULAMA (canli) - H01..H11, H13` klasöründe ikinci dondurma isteği `409` yerine `200 OK` döndü). |
 
 ### H-11 — FROZEN Hesaptan Para Çekilebilmesi
 
@@ -523,7 +525,7 @@ GitHub Actions üzerinde `BIL002 CI Pipeline` iş akışının yeşil (başarıl
 | Yakalayan test | `AccountServiceBlackBoxTest.withdraw_dondurulmusHesap_reddedilmeli`, `AccountControllerIntegrationTest.withdraw_dondurulmusHesap_409Donmeli`, `hesap_dondurma.feature` — `"Dondurulmuş hesapta para hareketi reddedilir ve bakiye korunur"` (`@hata` `Examples`: çekim) |
 | Hangi teknikle bulundu | EP (hesap durumu) + API + BDD |
 | Etki seviyesi | Yüksek |
-| Canlı serviste doğrulama | Doğrulandı (`docs/postman/BankAccount API-3.postman_test_run` — `HATA DOGRULAMA (canli) - H01..H11` klasöründe çekim isteği `409` yerine `200 OK` döndü; ardından yapılan sorguda bakiyenin `1000.0` olarak korunmadığı görüldü). |
+| Canlı serviste doğrulama | Doğrulandı (`docs/postman/BankAccount API.postman_test_run` — `HATA DOGRULAMA (canli) - H01..H11, H13` klasöründe çekim isteği `409` yerine `200 OK` döndü; ardından yapılan sorguda bakiyenin `1000.0` olarak korunmadığı görüldü). |
 
 ### H-12 — Günlük Çekim Limitine Önceki Günlerin Çekimlerinin Sayılması
 
@@ -551,22 +553,22 @@ GitHub Actions üzerinde `BIL002 CI Pipeline` iş akışının yeşil (başarıl
 | Yakalayan test | `AccountServiceBlackBoxTest.deposit_reddedilenDeneme_FAILEDKaydiOlusmali`, `AccountServiceBlackBoxTest.withdraw_reddedilenDeneme_FAILEDKaydiOlusmali` |
 | Hangi teknikle bulundu | EP (reddedilen deneme sınıfı; §6 tablosu) |
 | Etki seviyesi | Düşük (kayıt eksikliği; bakiye ve durum doğru korunuyor) |
-| Canlı serviste doğrulama | Doğrulanmadı; yalnızca yerel kara kutu testleriyle doğrulanmıştır. |
+| Canlı serviste doğrulama | Doğrulandı (`docs/postman/BankAccount API.postman_test_run` — `HATA DOGRULAMA (canli) - H01..H11, H13` klasöründe yatırma ve çekim denemeleri doğru şekilde `422` ile reddedildi; ardından `GET /api/accounts/{no}/transactions` boş döndü ve `DEPOSIT`/`FAILED` ile `WITHDRAWAL`/`FAILED` kayıt testlerinin ikisi de kırmızı sonuçlandı). |
 
-**Canlı servis ve eşzamanlılık notu:** Yalnızca canlı servis üzerinde veya eşzamanlılık altında ortaya çıkan ayrı bir bulgu tespit edilmemiştir; `H-01`–`H-09` hatalarının tamamı önce yerel testlerle yakalanmış, ardından Postman koleksiyonunun `"HATA DOGRULAMA (canli) - H01..H09"` klasörü (`docs/postman/BankAccount API-2.postman_test_run`) ile canlı serviste teyit edilmiştir; sonradan bulunan `H-10` ve `H-11` de aynı klasöre eklenen isteklerle ikinci bir canlı çalıştırmada (`docs/postman/BankAccount API-3.postman_test_run`) doğrulanmıştır. En son bulunan `H-12` zamana bağlı olduğundan canlıda kurulamamış, `H-13` ise yalnızca yerel testlerle doğrulanmıştır. JMeter performans senaryolarında her sanal kullanıcı kendi hesabını açıp yalnızca o hesap üzerinde işlem yaptığından eşzamanlılık kaynaklı bir bakiye tutarsızlığı gözlenmemiş ve aynı hesap üzerinde eşzamanlı işlem yapan bir senaryo koşulmamıştır.
+**Canlı servis ve eşzamanlılık notu:** Yalnızca canlı servis üzerinde veya eşzamanlılık altında ortaya çıkan ayrı bir bulgu tespit edilmemiştir; tüm hatalar önce yerel testlerle yakalanmış, `H-12` dışındakilerin tamamı ardından Postman koleksiyonunun `HATA DOGRULAMA (canli) - H01..H11, H13` klasörüyle canlı serviste aynı davranışla teyit edilmiştir (`docs/postman/BankAccount API.postman_test_run`). Zamana bağlı `H-12` canlıda kurulamadığından yalnızca yerel beyaz kutu testiyle doğrulanmıştır. JMeter performans senaryolarında her sanal kullanıcı kendi hesabını açıp yalnızca o hesap üzerinde işlem yaptığından eşzamanlılık kaynaklı bir bakiye tutarsızlığı gözlenmemiş ve aynı hesap üzerinde eşzamanlı işlem yapan bir senaryo koşulmamıştır.
 
 ---
 
 ## 10. Sonuç ve Değerlendirme
 
-Bu çalışmada BankAccount API sistemi; statik analiz (Checkstyle), kara kutu (**52** test: §6 işlem kaydı denemeleri, EP, BVA, transfer karar tablosu `K1`–`K7`, limit karar tablosu `L1`–`L8` ve Gereksinimler §4.2'nin **11** satırının tamamını kapsayan durum geçişi), beyaz kutu (**17** test), entegrasyon (**29** `MockMvc` testi ile **12** API ucu ve `200`, `201`, `400`, `404`, `409`, `422` HTTP durum kodları), BDD (**5** feature, **13** senaryo — **4** `Scenario Outline` — ve **22** örnek) ile TDD (sahibe göre arama özelliği için **3** test ve red/green/refactor commit'leri) teknikleriyle çok katmanlı biçimde test edilmiştir. API akışı **14** istekli ana Postman koleksiyonu ve `HATA DOGRULAMA (canli) - H01..H11` klasörüyle canlı servis üzerinde doğrulanmış; performans davranışı ise JMeter altında yük (**50** kullanıcı), stres (**1000** kullanıcı) ve dayanıklılık/soak (**20** kullanıcı, **2** saat) senaryolarıyla ölçülmüştür.
+Bu çalışmada BankAccount API sistemi; statik analiz (Checkstyle), kara kutu (**52** test: §6 işlem kaydı denemeleri, EP, BVA, transfer karar tablosu `K1`–`K7`, limit karar tablosu `L1`–`L8` ve Gereksinimler §4.2'nin **11** satırının tamamını kapsayan durum geçişi), beyaz kutu (**17** test), entegrasyon (**29** `MockMvc` testi ile **12** API ucu ve `200`, `201`, `400`, `404`, `409`, `422` HTTP durum kodları), BDD (**5** feature, **13** senaryo — **4** `Scenario Outline` — ve **22** örnek) ile TDD (sahibe göre arama özelliği için **3** test ve red/green/refactor commit'leri) teknikleriyle çok katmanlı biçimde test edilmiştir. API akışı **14** istekli ana Postman koleksiyonu ve `HATA DOGRULAMA (canli) - H01..H11, H13` klasörüyle canlı servis üzerinde doğrulanmış; performans davranışı ise JMeter altında yük (**50** kullanıcı), stres (**1000** kullanıcı) ve dayanıklılık/soak (**20** kullanıcı, **2** saat) senaryolarıyla ölçülmüştür.
 
-Yürütülen testler sonucunda gereksinimlerle çelişen toplam **13** kasıtlı hata (`H-01`–`H-13`) tespit edilmiş ve bu bulgular `@Tag("hata")` / `@hata` etiketli **27** test/örnek ile kanıtlanmıştır. Etki dağılımı bakımından **Kritik** seviyede `H-03`, `H-07` ve `H-08`; **Yüksek** seviyede `H-04`, `H-05` ve `H-11`; **Orta** seviyede `H-01`, `H-02`, `H-06`, `H-09`, `H-10` ve `H-12`; **Düşük** seviyede ise `H-13` yer almaktadır. `H-01`–`H-11` hem yerel testlerde hem de Postman ile canlı serviste doğrulanmıştır (`H-01`–`H-09` ilk canlı çalıştırmada, `H-10` ve `H-11` ikinci canlı çalıştırmada); zamana bağlı `H-12` canlıda kurulamamış, `H-13` ise yalnızca yerel testlerle doğrulanmıştır.
+Yürütülen testler sonucunda gereksinimlerle çelişen toplam **13** kasıtlı hata (`H-01`–`H-13`) tespit edilmiş ve bu bulgular `@Tag("hata")` / `@hata` etiketli **27** test/örnek ile kanıtlanmıştır. Etki dağılımı bakımından **Kritik** seviyede `H-03`, `H-07` ve `H-08`; **Yüksek** seviyede `H-04`, `H-05` ve `H-11`; **Orta** seviyede `H-01`, `H-02`, `H-06`, `H-09`, `H-10` ve `H-12`; **Düşük** seviyede ise `H-13` yer almaktadır. `H-12` dışındaki **12** hata hem yerel testlerde hem de Postman ile canlı serviste doğrulanmıştır; zamana bağlı `H-12` canlıda kurulamadığından yalnızca yerel beyaz kutu testiyle doğrulanmıştır.
 
 - **Kapsama:** Tüm test gruplarının birleşimiyle `tr.edu.sakarya.bil002.service` paketinde **%98,2** dal kapsamı (**55/56**) ve **%100** komut kapsamı elde edilmiştir; kapsanmayan tek dal, TDD ile eklenen `searchByOwner` metodundaki erişilemez savunma amaçlı null kontrolüdür.
 - **Statik analiz ve test durumu:** Checkstyle denetimi **0** ihlal ile tamamlanarak herhangi bir hata bulmamıştır; etiketsiz **98** testin tamamı yeşil geçerken `@hata` etiketli **27** test/örnek kasıtlı hataları yakalayarak beklenen biçimde kırmızı sonuç vermiştir.
 - **CI:** `.github/workflows/ci.yml` iş akışı Checkstyle kontrolü, derleme, ana testlerin (`-DexcludedGroups=hata`) zorunlu yeşil koşumu, `@hata` testlerinin (`-Dgroups=hata`) `continue-on-error: true` ile çalıştırılıp Summary sayfasında özetlenmesi ve JaCoCo, Surefire ile Checkstyle artifact'larının yüklenmesi adımlarını otomatikleştirir.
-- **Canlı servis ve performans:** Postman koleksiyonunun **14** istekli ana akışı ve `H01..H11` canlı doğrulama klasörüyle `H-01`–`H-11` hatalarının tamamı canlı serviste teyit edilmiştir. JMeter yük (**50** kullanıcı), stres (**1000** kullanıcı) ve soak (**20** kullanıcı, **2** saat) testleri ise fonksiyonel bir hata ortaya çıkarmamıştır.
+- **Canlı servis ve performans:** Postman koleksiyonunun **14** istekli ana akışı ve canlı hata doğrulama klasörüyle `H-12` dışındaki **12** hatanın tamamı canlı serviste teyit edilmiştir (`docs/postman/BankAccount API.postman_test_run`). JMeter yük (**50** kullanıcı), stres (**1000** kullanıcı) ve soak (**20** kullanıcı, **2** saat) testleri ise fonksiyonel bir hata ortaya çıkarmamıştır.
 
 ### 10.1 Hangi teknik hangi tür hatayı buldu?
 
@@ -577,7 +579,7 @@ Yürütülen testler sonucunda gereksinimlerle çelişen toplam **13** kasıtlı
 | Kara Kutu — Karar Tablosu | `H-04`, `H-05` | Birden fazla ön koşulun birlikte değerlendirildiği işlemlerde eksik koşul kombinasyonları (aynı hesaba transfer, hedef hesap durumu kontrolü). |
 | Kara Kutu — Durum Geçişi | `H-03`, `H-10` | Durum makinesinde eksik *guard* koşulları (`bakiye == 0` kontrolsüz kapatma) ve geçersiz durum geçişi kontrolleri (`FROZEN` hesabı tekrar dondurma). |
 | Beyaz Kutu | `H-07`, `H-08`, `H-12` | Hesaplama/aritmetik hataları (tamsayı bölmesi ile kuruş kaybı), kaynak kodda yer almayan eksik kontrol dalı (`initialBalance < 0`) ve zamana bağlı kuralda eksik tarih filtresi (önceki günlerin çekimleri). |
-| API / Entegrasyon (MockMvc + Postman) | `H-09` *(+ `H-04`, `H-10`, `H-11` HTTP katmanında; Postman canlıda `H-01`–`H-11`)* | Controller katmanındaki yanlış HTTP durum kodu eşlemesi (`404` yerine `200` + `null` gövde) ve servis kurallarının HTTP yanıtlarına yansıması. |
+| API / Entegrasyon (MockMvc + Postman) | `H-09` *(+ `H-04`, `H-10`, `H-11` HTTP katmanında; Postman canlıda `H-12` hariç tümü)* | Controller katmanındaki yanlış HTTP durum kodu eşlemesi (`404` yerine `200` + `null` gövde) ve servis kurallarının HTTP yanıtlarına yansıması. |
 | BDD (Cucumber) | *(Doğrulama: `H-02`, `H-07` — §5.8 örnekleriyle, `H-10`, `H-11`)* | İş diliyle tanımlanan senaryo ve örnek tabloları (`Scenario Outline`) üzerinden uçtan uca kural ve kuruş hassasiyetli sonuç sapmaları. |
 | Statik Analiz (Checkstyle) | Yok | Stil/biçim denetimi **0** ihlal ile geçti; iş kuralı hatası bulmadı. |
 | Performans Testi (JMeter) | Yok | Yük, stres ve soak ölçümleri fonksiyonel hata bulmadı. |
@@ -590,7 +592,7 @@ Tablo, her test tekniğinin farklı bir hata sınıfını sistematik biçimde he
 - **`H-07` (ilk bulan beyaz kutu; kara kutuda ancak §5.8 kuruşlu örneklerle):** `AccountService.calculateInterest` içindeki tamsayı bölmesini ilk bulan teknik beyaz kutu olmuştur; kaynak kod okunarak kesir kaybı doğrudan hedeflenmiştir (`AccountServiceWhiteBoxTest`). Kara kutu ve BDD tarafında bu hata ancak Gereksinimler §5.8'deki kuruşlu örnek değerler `faiz.feature` içindeki `Scenario Outline` tablosuna alındığında yakalanabilmiş; "bakiye arttı mı" türündeki zayıf doğrulamalar hatayı gizlemiştir.
 - **`H-12` (yalnızca beyaz kutu, kontrollü zaman verisiyle):** Günlük limitin gün değişince sıfırlanması kuralı, gerçek zamanda bir gün beklenmeden kara kutu testleriyle, API ile ya da ~180 dakikada sıfırlanan canlı serviste sınanamaz. Hata ancak kaynak kodda `getDailyWithdrawalTotal`'ın tarih filtresi uygulamadığı görülüp, dün tarihli bir çekim kaydı `TransactionRepository` ile doğrudan hazırlanarak bulunabilmiştir.
 - **`H-10` (tam durum geçiş tablosu kapsamı):** Durum geçiş testlerinin ilk sürümünde Gereksinimler §4.2 tablosunun yalnızca **7** satırı test edildiği için `FROZEN` hesabı tekrar dondurma hatası kaçmıştır; tablodaki **11** satırın tamamı kapsama alındığında (`hesap_dondurulmusHesapTekrarDondurulamaz`) ortaya çıkmıştır.
-- **Canlı servis ve eşzamanlılık:** Yalnızca canlı servis üzerinde veya eşzamanlılık altında ortaya çıkan bir bulgu yoktur; canlıda doğrulanan `H-01`–`H-11` önce yerel testlerle bulunmuş, ardından canlı serviste aynı davranışla teyit edilmiştir.
+- **Canlı servis ve eşzamanlılık:** Yalnızca canlı servis üzerinde veya eşzamanlılık altında ortaya çıkan bir bulgu yoktur; canlıda doğrulanan 12 hata önce yerel testlerle bulunmuş, ardından canlı serviste aynı davranışla teyit edilmiştir.
 
 ### 10.3 Projeye yeniden başlasaydık neyi farklı yapardık?
 
@@ -598,5 +600,5 @@ Tablo, her test tekniğinin farklı bir hata sınıfını sistematik biçimde he
 - **BVA testlerini baştan kuruş hassasiyetinde kurmak:** Tüm limit ve eşik testlerini en baştan kuruş hassasiyetinde (örneğin `10.000,01`) tasarlamak, sınır karşılaştırma hatalarının erken ve sistematik biçimde görülmesini sağlardı.
 - **§6 işlem kaydı tablosunu ve zamana bağlı kuralları ilk turda test etmek:** Reddedilen denemelerin `FAILED` kaydı (`R-2.7`, `R-3.8`) ve günlük limitin yalnızca bugünün çekimlerini sayması (`G-6`) çalışmanın en sonunda test edilmiş ve `H-13` ile `H-12` ancak o zaman bulunmuştur. Yalnızca dönen sonucu değil, işlemin bıraktığı kaydı (işlem geçmişi) ve zamana bağlı davranışı da en baştan test listesine almak bu hataların erken bulunmasını sağlardı.
 - **JMeter'de eşzamanlılık ve tutarlılık assertion'lı senaryo koşmak:** Mevcut JMeter testlerinde her sanal kullanıcı kendi hesabıyla çalıştığından, aynı hesaba eşzamanlı `deposit`/`transfer` yapıldığında bakiye tutarlılığı ile `R-1.5` benzersiz hesap numarası kuralı eşzamanlılık altında test edilmemiştir. Yeniden başlansa, aynı hesaba eşzamanlı `deposit`/`transfer` gönderip bakiye tutarlılığını ve `R-1.5` hesap numarası benzersizliğini assertion ile doğrulayan bir eşzamanlılık senaryosu koşulurdu.
-- **Her yeni hatayı bulunduğu anda canlı serviste de doğrulamak:** `H-10` ve `H-11` yerel testlerle bulunduktan sonra ayrı bir canlı çalıştırmayla doğrulanmıştır; her bulguyu bulunduğu anda Postman canlı doğrulama klasörüne eklemek, yerel ve canlı kanıtın birlikte ilerlemesini sağlardı.
+- **Her yeni hatayı bulunduğu anda canlı serviste de doğrulamak:** `H-10`, `H-11` ve `H-13` yerel testlerle bulunduktan sonra Postman klasörüne eklenip ayrıca canlıda doğrulanmıştır; her bulguyu bulunduğu anda Postman canlı doğrulama klasörüne eklemek, yerel ve canlı kanıtın birlikte ilerlemesini sağlardı.
 - **BDD doğrulamalarını tam değer üzerinden yazmak:** "Bakiye arttı" gibi gevşek kontroller yerine kuruş hassasiyetinde beklenen tam sonuç değerlerini doğrulayan adımlar yazmak, hesaplama sapmalarının gizlenmesini önlerdi.

@@ -529,7 +529,7 @@
       ]
     },
     {
-      "name": "HATA DOGRULAMA (canli) - H01..H11",
+      "name": "HATA DOGRULAMA (canli) - H01..H11, H13",
       "description": "Her istek SARTNAMEYE GORE dogru sonucu bekler. Hata canlida da varsa test KIRMIZI olur. SIRAYLA calistir (setup istekleri once).",
       "item": [
         {
@@ -1497,6 +1497,177 @@
                 "exec": [
                   "// Dogru: reddedilen islem bakiyeyi degistirmez (G-4, 4.3). H-11 varsa bakiye 900 olur => KIRMIZI.",
                   "pm.test(\"H-11: bakiye 1000.0 korunmali\", function () { pm.expect(pm.response.json().balance).to.be.closeTo(1000.0, 0.001); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "H13 setup - Hesap ac (STANDARD 100)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/accounts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "accounts"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"ownerName\":\"HataTest\",\"accountType\":\"STANDARD\",\"initialBalance\":100.0}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201 (setup)\", function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set(\"hM\", pm.response.json().accountNumber);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "H13 setup - Limit asan yatirma (20000) => 422",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/accounts/{{hM}}/deposit",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "accounts",
+                "{{hM}}",
+                "deposit"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"amount\":20000.0}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// R-2.4: STANDARD tek seferlik yatirma limiti 10.000 => deneme reddedilir (beklenen ve dogru davranis).",
+                  "pm.test(\"422 (setup) - yatirma denemesi reddedildi\", function () { pm.response.to.have.status(422); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "H13 setup - Bakiyeden fazla cekim (500) => 422",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/accounts/{{hM}}/withdraw",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "accounts",
+                "{{hM}}",
+                "withdraw"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"amount\":500.0}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// R-3.4: bakiye 100 < 500 => deneme reddedilir (beklenen ve dogru davranis).",
+                  "pm.test(\"422 (setup) - cekim denemesi reddedildi\", function () { pm.response.to.have.status(422); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "H-13: Reddedilen denemeler icin FAILED kayit bekle (R-2.7, R-3.8)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/accounts/{{hM}}/transactions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "accounts",
+                "{{hM}}",
+                "transactions"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Dogru (Gereksinimler 6): reddedilen her deneme icin FAILED kayit olusur, balanceAfter = degismemis bakiye (100).",
+                  "// H-13 varsa islem gecmisi bos doner => iki test de KIRMIZI.",
+                  "const gecmis = pm.response.json();",
+                  "pm.test(\"H-13: DEPOSIT/FAILED kaydi olmali (R-2.7)\", function () {",
+                  "  pm.expect(gecmis.some(t => t.type === \"DEPOSIT\" && t.status === \"FAILED\" && Math.abs(t.amount - 20000) < 0.001 && Math.abs(t.balanceAfter - 100) < 0.001)).to.be.true;",
+                  "});",
+                  "pm.test(\"H-13: WITHDRAWAL/FAILED kaydi olmali (R-3.8)\", function () {",
+                  "  pm.expect(gecmis.some(t => t.type === \"WITHDRAWAL\" && t.status === \"FAILED\" && Math.abs(t.amount - 500) < 0.001 && Math.abs(t.balanceAfter - 100) < 0.001)).to.be.true;",
+                  "});"
                 ]
               }
             }

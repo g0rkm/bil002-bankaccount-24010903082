@@ -1,0 +1,1403 @@
+{
+	"id": "c54d3826-d38c-44e6-9132-3d7311cad25b",
+	"name": "BankAccount API",
+	"timestamp": "2026-12-13T17:38:15.398Z",
+	"collection_id": "60801022-91e29fb5-d6e2-4c1a-bf73-449f5aba00f3",
+	"folder_id": 0,
+	"environment_id": "60801022-14bce8bf-3ab4-4f4a-8c46-aafce3b43010",
+	"totalPass": 36,
+	"delay": 0,
+	"persist": true,
+	"status": "finished",
+	"startedAt": "2026-12-13T17:38:05.738Z",
+	"totalFail": 15,
+	"results": [
+		{
+			"id": "484f2e7a-1f0a-4aed-9c53-906b592e114f",
+			"name": "H01/H07 setup - Hesap ac (STANDARD 1000)",
+			"url": "https://lab.mykucukkara.com/s/<TOKEN>/api/accounts",
+			"time": 414,
+			"responseCode": {
+				"code": 201,
+				"name": "Created"
+			},
+			"tests": {
+				"201 (setup)": true
+			},
+			"testPassFailCounts": {
+				"201 (setup)": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				414
+			],
+			"allTests": [
+				{
+					"201 (setup)": true
+				}
+			]
+		},
+		{
+			"id": "9f9dff4e-e41d-4fcf-8f39-080111f285de",
+			"name": "H-01: 0 TL yatir => 400 bekle (R-2.2)",
+			"url": "https://lab.mykucukkara.com/s/<TOKEN>/api/accounts/7634204561/deposit",
+			"time": 129,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"H-01: 0 TL reddedilmeli (400)": false
+			},
+			"testPassFailCounts": {
+				"H-01: 0 TL reddedilmeli (400)": {
+					"pass": 0,
+					"fail": 1
+				}
+			},
+			"times": [
+				129
+			],
+			"allTests": [
+				{
+					"H-01: 0 TL reddedilmeli (400)": false
+				}
+			]
+		},
+		{
+			"id": "67721a7b-f852-4892-a39d-3d8d711f3149",
+			"name": "H07 setup - Faiz uygula (interest)",
+			"url": "https://lab.mykucukkara.com/s/<TOKEN>/api/accounts/7634204561/interest",
+			"time": 126,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"200 (setup)": true
+			},
+			"testPassFailCounts": {
+				"200 (setup)": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				126
+			],
+			"allTests": [
+				{
+					"200 (setup)": true
+				}
+			]
+		},
+		{
+			"id": "851d7339-d700-42af-b163-6a2cee5798b4",
+			"name": "H-07: Faiz 1000 => bakiye 1002.50 bekle (R-8.3)",
+			"url": "https://lab.mykucukkara.com/s/<TOKEN>/api/accounts/7634204561",
+			"time": 125,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"H-07: STANDARD faiz 2.50 olmali (bakiye 1002.50)": false
+			},
+			"testPassFailCounts": {
+				"H-07: STANDARD faiz 2.50 olmali (bakiye 1002.50)": {
+					"pass": 0,
+					"fail": 1
+				}
+			},
+			"times": [
+				125
+			],
+			"allTests": [
+				{
+					"H-07: STANDARD faiz 2.50 olmali (bakiye 1002.50)": false
+				}
+			]
+		},
+		{
+			"id": "f807698c-12b9-4b1f-a03d-7a3a7f509573",
+			"name": "H02 setup - Hesap ac (STANDARD 1000)",
+			"url": "https://lab.mykucukkara.com/s/<TOKEN>/api/accounts",
+			"time": 125,
+			"responseCode": {
+				"code": 201,
+				"name": "Created"
+			},
+			"tests": {
+				"201 (setup)": true
+			},
+			"testPassFailCounts": {
+				"201 (setup)": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				125
+			],
+			"allTests": [
+				{
+					"201 (setup)": true
+				}
+			]
+		},
+		{
+			"id": "1325b3d8-4f63-4b66-aa38-9bcfeef86678",
+			"name": "H-02: Tam bakiye cek 1000 => 200 bekle (R-3.4)",
+			"url": "https://lab.mykucukkara.com/s/<TOKEN>/api/accounts/6389919103/withdraw",
+			"time": 176,
+			"responseCode": {
+				"code": 422,
+				"name": "Unprocessable Entity (WebDAV) (RFC 4918)"
+			},
+			"tests": {
+				"H-02: tam bakiye cekilebilmeli (200)": false
+			},
+			"testPassFailCounts": {
+				"H-02: tam bakiye cekilebilmeli (200)": {
+					"pass": 0,
+					"fail": 1
+				}
+			},
+			"times": [
+				176
+			],
+			"allTests": [
+				{
+					"H-02: tam bakiye cekilebilmeli (200)": false
+				}
+			]
+		},
+		{
+			"id": "32175d2e-8eb4-4c9b-80dc-0ad35e7e4b27",
+			"name": "H03 setup - Hesap ac (STANDARD 1000)",
+			"url": "https://lab.mykucukkara.com/s/<TOKEN>/api/accounts",
+			"time": 174,
+			"responseCode": {
+				"code": 201,
+				"name": "Created"
+			},
+			"tests": {
+				"201 (setup)": true
+			},
+			"testPassFailCounts": {
+				"201 (setup)": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				174
+			],
+			"allTests": [
+				{
+					"201 (setup)": true
+				}
+			]
+		},
+		{
+			"id": "2fcdffca-3d85-47dc-9d07-a6464054edc9",
+			"name": "H-03: Bakiyeli hesabi kapat => 409 bekle (R-7.2)",
+			"url": "https://lab.mykucukkara.com/s/<TOKEN>/api/accounts/6062329167/close",
+			"time": 111,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"H-03: bakiyeli hesap kapatilamaz (409)": false
+			},
+			"testPassFailCounts": {
+				"H-03: bakiyeli hesap kapatilamaz (409)": {
+					"pass": 0,
+					"fail": 1
+				}
+			},
+			"times": [
+				111
+			],
+			"allTests": [
+				{
+					"H-03: bakiyeli hesap kapatilamaz (409)": false
+				}
+			]
+		},
+		{
+			"id": "bcd2f859-647a-4e7f-b99a-774a17d8ca74",
+			"name": "H04 setup - Hesap ac (STANDARD 1000)",
+			"url": "https://lab.mykucukkara.com/s/<TOKEN>/api/accounts",
+			"time": 107,
+			"responseCode": {
+				"code": 201,
+				"name": "Created"
+			},
+			"tests": {
+				"201 (setup)": true
+			},
+			"testPassFailCounts": {
+				"201 (setup)": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				107
+			],
+			"allTests": [
+				{
+					"201 (setup)": true
+				}
+			]
+		},
+		{
+			"id": "441509d6-4630-43a7-98e0-dfb07b92d63c",
+			"name": "H-04: Ayni hesaba transfer => 400 bekle (R-4.4)",
+			"url": "https://lab.mykucukkara.com/s/<TOKEN>/api/transactions/transfer",
+			"time": 229,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"H-04: ayni hesaba transfer reddedilmeli (400)": false
+			},
+			"testPassFailCounts": {
+				"H-04: ayni hesaba transfer reddedilmeli (400)": {
+					"pass": 0,
+					"fail": 1
+				}
+			},
+			"times": [
+				229
+			],
+			"allTests": [
+				{
+					"H-04: ayni hesaba transfer reddedilmeli (400)": false
+				}
+			]
+		},
+		{
+			"id": "86262141-01d2-4118-abee-cfa151dca321",
+			"name": "H05 setup - Kaynak ac (STANDARD 1000)",
+			"url": "https://lab.mykucukkara.com/s/<TOKEN>/api/accounts",
+			"time": 125,
+			"responseCode": {
+				"code": 201,
+				"name": "Created"
+			},
+			"tests": {
+				"201 (setup)": true
+			},
+			"testPassFailCounts": {
+				"201 (setup)": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				125
+			],
+			"allTests": [
+				{
+					"201 (setup)": true
+				}
+			]
+		},
+		{
+			"id": "51e5efd4-b9e8-4c58-a5c4-4c2f4c4d2f68",
+			"name": "H05 setup - Hedef ac (STANDARD 500)",
+			"url": "https://lab.mykucukkara.com/s/<TOKEN>/api/accounts",
+			"time": 126,
+			"responseCode": {
+				"code": 201,
+				"name": "Created"
+			},
+			"tests": {
+				"201 (setup)": true
+			},
+			"testPassFailCounts": {
+				"201 (setup)": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				126
+			],
+			"allTests": [
+				{
+					"201 (setup)": true
+				}
+			]
+		},
+		{
+			"id": "b8ad699e-4b68-40b4-842d-f9e05059ae15",
+			"name": "H05 setup - Hedefi dondur (freeze)",
+			"url": "https://lab.mykucukkara.com/s/<TOKEN>/api/accounts/1974661427/freeze",
+			"time": 137,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"200 (setup)": true
+			},
+			"testPassFailCounts": {
+				"200 (setup)": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				137
+			],
+			"allTests": [
+				{
+					"200 (setup)": true
+				}
+			]
+		},
+		{
+			"id": "47f8d81c-39db-48a3-81f7-ef4c5406b251",
+			"name": "H-05: FROZEN hedefe transfer => 409 bekle (R-4.3)",
+			"url": "https://lab.mykucukkara.com/s/<TOKEN>/api/transactions/transfer",
+			"time": 119,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"H-05: FROZEN hedefe transfer reddedilmeli (409)": false
+			},
+			"testPassFailCounts": {
+				"H-05: FROZEN hedefe transfer reddedilmeli (409)": {
+					"pass": 0,
+					"fail": 1
+				}
+			},
+			"times": [
+				119
+			],
+			"allTests": [
+				{
+					"H-05: FROZEN hedefe transfer reddedilmeli (409)": false
+				}
+			]
+		},
+		{
+			"id": "b191ce08-2cc3-45e0-9b05-69c4c1f758a0",
+			"name": "H06 setup - Hesap ac (PREMIUM 30000)",
+			"url": "https://lab.mykucukkara.com/s/<TOKEN>/api/accounts",
+			"time": 102,
+			"responseCode": {
+				"code": 201,
+				"name": "Created"
+			},
+			"tests": {
+				"201 (setup)": true
+			},
+			"testPassFailCounts": {
+				"201 (setup)": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				102
+			],
+			"allTests": [
+				{
+					"201 (setup)": true
+				}
+			]
+		},
+		{
+			"id": "7ae243e2-9ae4-413f-b407-7986ea29d32a",
+			"name": "H-06: PREMIUM tam 20000 cek => 200 bekle (R-3.5)",
+			"url": "https://lab.mykucukkara.com/s/<TOKEN>/api/accounts/8425906074/withdraw",
+			"time": 133,
+			"responseCode": {
+				"code": 422,
+				"name": "Unprocessable Entity (WebDAV) (RFC 4918)"
+			},
+			"tests": {
+				"H-06: PREMIUM tam 20000 cekilebilmeli (200)": false
+			},
+			"testPassFailCounts": {
+				"H-06: PREMIUM tam 20000 cekilebilmeli (200)": {
+					"pass": 0,
+					"fail": 1
+				}
+			},
+			"times": [
+				133
+			],
+			"allTests": [
+				{
+					"H-06: PREMIUM tam 20000 cekilebilmeli (200)": false
+				}
+			]
+		},
+		{
+			"id": "df0369bc-bac6-420a-ad6f-2b9ae073085b",
+			"name": "H-08: Negatif bakiyeyle hesap ac => 400 bekle (R-1.4)",
+			"url": "https://lab.mykucukkara.com/s/<TOKEN>/api/accounts",
+			"time": 108,
+			"responseCode": {
+				"code": 201,
+				"name": "Created"
+			},
+			"tests": {
+				"H-08: negatif bakiye reddedilmeli (400)": false
+			},
+			"testPassFailCounts": {
+				"H-08: negatif bakiye reddedilmeli (400)": {
+					"pass": 0,
+					"fail": 1
+				}
+			},
+			"times": [
+				108
+			],
+			"allTests": [
+				{
+					"H-08: negatif bakiye reddedilmeli (400)": false
+				}
+			]
+		},
+		{
+			"id": "97418bb0-aa8c-4be9-9a09-f2a9d96d28b2",
+			"name": "H-09: Olmayan hesap => 404 bekle (R-10.2)",
+			"url": "https://lab.mykucukkara.com/s/<TOKEN>/api/accounts/9999999999",
+			"time": 195,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"H-09: olmayan hesap 404 olmali": false
+			},
+			"testPassFailCounts": {
+				"H-09: olmayan hesap 404 olmali": {
+					"pass": 0,
+					"fail": 1
+				}
+			},
+			"times": [
+				195
+			],
+			"allTests": [
+				{
+					"H-09: olmayan hesap 404 olmali": false
+				}
+			]
+		},
+		{
+			"id": "2fa640ce-c926-45d5-bd43-b250546651b9",
+			"name": "H10 setup - Hesap ac (STANDARD 100)",
+			"url": "https://lab.mykucukkara.com/s/<TOKEN>/api/accounts",
+			"time": 122,
+			"responseCode": {
+				"code": 201,
+				"name": "Created"
+			},
+			"tests": {
+				"201 (setup)": true
+			},
+			"testPassFailCounts": {
+				"201 (setup)": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				122
+			],
+			"allTests": [
+				{
+					"201 (setup)": true
+				}
+			]
+		},
+		{
+			"id": "1b285667-3fdd-49c0-8087-c0c1800e7fb7",
+			"name": "H10 setup - Hesabi dondur (freeze)",
+			"url": "https://lab.mykucukkara.com/s/<TOKEN>/api/accounts/9250113171/freeze",
+			"time": 113,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"200 (setup) - hesap FROZEN": true
+			},
+			"testPassFailCounts": {
+				"200 (setup) - hesap FROZEN": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				113
+			],
+			"allTests": [
+				{
+					"200 (setup) - hesap FROZEN": true
+				}
+			]
+		},
+		{
+			"id": "6691315d-7e7b-4cb6-aad7-c70bf0c08db7",
+			"name": "H-10: FROZEN hesabi tekrar dondur => 409 bekle (R-5.1)",
+			"url": "https://lab.mykucukkara.com/s/<TOKEN>/api/accounts/9250113171/freeze",
+			"time": 123,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"H-10: zaten FROZEN hesap tekrar dondurulamaz (409)": false
+			},
+			"testPassFailCounts": {
+				"H-10: zaten FROZEN hesap tekrar dondurulamaz (409)": {
+					"pass": 0,
+					"fail": 1
+				}
+			},
+			"times": [
+				123
+			],
+			"allTests": [
+				{
+					"H-10: zaten FROZEN hesap tekrar dondurulamaz (409)": false
+				}
+			]
+		},
+		{
+			"id": "47b61a23-9078-4fbb-b026-5c94f19e49cd",
+			"name": "H11 setup - Hesap ac (STANDARD 1000)",
+			"url": "https://lab.mykucukkara.com/s/<TOKEN>/api/accounts",
+			"time": 120,
+			"responseCode": {
+				"code": 201,
+				"name": "Created"
+			},
+			"tests": {
+				"201 (setup)": true
+			},
+			"testPassFailCounts": {
+				"201 (setup)": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				120
+			],
+			"allTests": [
+				{
+					"201 (setup)": true
+				}
+			]
+		},
+		{
+			"id": "ce329767-c106-4bf2-8a0e-e77745a05a08",
+			"name": "H11 setup - Hesabi dondur (freeze)",
+			"url": "https://lab.mykucukkara.com/s/<TOKEN>/api/accounts/6836045599/freeze",
+			"time": 132,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"200 (setup) - hesap FROZEN": true
+			},
+			"testPassFailCounts": {
+				"200 (setup) - hesap FROZEN": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				132
+			],
+			"allTests": [
+				{
+					"200 (setup) - hesap FROZEN": true
+				}
+			]
+		},
+		{
+			"id": "5d32abbf-6c1f-43b2-b80e-c6fc6e8a52df",
+			"name": "H-11: FROZEN hesaptan 100 cek => 409 bekle (R-3.3)",
+			"url": "https://lab.mykucukkara.com/s/<TOKEN>/api/accounts/6836045599/withdraw",
+			"time": 231,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"H-11: FROZEN hesaptan cekim reddedilmeli (409)": false
+			},
+			"testPassFailCounts": {
+				"H-11: FROZEN hesaptan cekim reddedilmeli (409)": {
+					"pass": 0,
+					"fail": 1
+				}
+			},
+			"times": [
+				231
+			],
+			"allTests": [
+				{
+					"H-11: FROZEN hesaptan cekim reddedilmeli (409)": false
+				}
+			]
+		},
+		{
+			"id": "6d15ff89-6933-460e-b6e2-45c74bf0c90c",
+			"name": "H-11 kontrol: FROZEN hesabin bakiyesi 1000 korunmali (G-4)",
+			"url": "https://lab.mykucukkara.com/s/<TOKEN>/api/accounts/6836045599",
+			"time": 116,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"H-11: bakiye 1000.0 korunmali": false
+			},
+			"testPassFailCounts": {
+				"H-11: bakiye 1000.0 korunmali": {
+					"pass": 0,
+					"fail": 1
+				}
+			},
+			"times": [
+				116
+			],
+			"allTests": [
+				{
+					"H-11: bakiye 1000.0 korunmali": false
+				}
+			]
+		},
+		{
+			"id": "e5ed00e8-5f7a-4303-9d0e-e0572f2e2559",
+			"name": "H13 setup - Hesap ac (STANDARD 100)",
+			"url": "https://lab.mykucukkara.com/s/<TOKEN>/api/accounts",
+			"time": 108,
+			"responseCode": {
+				"code": 201,
+				"name": "Created"
+			},
+			"tests": {
+				"201 (setup)": true
+			},
+			"testPassFailCounts": {
+				"201 (setup)": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				108
+			],
+			"allTests": [
+				{
+					"201 (setup)": true
+				}
+			]
+		},
+		{
+			"id": "5960194f-984b-4a33-9bf1-8b82f54c827e",
+			"name": "H13 setup - Limit asan yatirma (20000) => 422",
+			"url": "https://lab.mykucukkara.com/s/<TOKEN>/api/accounts/7228537203/deposit",
+			"time": 114,
+			"responseCode": {
+				"code": 422,
+				"name": "Unprocessable Entity (WebDAV) (RFC 4918)"
+			},
+			"tests": {
+				"422 (setup) - yatirma denemesi reddedildi": true
+			},
+			"testPassFailCounts": {
+				"422 (setup) - yatirma denemesi reddedildi": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				114
+			],
+			"allTests": [
+				{
+					"422 (setup) - yatirma denemesi reddedildi": true
+				}
+			]
+		},
+		{
+			"id": "8ed7a6ca-362e-4026-8e77-ff04c1469ef1",
+			"name": "H13 setup - Bakiyeden fazla cekim (500) => 422",
+			"url": "https://lab.mykucukkara.com/s/<TOKEN>/api/accounts/7228537203/withdraw",
+			"time": 137,
+			"responseCode": {
+				"code": 422,
+				"name": "Unprocessable Entity (WebDAV) (RFC 4918)"
+			},
+			"tests": {
+				"422 (setup) - cekim denemesi reddedildi": true
+			},
+			"testPassFailCounts": {
+				"422 (setup) - cekim denemesi reddedildi": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				137
+			],
+			"allTests": [
+				{
+					"422 (setup) - cekim denemesi reddedildi": true
+				}
+			]
+		},
+		{
+			"id": "c79a299c-0efa-4a07-92d3-90cd31e82025",
+			"name": "H-13: Reddedilen denemeler icin FAILED kayit bekle (R-2.7, R-3.8)",
+			"url": "https://lab.mykucukkara.com/s/<TOKEN>/api/accounts/7228537203/transactions",
+			"time": 126,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"H-13: DEPOSIT/FAILED kaydi olmali (R-2.7)": false,
+				"H-13: WITHDRAWAL/FAILED kaydi olmali (R-3.8)": false
+			},
+			"testPassFailCounts": {
+				"H-13: DEPOSIT/FAILED kaydi olmali (R-2.7)": {
+					"pass": 0,
+					"fail": 1
+				},
+				"H-13: WITHDRAWAL/FAILED kaydi olmali (R-3.8)": {
+					"pass": 0,
+					"fail": 1
+				}
+			},
+			"times": [
+				126
+			],
+			"allTests": [
+				{
+					"H-13: DEPOSIT/FAILED kaydi olmali (R-2.7)": false,
+					"H-13: WITHDRAWAL/FAILED kaydi olmali (R-3.8)": false
+				}
+			]
+		},
+		{
+			"id": "5f11725f-90c3-4f0c-ac09-b3113d0b0dab",
+			"name": "01 Hesap Ac #1 (STANDARD 1000)",
+			"url": "https://lab.mykucukkara.com/s/<TOKEN>/api/accounts",
+			"time": 105,
+			"responseCode": {
+				"code": 201,
+				"name": "Created"
+			},
+			"tests": {
+				"201 Created": true,
+				"baslangic bakiyesi 1000": true,
+				"ACTIVE dogar": true
+			},
+			"testPassFailCounts": {
+				"201 Created": {
+					"pass": 1,
+					"fail": 0
+				},
+				"baslangic bakiyesi 1000": {
+					"pass": 1,
+					"fail": 0
+				},
+				"ACTIVE dogar": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				105
+			],
+			"allTests": [
+				{
+					"201 Created": true,
+					"baslangic bakiyesi 1000": true,
+					"ACTIVE dogar": true
+				}
+			]
+		},
+		{
+			"id": "c5df8729-0f42-49e6-a4a5-40ae3914d897",
+			"name": "02 Hesap Ac #2 (STANDARD 500)",
+			"url": "https://lab.mykucukkara.com/s/<TOKEN>/api/accounts",
+			"time": 124,
+			"responseCode": {
+				"code": 201,
+				"name": "Created"
+			},
+			"tests": {
+				"201 Created": true
+			},
+			"testPassFailCounts": {
+				"201 Created": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				124
+			],
+			"allTests": [
+				{
+					"201 Created": true
+				}
+			]
+		},
+		{
+			"id": "8dc0c1b3-6322-43f4-874c-75851c7ea306",
+			"name": "03 Hesap Ac #3 (STANDARD 0 - kapatma icin)",
+			"url": "https://lab.mykucukkara.com/s/<TOKEN>/api/accounts",
+			"time": 132,
+			"responseCode": {
+				"code": 201,
+				"name": "Created"
+			},
+			"tests": {
+				"201 Created": true
+			},
+			"testPassFailCounts": {
+				"201 Created": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				132
+			],
+			"allTests": [
+				{
+					"201 Created": true
+				}
+			]
+		},
+		{
+			"id": "fa29f4fb-0d07-4e00-8985-af7545be054b",
+			"name": "04 Tum Hesaplar",
+			"url": "https://lab.mykucukkara.com/s/<TOKEN>/api/accounts",
+			"time": 124,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"200 OK": true,
+				"dizi doner": true
+			},
+			"testPassFailCounts": {
+				"200 OK": {
+					"pass": 1,
+					"fail": 0
+				},
+				"dizi doner": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				124
+			],
+			"allTests": [
+				{
+					"200 OK": true,
+					"dizi doner": true
+				}
+			]
+		},
+		{
+			"id": "df1ac154-8ec7-47c4-ab9f-638916481ad4",
+			"name": "05 Hesap Bilgisi",
+			"url": "https://lab.mykucukkara.com/s/<TOKEN>/api/accounts/5626574407",
+			"time": 108,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"200 OK": true
+			},
+			"testPassFailCounts": {
+				"200 OK": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				108
+			],
+			"allTests": [
+				{
+					"200 OK": true
+				}
+			]
+		},
+		{
+			"id": "0c9473d7-6901-4f7a-bc40-2d9761b26e33",
+			"name": "06 Para Yatir (deposit 500)",
+			"url": "https://lab.mykucukkara.com/s/<TOKEN>/api/accounts/5626574407/deposit",
+			"time": 120,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"200 OK": true
+			},
+			"testPassFailCounts": {
+				"200 OK": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				120
+			],
+			"allTests": [
+				{
+					"200 OK": true
+				}
+			]
+		},
+		{
+			"id": "92a7c048-8849-42ee-8e02-9e4a1c3fb22c",
+			"name": "07 Para Cek (withdraw 200)",
+			"url": "https://lab.mykucukkara.com/s/<TOKEN>/api/accounts/5626574407/withdraw",
+			"time": 113,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"200 OK": true
+			},
+			"testPassFailCounts": {
+				"200 OK": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				113
+			],
+			"allTests": [
+				{
+					"200 OK": true
+				}
+			]
+		},
+		{
+			"id": "d21b8808-8d4e-46a5-95a8-a5a48b200195",
+			"name": "08 Transfer (hesapNo -> hesapNo2, 250)",
+			"url": "https://lab.mykucukkara.com/s/<TOKEN>/api/transactions/transfer",
+			"time": 127,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"200 OK": true
+			},
+			"testPassFailCounts": {
+				"200 OK": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				127
+			],
+			"allTests": [
+				{
+					"200 OK": true
+				}
+			]
+		},
+		{
+			"id": "1003d056-894c-4dce-a217-5cc9840daf8d",
+			"name": "09 Islem Gecmisi",
+			"url": "https://lab.mykucukkara.com/s/<TOKEN>/api/accounts/5626574407/transactions",
+			"time": 124,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"200 OK": true,
+				"dizi doner": true
+			},
+			"testPassFailCounts": {
+				"200 OK": {
+					"pass": 1,
+					"fail": 0
+				},
+				"dizi doner": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				124
+			],
+			"allTests": [
+				{
+					"200 OK": true,
+					"dizi doner": true
+				}
+			]
+		},
+		{
+			"id": "910a27aa-9dce-4dd5-bc2c-09cba7be776e",
+			"name": "10 Faiz Uygula (interest)",
+			"url": "https://lab.mykucukkara.com/s/<TOKEN>/api/accounts/5626574407/interest",
+			"time": 125,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"200 OK": true
+			},
+			"testPassFailCounts": {
+				"200 OK": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				125
+			],
+			"allTests": [
+				{
+					"200 OK": true
+				}
+			]
+		},
+		{
+			"id": "89981855-3908-43a5-8299-aa52b3837b08",
+			"name": "11 Dondur (freeze)",
+			"url": "https://lab.mykucukkara.com/s/<TOKEN>/api/accounts/5626574407/freeze",
+			"time": 108,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"200 OK": true,
+				"durum FROZEN": true
+			},
+			"testPassFailCounts": {
+				"200 OK": {
+					"pass": 1,
+					"fail": 0
+				},
+				"durum FROZEN": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				108
+			],
+			"allTests": [
+				{
+					"200 OK": true,
+					"durum FROZEN": true
+				}
+			]
+		},
+		{
+			"id": "7bcb0169-a817-42e1-9189-996d13715577",
+			"name": "12 Dondurmayi Kaldir (unfreeze)",
+			"url": "https://lab.mykucukkara.com/s/<TOKEN>/api/accounts/5626574407/unfreeze",
+			"time": 111,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"200 OK": true,
+				"durum ACTIVE": true
+			},
+			"testPassFailCounts": {
+				"200 OK": {
+					"pass": 1,
+					"fail": 0
+				},
+				"durum ACTIVE": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				111
+			],
+			"allTests": [
+				{
+					"200 OK": true,
+					"durum ACTIVE": true
+				}
+			]
+		},
+		{
+			"id": "0d38fbab-4ce0-466b-b47c-35a2638a934f",
+			"name": "13 Hesap Kapat (bakiye 0 - hesapNo3)",
+			"url": "https://lab.mykucukkara.com/s/<TOKEN>/api/accounts/4500197597/close",
+			"time": 109,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"200 OK": true,
+				"durum CLOSED": true
+			},
+			"testPassFailCounts": {
+				"200 OK": {
+					"pass": 1,
+					"fail": 0
+				},
+				"durum CLOSED": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				109
+			],
+			"allTests": [
+				{
+					"200 OK": true,
+					"durum CLOSED": true
+				}
+			]
+		},
+		{
+			"id": "2dfd3790-017c-4425-a372-db21286ef5b3",
+			"name": "14 HATA ornegi: Olmayan hesap (beklenen 404)",
+			"url": "https://lab.mykucukkara.com/s/<TOKEN>/api/accounts/9999999999",
+			"time": 106,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"404 bekleniyor (H-09: kod 200 donebilir)": false
+			},
+			"testPassFailCounts": {
+				"404 bekleniyor (H-09: kod 200 donebilir)": {
+					"pass": 0,
+					"fail": 1
+				}
+			},
+			"times": [
+				106
+			],
+			"allTests": [
+				{
+					"404 bekleniyor (H-09: kod 200 donebilir)": false
+				}
+			]
+		}
+	],
+	"count": 1,
+	"totalTime": 5839,
+	"collection": {
+		"requests": [
+			{
+				"id": "484f2e7a-1f0a-4aed-9c53-906b592e114f",
+				"method": "POST"
+			},
+			{
+				"id": "9f9dff4e-e41d-4fcf-8f39-080111f285de",
+				"method": "POST"
+			},
+			{
+				"id": "67721a7b-f852-4892-a39d-3d8d711f3149",
+				"method": "POST"
+			},
+			{
+				"id": "851d7339-d700-42af-b163-6a2cee5798b4",
+				"method": "GET"
+			},
+			{
+				"id": "f807698c-12b9-4b1f-a03d-7a3a7f509573",
+				"method": "POST"
+			},
+			{
+				"id": "1325b3d8-4f63-4b66-aa38-9bcfeef86678",
+				"method": "POST"
+			},
+			{
+				"id": "32175d2e-8eb4-4c9b-80dc-0ad35e7e4b27",
+				"method": "POST"
+			},
+			{
+				"id": "2fcdffca-3d85-47dc-9d07-a6464054edc9",
+				"method": "POST"
+			},
+			{
+				"id": "bcd2f859-647a-4e7f-b99a-774a17d8ca74",
+				"method": "POST"
+			},
+			{
+				"id": "441509d6-4630-43a7-98e0-dfb07b92d63c",
+				"method": "POST"
+			},
+			{
+				"id": "86262141-01d2-4118-abee-cfa151dca321",
+				"method": "POST"
+			},
+			{
+				"id": "51e5efd4-b9e8-4c58-a5c4-4c2f4c4d2f68",
+				"method": "POST"
+			},
+			{
+				"id": "b8ad699e-4b68-40b4-842d-f9e05059ae15",
+				"method": "POST"
+			},
+			{
+				"id": "47f8d81c-39db-48a3-81f7-ef4c5406b251",
+				"method": "POST"
+			},
+			{
+				"id": "b191ce08-2cc3-45e0-9b05-69c4c1f758a0",
+				"method": "POST"
+			},
+			{
+				"id": "7ae243e2-9ae4-413f-b407-7986ea29d32a",
+				"method": "POST"
+			},
+			{
+				"id": "df0369bc-bac6-420a-ad6f-2b9ae073085b",
+				"method": "POST"
+			},
+			{
+				"id": "97418bb0-aa8c-4be9-9a09-f2a9d96d28b2",
+				"method": "GET"
+			},
+			{
+				"id": "2fa640ce-c926-45d5-bd43-b250546651b9",
+				"method": "POST"
+			},
+			{
+				"id": "1b285667-3fdd-49c0-8087-c0c1800e7fb7",
+				"method": "POST"
+			},
+			{
+				"id": "6691315d-7e7b-4cb6-aad7-c70bf0c08db7",
+				"method": "POST"
+			},
+			{
+				"id": "47b61a23-9078-4fbb-b026-5c94f19e49cd",
+				"method": "POST"
+			},
+			{
+				"id": "ce329767-c106-4bf2-8a0e-e77745a05a08",
+				"method": "POST"
+			},
+			{
+				"id": "5d32abbf-6c1f-43b2-b80e-c6fc6e8a52df",
+				"method": "POST"
+			},
+			{
+				"id": "6d15ff89-6933-460e-b6e2-45c74bf0c90c",
+				"method": "GET"
+			},
+			{
+				"id": "e5ed00e8-5f7a-4303-9d0e-e0572f2e2559",
+				"method": "POST"
+			},
+			{
+				"id": "5960194f-984b-4a33-9bf1-8b82f54c827e",
+				"method": "POST"
+			},
+			{
+				"id": "8ed7a6ca-362e-4026-8e77-ff04c1469ef1",
+				"method": "POST"
+			},
+			{
+				"id": "c79a299c-0efa-4a07-92d3-90cd31e82025",
+				"method": "GET"
+			},
+			{
+				"id": "5f11725f-90c3-4f0c-ac09-b3113d0b0dab",
+				"method": "POST"
+			},
+			{
+				"id": "c5df8729-0f42-49e6-a4a5-40ae3914d897",
+				"method": "POST"
+			},
+			{
+				"id": "8dc0c1b3-6322-43f4-874c-75851c7ea306",
+				"method": "POST"
+			},
+			{
+				"id": "fa29f4fb-0d07-4e00-8985-af7545be054b",
+				"method": "GET"
+			},
+			{
+				"id": "df1ac154-8ec7-47c4-ab9f-638916481ad4",
+				"method": "GET"
+			},
+			{
+				"id": "0c9473d7-6901-4f7a-bc40-2d9761b26e33",
+				"method": "POST"
+			},
+			{
+				"id": "92a7c048-8849-42ee-8e02-9e4a1c3fb22c",
+				"method": "POST"
+			},
+			{
+				"id": "d21b8808-8d4e-46a5-95a8-a5a48b200195",
+				"method": "POST"
+			},
+			{
+				"id": "1003d056-894c-4dce-a217-5cc9840daf8d",
+				"method": "GET"
+			},
+			{
+				"id": "910a27aa-9dce-4dd5-bc2c-09cba7be776e",
+				"method": "POST"
+			},
+			{
+				"id": "89981855-3908-43a5-8299-aa52b3837b08",
+				"method": "POST"
+			},
+			{
+				"id": "7bcb0169-a817-42e1-9189-996d13715577",
+				"method": "POST"
+			},
+			{
+				"id": "0d38fbab-4ce0-466b-b47c-35a2638a934f",
+				"method": "POST"
+			},
+			{
+				"id": "2dfd3790-017c-4425-a372-db21286ef5b3",
+				"method": "GET"
+			}
+		]
+	}
+}
