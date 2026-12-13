@@ -2,11 +2,11 @@
 
 **Öğrenci Adı:** Görkem Mutlu\
 **Öğrenci No:** 24010903082\
-**Tarih:** 13 Aralık 2026\
+**Tarih:** 14 Aralık 2026\
 **Kısım 1 Repo URL (BankAccount):** https://github.com/g0rkm/bil002-bankaccount-24010903082\
-**Kısım 2 Repo URL (Selenium + Cucumber):** _(Kısım 2 reposu oluşturulduğunda eklenecek)_
+**Kısım 2 Repo URL (Selenium + Cucumber):** https://github.com/g0rkm/bil002-selenium-24010903082
 
-> Bu rapor BYS üzerinden teslim edilir (son tarih: **18 Aralık 2026 Cuma**). Aşağıdaki **Bölüm 1–10 Kısım 1**'i, en sondaki **Kısım 2** başlığı ise Selenium/Cucumber çalışmasını kapsar.
+> **Bölüm 1–10** Kısım 1'i (BankAccount API testleri), en sondaki **Kısım 2** başlığı ise Selenium + Cucumber web otomasyonu çalışmasını kapsar.
 
 ---
 
@@ -604,3 +604,186 @@ Tablo, her test tekniğinin farklı bir hata sınıfını sistematik biçimde he
 - **JMeter'de eşzamanlılık ve tutarlılık assertion'lı senaryo koşmak:** Mevcut JMeter testlerinde her sanal kullanıcı kendi hesabıyla çalıştığından, aynı hesaba eşzamanlı `deposit`/`transfer` yapıldığında bakiye tutarlılığı ile `R-1.5` benzersiz hesap numarası kuralı eşzamanlılık altında test edilmemiştir. Yeniden başlansa, aynı hesaba eşzamanlı `deposit`/`transfer` gönderip bakiye tutarlılığını ve `R-1.5` hesap numarası benzersizliğini assertion ile doğrulayan bir eşzamanlılık senaryosu koşulurdu.
 - **Her yeni hatayı bulunduğu anda canlı serviste de doğrulamak:** `H-10`, `H-11` ve `H-13` yerel testlerle bulunduktan sonra Postman klasörüne eklenip ayrıca canlıda doğrulanmıştır; her bulguyu bulunduğu anda Postman canlı doğrulama klasörüne eklemek, yerel ve canlı kanıtın birlikte ilerlemesini sağlardı.
 - **BDD doğrulamalarını tam değer üzerinden yazmak:** "Bakiye arttı" gibi gevşek kontroller yerine kuruş hassasiyetinde beklenen tam sonuç değerlerini doğrulayan adımlar yazmak, hesaplama sapmalarının gizlenmesini önlerdi.
+
+---
+
+# KISIM 2 — Selenium + Cucumber (Web Otomasyonu)
+
+> Kısım 2 reposu: https://github.com/g0rkm/bil002-selenium-24010903082
+
+## K2.1 Seçilen Uygulama
+
+Projenin UI test otomasyonu çalışması için **Swag Labs** (`https://www.saucedemo.com`) web uygulaması seçilmiştir. Uygulama, Selenium WebDriver 4 + Cucumber-JVM 7 + JUnit 5 altyapısı kullanılarak uçtan uca test edilmiştir.
+
+- **Seçim gerekçeleri:**
+  - Uygulamanın doğrudan test otomasyonu pratikleri için tasarlanmış ve kararlı bir yapıya sahip olması, ayrıca demo hesap bilgilerinin giriş ekranında sunulması sayesinde ayrı bir kayıt süreci veya harici test verisi hazırlığı gerektirmemesi.
+  - Arayüz bileşenlerinin `data-test` niteliğine sahip olması nedeniyle kırılgan olmayan, sağlam *locator* ifadelerinin tanımlanabilmesi.
+  - Sayfalarda reklam veya test akışını bölen açılır pencere (popup) bulunmaması. Alternatif olarak değerlendirilen `automationexercise.com` sitesi, tam sayfa reklamların testleri kırılgan hâle getirme riski nedeniyle tercih edilmemiştir.
+  - Giriş, ürün listeleme, ürün detayı, sepet ve çok adımlı ödeme süreçlerini barındırarak şartnamedeki en az **2** farklı sayfa/işlev koşulunu doğrudan karşılaması.
+- **Veri seti:** Senaryolar için özgün bir veri seti ve ek senaryolar hazırlanmıştır. Kilitli hesap denemesinde uygulamadaki gerçek kilitli kullanıcı `locked_out_user`, yanlış parola denemesinde `sauce_secret` değeri kullanılmış; ek olarak kayıtlı olmayan hesap (`misafir_user`), boş şifre, her iki alanın boş bırakılması, menüden oturum kapatma ve giriş yapılmadan `/inventory.html` adresine doğrudan erişim senaryoları eklenmiştir. Testlerde yalnızca sitenin kendi demo hesapları kullanılmıştır.
+- **Test edilen akışlar:**
+  1. **Giriş ve Oturum Yönetimi (`giris.feature`):** Standart kullanıcı (`standard_user`) ile başarılı giriş, hatalı/eksik bilgilerle girişin hata mesajıyla reddedilmesi, menü üzerinden oturumun kapatılması ve kimlik doğrulaması olmadan ürünler sayfasına doğrudan erişimin engellenmesi.
+  2. **Ürün Listeleme ve Detay (`urunler.feature`):** Ürün listesinin `Name (A to Z)`, `Name (Z to A)`, `Price (low to high)` ve `Price (high to low)` ölçütlerine göre sıralanması, ürün detay sayfasında ad ve fiyat doğrulaması (`Sauce Labs Bike Light` / `$9.99`) ve detay sayfasından ürün listesine geri dönülmesi.
+  3. **Alışveriş Sepeti (`sepet.feature`):** Ürünlerin sepete eklenerek sepet rozeti ve sepet listesi üzerinden tam liste eşitliğiyle doğrulanması, sepet sayfasından ve ürünler sayfasından ürün çıkarılmasıyla sepet rozetinin güncellenmesi veya tamamen kaybolması.
+  4. **Ödeme Süreci (`odeme.feature`):** Teslimat bilgileri formunda zorunlu alan (`ad`, `soyad`, `posta kodu`) doğrulamaları, geçerli bilgilerle (`Ayşe`, `Yılmaz`, `54050`) sipariş özetindeki ara toplam (`Item total: $29.99`), vergi (`Tax: $2.40`) ve genel toplam (`Total: $32.39`) değerlerinin doğrulanarak siparişin tamamlanması (`Thank you for your order!`) ile ödeme adımından vazgeçilip sepete dönülmesi.
+
+## K2.2 Senaryo Tablosu
+
+`src/test/resources/features/` dizini altında **4** `.feature` dosyasında toplam **22** çalıştırılan senaryo yer almaktadır (`Scenario Outline` yapısındaki her `Examples` satırı ayrı bir senaryo olarak sayılmaktadır). Tüm dosyalar `# language: tr` yönergesiyle Türkçe Gherkin anahtar kelimelerini (`Özellik:`, `Geçmiş:`, `Senaryo:`, `Senaryo taslağı:`, `Örnekler:`) ve her senaryo öncesinde ortak ön koşulları hazırlayan `Geçmiş:` (*Background*) bloğunu kullanmaktadır. Toplam **22** senaryonun **13**'ü pozitif, **9**'u negatiftir; **3** adet `Scenario Outline` (`giris.feature`: **5** örnek, `urunler.feature`: **4** örnek, `odeme.feature`: **3** örnek olmak üzere toplam **12** örnek) bulunmaktadır.
+
+| Feature Dosyası | Senaryo Sayısı | Pozitif/Negatif | Scenario Outline? | Kısa Açıklama |
+|---|---:|---|---|---|
+| `giris.feature` | **8** | **2** Pozitif / **6** Negatif | Evet (**1** adet, **5** örnek) | Geçerli giriş, hatalı/eksik giriş denemeleri (`locked_out_user`, yanlış şifre, kayıtlı olmayan hesap, boş şifre, iki alan boş), oturum kapatma ve girişsiz erişim engeli |
+| `urunler.feature` | **6** | **6** Pozitif / **0** Negatif | Evet (**1** adet, **4** örnek) | Ürünlerin ad (A→Z, Z→A) ve fiyat (artan, azalan) ölçütlerine göre sıralanması, ürün detayında ad/fiyat kontrolü ve listeye dönüş |
+| `sepet.feature` | **3** | **3** Pozitif / **0** Negatif | Hayır | Ürünlerin sepete eklenmesi, sepet sayfasında tam liste kontrolü, sepetten ve ürünler sayfasından ürün çıkarma ile sepet rozetinin güncellenmesi |
+| `odeme.feature` | **5** | **2** Pozitif / **3** Negatif | Evet (**1** adet, **3** örnek) | Eksik teslimat bilgileriyle ödeme formunun reddedilmesi (ad, soyad, posta kodu), ara toplam/vergi/genel toplam doğrulamasıyla uçtan uca sipariş tamamlama ve vazgeçme |
+| **Toplam** | **22** | **13 Pozitif / 9 Negatif** | **3 Outline (12 örnek)** | **4 feature dosyasında 13 senaryo tanımı, 22 çalıştırılan senaryo** |
+
+Feature dosyaları içindeki her bir senaryonun ayrıntılı dökümü aşağıda verilmiştir:
+
+| Feature | Senaryo adı | Pozitif/Negatif | Outline? | Örnek sayısı |
+|---|---|---|---|---:|
+| `giris.feature` | Standart kullanıcı geçerli bilgilerle giriş yapar | Pozitif | Hayır | 1 |
+| `giris.feature` | Hatalı veya eksik bilgiyle giriş reddedilir | Negatif | Evet | 5 |
+| `giris.feature` | Giriş yapmış kullanıcı oturumunu kapatır | Pozitif | Hayır | 1 |
+| `giris.feature` | Giriş yapmadan ürünler sayfasına erişilemez | Negatif | Hayır | 1 |
+| `urunler.feature` | Ürünler seçilen ölçüte göre sıralanır | Pozitif | Evet | 4 |
+| `urunler.feature` | Ürün detay sayfasında doğru ad ve fiyat görünür | Pozitif | Hayır | 1 |
+| `urunler.feature` | Ürün detayından ürün listesine dönülür | Pozitif | Hayır | 1 |
+| `sepet.feature` | Sepete eklenen ürünler sepet sayfasında listelenir | Pozitif | Hayır | 1 |
+| `sepet.feature` | Sepet sayfasında bir ürün çıkarılır | Pozitif | Hayır | 1 |
+| `sepet.feature` | Sepetteki tek ürün ürünler sayfasından çıkarılınca sepet boşalır | Pozitif | Hayır | 1 |
+| `odeme.feature` | Eksik teslimat bilgisiyle ödemeye devam edilemez | Negatif | Evet | 3 |
+| `odeme.feature` | Geçerli bilgilerle sipariş uçtan uca tamamlanır | Pozitif | Hayır | 1 |
+| `odeme.feature` | Ödeme bilgileri adımından vazgeçilince sepete dönülür | Pozitif | Hayır | 1 |
+
+## K2.3 Page Object Model Yapısı
+
+Test otomasyonu, sayfa öğeleri ile test adımlarını birbirinden ayırmak amacıyla **Page Object Model (POM)** mimarisiyle tasarlanmıştır. Tüm sayfa ve bileşen sınıfları `tr.edu.sakarya.bil002.selenium.pages` paketi altında konumlandırılmış; bir soyut taban sınıf (`BasePage`), yedi sayfa sınıfı ve bir ortak bileşen sınıfı (`HeaderComponent`) olmak üzere toplam **9** sınıf oluşturulmuştur.
+
+| Page Sınıfı | Sorumluluğu (hangi sayfa/eleman) |
+|---|---|
+| `BasePage` | Tüm sayfa ve bileşen sınıflarının soyut (`abstract`) taban sınıfıdır. `BASE_URL` (`https://www.saucedemo.com/`), `WebDriver` ve 10 saniyelik `WebDriverWait` yapılandırmasını barındırır; ortak locator yardımcılarını (`dataTest`, `productName`, `productButton`) ve açık bekleme temelli etkileşim metotlarını (`waitVisible`, `waitInvisible`, `click`, `type`, `textOf`, `textsOf`, `waitForText`, `waitForUrlContaining`) sağlar. |
+| `LoginPage` | Giriş sayfası (`https://www.saucedemo.com/`): kullanıcı adı (`username`), şifre (`password`), giriş düğmesi (`login-button`) ve hata kutusu (`error`) öğelerini yönetir. `open()`, `loginAs(String, String)`, `getErrorMessage()` ve `isOpen()` metotlarını sunar. |
+| `InventoryPage` | Ürünler (envanter) sayfası (`/inventory.html`): sayfa başlığı (`title`), ürün listesi (`inventory-list`), sıralama açılır listesi (`product-sort-container`), etkin sıralama etiketi (`active-option`), ürün adları (`inventory-item-name`), ürün fiyatları (`inventory-item-price`) ve ürün kartlarındaki sepete ekleme/çıkarma düğmelerini yönetir. `openDirectly()`, `isLoaded()`, `getTitle()`, `sortBy(String)`, `getProductNames()`, `getProductPrices()` (`BigDecimal` listesi), `addToCart(String)`, `removeFromCart(String)`, `getCartButtonText(String)` ve `openProduct(String)` metotlarını sunar. |
+| `ProductDetailPage` | Ürün detay sayfası (`/inventory-item.html`): ürün adı (`inventory-item-name`), ürün fiyatı (`inventory-item-price`) ve ürün listesine dönüş düğmesini (`back-to-products`) yönetir. `isLoaded()`, `getName()`, `getPrice()` ve `backToProducts()` metotlarını sunar. |
+| `HeaderComponent` | Giriş sonrasında tüm sayfalarda ortak olan üst bölüm (bileşen nesnesi): sepet bağlantısı (`shopping-cart-link`), sepet ürün sayısı rozeti (`shopping-cart-badge`), yan menü düğmesi (`react-burger-menu-btn`) ve oturum kapatma bağlantısını (`logout-sidebar-link`) yönetir. `getCartBadgeText()`, `isCartBadgeGone()`, `openCart()` ve `logout()` metotlarını sunar. |
+| `CartPage` | Sepet sayfası (`/cart.html`): sayfa başlığı (`title`), sepetteki ürün adları (`inventory-item-name`), ürün satırlarındaki çıkarma düğmeleri ve ödeme düğmesini (`checkout`) yönetir. `isLoaded()`, `getItemNames()`, `remove(String)` ve `checkout()` metotlarını sunar. |
+| `CheckoutInformationPage` | Ödeme 1. adım — teslimat bilgileri formu (`/checkout-step-one.html`): ad (`firstName`), soyad (`lastName`), posta kodu (`postalCode`), devam (`continue`), vazgeç (`cancel`) ve hata kutusu (`error`) öğelerini yönetir. `isOpen()`, `fillAndContinue(String, String, String)`, `getErrorMessage()` ve `cancel()` metotlarını sunar. |
+| `CheckoutOverviewPage` | Ödeme 2. adım — sipariş özeti sayfası (`/checkout-step-two.html`): ara toplam (`subtotal-label`), vergi (`tax-label`), genel toplam (`total-label`) ve tamamlama düğmesini (`finish`) yönetir. `isLoaded()`, `getSubtotal()`, `getTax()`, `getTotal()` ve `finish()` metotlarını sunar. |
+| `CheckoutCompletePage` | Ödeme 3. adım — sipariş onay sayfası (`/checkout-complete.html`): sipariş onay başlığı (`complete-header`) öğesini yönetir. `isLoaded()` ve `getConfirmationHeader()` metotlarını sunar. |
+
+### Tasarım Kararları
+
+- **`BasePage` sınıfının rolü:** Bekleme yapılandırması (`WebDriverWait`), ortak locator üretimi ve tüm düşük düzeyli Selenium etkileşimleri tek bir soyut taban sınıfta toplanmıştır. Böylece alt sayfa sınıfları yalnızca kendi locator tanımlarını ve iş düzeyindeki metotlarını içerir; kod ve bekleme tekrarı ortadan kaldırılmıştır.
+- **`data-test` tabanlı locator stratejisi:** Uygulama öğelerinde test otomasyonu için kararlı `data-test` özniteliği bulunduğundan, CSS sınıf adlarına veya sayfa konumuna bağımlı seçiciler yerine `BasePage.dataTest(String)` metoduyla `[data-test='...']` biçiminde CSS seçicileri üretilmiştir. Tek istisna yan menü düğmesidir; bu öğe `HeaderComponent` içinde `By.id("react-burger-menu-btn")` ile bulunmuştur.
+- **Ürün adından düğmeye XPath yaklaşımı:** Ürün satırlarındaki ekleme/çıkarma düğmelerinin `data-test` değeri ürün adından türetilmekte (`add-to-cart-sauce-labs-backpack`) ve sepete ekleme sonrasında değişmektedir (`remove-...`). Bu değişimden bağımsız çalışmak için `BasePage.productButton(String)` metodunda ürün adından yukarı çıkıp düğme içeren en yakın kapsayıcı `div` altındaki düğmeye ulaşan `//*[@data-test='inventory-item-name' and normalize-space()='<ad>']/ancestor::div[.//button][1]//button` XPath ifadesi kullanılmıştır. Aynı yaklaşım hem `InventoryPage` hem de `CartPage` üzerinde değişiklik gerektirmeden çalışmaktadır; ürün adı seçimi de her iki sayfada ve detay sayfasında ortak olan `BasePage.productName(String)` ile yapılmaktadır.
+- **`HeaderComponent` ayrımı:** Sepet simgesi, sepet rozeti ve oturum kapatma menüsü giriş sonrası tüm sayfalarda ortak olduğundan, bu öğelerin her sayfa sınıfında tekrarlanması yerine `BasePage` sınıfından türeyen ayrı bir bileşen nesnesi (`HeaderComponent`) olarak modellenmesi tercih edilmiştir.
+- **Ödeme akışının üç sınıfa bölünmesi:** Ödeme süreci farklı URL ve sorumluluklara sahip üç ayrı ekrandan oluştuğundan tek bir ödeme sınıfı yerine "her sayfa bir sınıf" ilkesi uygulanarak `CheckoutInformationPage` (`/checkout-step-one.html`), `CheckoutOverviewPage` (`/checkout-step-two.html`) ve `CheckoutCompletePage` (`/checkout-complete.html`) sınıflarına ayrılmıştır.
+- **Adım tanımlarının locator içermemesi ve `Hooks.getDriver()` kullanımı:** `tr.edu.sakarya.bil002.selenium.stepdefs` paketindeki dört adım tanımı sınıfında (`GirisSteps`, `UrunSteps`, `SepetSteps`, `OdemeSteps`) hiçbir çıplak locator (`By` veya `driver.findElement`) yer almamaktadır. Adım metotları yalnızca `Hooks.getDriver()` üzerinden ilgili sayfa veya bileşen nesnesini oluşturarak iş düzeyindeki metotları çağırmakta ve JUnit 5 doğrulamalarını (`assertEquals`, `assertTrue`, `fail`) yürütmektedir.
+- **`Hooks` sınıfının `stepdefs` paketinde konumlandırılması:** `CucumberTestRunner` içinde `GLUE_PROPERTY_NAME` parametresi `tr.edu.sakarya.bil002.selenium.stepdefs` olarak tanımlanmıştır. Cucumber'ın `@Before` (`tarayiciyiBaslat`) ve `@After` (`tarayiciyiKapat`) kancalarını bulabilmesi için glue paketi içinde yer alması gerektiğinden ve şartnamedeki proje yapısında ayrı bir `support/` dizini bulunmadığından `Hooks` sınıfı `stepdefs` paketine yerleştirilmiştir. `Hooks.chromeOptions()` içinde Chrome'un parola yöneticisi ve sızıntı uyarısı (`credentials_enable_service`, `profile.password_manager_enabled`, `profile.password_manager_leak_detection`) kapatılmıştır. Böylece demo parolası `secret_sauce` için Chrome'un açabileceği "Parolanızı değiştirin" penceresinin görünür modda tıklamaları engellemesi önceden önlenmiştir.
+
+## K2.4 Bekleme (Wait) Stratejisi
+
+Projede zamanlama kaynaklı kararsızlıkları önlemek amacıyla yalnızca **açık bekleme (explicit wait)** yaklaşımı benimsenmiştir. `BasePage` kurucusunda her sayfa ve bileşen nesnesi için `TIMEOUT = Duration.ofSeconds(10)` (**10 saniye**) zaman aşımı süresiyle bir `WebDriverWait` nesnesi oluşturulmaktadır. Tüm öğe erişimleri ve durum doğrulamaları `BasePage` içindeki `ExpectedConditions` tabanlı yardımcı metotlar üzerinden yürütülmekte; kaynak kodda hiçbir yerde `Thread.sleep`, örtük bekleme (`implicitlyWait`) veya doğrudan `driver.findElement` çağrısı kullanılmamaktadır.
+
+| `ExpectedConditions` Koşulu | `BasePage` Metodu | Kullanıldığı Sayfa / Senaryo Durumları | Kullanım Gerekçesi |
+|---|---|---|---|
+| `visibilityOfElementLocated` | `waitVisible(By)` (ayrıca `type(By, String)` ve `textOf(By)` içinden) | `LoginPage` (`open`, `loginAs`, `getErrorMessage`, `isOpen`), `InventoryPage` (`isLoaded`, `getTitle`, `sortBy` içinde `Select` öğesi, `getCartButtonText`), `ProductDetailPage` (`isLoaded`, `getName`, `getPrice`), `HeaderComponent` (`getCartBadgeText`), `CartPage` (`isLoaded`), `CheckoutInformationPage` (`isOpen`, `fillAndContinue`, `getErrorMessage`), `CheckoutOverviewPage` (`isLoaded`, `getSubtotal`, `getTax`, `getTotal`), `CheckoutCompletePage` (`isLoaded`, `getConfirmationHeader`) | Veri girişi, metin okuma veya sayfa yüklenme kontrolü öncesinde öğenin DOM'da bulunmasını ve görünür duruma gelmesini garanti altına alır. |
+| `elementToBeClickable` | `click(By)` | `LoginPage.loginAs`, `InventoryPage` (`addToCart`, `removeFromCart`, `openProduct`), `ProductDetailPage.backToProducts`, `HeaderComponent` (`openCart`, `logout`), `CartPage` (`remove`, `checkout`), `CheckoutInformationPage` (`fillAndContinue`, `cancel`), `CheckoutOverviewPage.finish` | Tıklama öncesinde öğenin yalnızca görünür değil etkileşime hazır olmasını bekler; özellikle `HeaderComponent.logout()` akışında yan menü kayarak açıldığı için `LOGOUT_LINK` bağlantısı tıklanabilir olmadan işlem yapılmasını önler. |
+| `visibilityOfAllElementsLocatedBy` | `textsOf(By)` | `InventoryPage.getProductNames`, `InventoryPage.getProductPrices`, `CartPage.getItemNames` | Ürün sıralama ve sepet içeriği doğrulamalarında listeyi oluşturan tüm öğeler görünür hâle gelmeden okuma yapılmasını ve eksik liste elde edilmesini engeller. |
+| `textToBe` | `waitForText(By, String)` | `InventoryPage.sortBy` (`ACTIVE_SORT` metninin seçilen sıralama seçeneğine eşitlenmesi), `InventoryPage.addToCart` (ürün düğmesinin `"Remove"` olması), `InventoryPage.removeFromCart` (ürün düğmesinin `"Add to cart"` olması) | Bir etkileşim sonrasında yalnızca tıklama/seçim işleminin gönderilmesini değil, beklenen arayüz durum değişiminin DOM'a yansımasını doğrulayarak sonraki adıma erken geçilmesini önler. |
+| `invisibilityOfElementLocated` | `waitInvisible(By)` | `HeaderComponent.isCartBadgeGone` (sepet boşaldığında `CART_BADGE` rozetinin DOM'dan kalkması), `CartPage.remove` (sepetten çıkarılan ürün adının sayfadan kalkması) | Bir öğenin kaldırılmasıyla sonuçlanan işlemlerde, kaybolma tamamlanmadan yapılan kontrollerin eski DOM durumunu okumasını önler. |
+| `urlContains` | `waitForUrlContaining(String)` | `InventoryPage.isLoaded` (`/inventory.html`), `ProductDetailPage.isLoaded` (`/inventory-item.html`), `CartPage.isLoaded` (`/cart.html`), `CheckoutInformationPage.isOpen` (`/checkout-step-one.html`), `CheckoutOverviewPage.isLoaded` (`/checkout-step-two.html`), `CheckoutCompletePage.isLoaded` (`/checkout-complete.html`) | Sayfa geçişi sonrasında önce hedef URL parçasına ulaşıldığını doğrular; ardından her metodun ikinci aşamasında sayfaya özgü bir öğenin görünürlüğü (`waitVisible`) beklenerek sayfanın etkileşime hazır olduğu teyit edilir. |
+
+Sayfa açılışı ve geçiş doğrulamalarında bu koşullar bir arada kullanılmaktadır: `LoginPage.open()` metodu `BASE_URL` adresine gittikten sonra kullanıcı adı alanının görünür olmasını beklemekte; alt sayfalardaki `isLoaded()` ve `CheckoutInformationPage.isOpen()` metotları önce `waitForUrlContaining` ile hedef adresi, ardından sayfaya özgü öğenin görünürlüğünü (`waitVisible`) doğrulamaktadır. Kök adresi kontrol eden `LoginPage.isOpen()` metodu ise giriş düğmesinin görünürlüğünü (`waitVisible`) bekledikten sonra mevcut URL'nin `BASE_URL` ile birebir eşitliğini kontrol etmektedir. Tüm kaynak dosyalar incelenmiş ve hiçbir test ya da sayfa sınıfında `Thread.sleep` çağrısının bulunmadığı doğrulanmıştır.
+
+## K2.5 Karşılaşılan Sorunlar ve Çözümler
+
+### K2.5.1 Türkçe Gherkin Anahtar Kelimelerinin Yanlış Kullanımı
+
+- **Sorun:** Şartname örneğinde yer alan `Eğer` ve `Senaryo Taslağı` ifadeleri, Cucumber Gherkin ayrıştırıcısının (`gherkin 28.0.0`, `GherkinDialects`) Türkçe (`tr`) dil tanımıyla uyuşmamaktadır.
+- **Tespit ve Kanıt:** `GherkinDialects` Türkçe sözlüğünde `when` karşılığı `Eğer ki`, `scenarioOutline` karşılığı ise küçük `t` ile `Senaryo taslağı` olarak tanımlanmıştır. Proje testlerine dokunulmadan doğrudan Gherkin ayrıştırıcısına verilen şartname örneği üzerinde yapılan deneyde iki farklı davranış gözlenmiştir:
+
+| Yazım | Ayrıştırıcı Sonucu |
+|---|---|
+| `Eğer "standard_user" / ...` | **Parse hatası:** `(6:5): expected: #EOF, #TableRow, #DocStringSeparator, #StepLine, ... got 'Eğer "standard_user" / "secret_sauce" bilgileriyle giriş yaparsam'` — test çalıştırılmamakta ve hata hemen görülmektedir. |
+| `Senaryo Taslağı:` (büyük `T`) | **Hata yok, senaryo da yok:** Satır anahtar kelime olarak tanınmamış; başlık, adımlar ve `Örnekler` tablosu özellik açıklaması (`description`) olarak okunarak **0** senaryo üretilmiştir. |
+| `Eğer ki ...` | **Sorunsuz:** 1 senaryo, 3 adım olarak ayrıştırılmıştır. |
+
+  İlk varsayımda her iki yazımın da okunmayacağı düşünülmüşse de deney, `Eğer` yazımının derhal ayrıştırma hatası verdiğini, `Senaryo Taslağı` yazımının ise **sessiz bir kayba** yol açtığını ortaya koymuştur. Aynı `.feature` dosyasında geçerli başka senaryolar bulunduğu takdirde `mvn test` komutu yeşil sonuç verecek, ancak `Scenario Outline` bloğu hiç çalıştırılmamış olacaktır.
+- **Çözüm:** Tüm `.feature` dosyalarında `# language: tr` başlığı ile birlikte Gherkin `tr` tanımına uygun `Eğer ki` ve `Senaryo taslağı` anahtar kelimeleri kullanılmıştır. Sessiz kaybı yakalamak için her `Scenario Outline` eklendiğinde feature dosyası çalıştırılmadan önce Gherkin ayrıştırıcısından geçirilmiş ve üretilen senaryo sayısı beklenen sayıyla karşılaştırılmıştır (ör. `Senaryo taslağı:` içeren `giris.feature` ilk hâliyle beklenen **6** senaryoyu üretmiştir).
+- **Sonuç:** Gherkin ayrıştırıcısı ve Cucumber `dry-run` kontrolü 4 `.feature` dosyası için beklenen toplam **22** senaryonun tamamını (3 `Scenario Outline` / 12 örnek dahil) eksiksiz algılamıştır.
+
+### K2.5.2 Selenium CDP Sürüm Uyumsuzluğu Uyarısı
+
+- **Sorun:** İlk test koşumlarında Chrome `159.0.8154.58` sürümüyle yapılan çalıştırmada her senaryo başlangıcında `WARNING: Unable to find CDP implementation matching 159` ve `Unable to find version of CDP to use for 159.0.8154.58` uyarıları üretilmiştir.
+- **Tespit ve Kanıt:** Başlangıçta `pom.xml` dosyasında tanımlı olan Selenium `4.27.0` sürümü Chrome `159` için DevTools (CDP) protokolü paketini içermemektedir. Testler CDP yerine yalnızca WebDriver kullandığından senaryo sonuçları etkilenmemiştir; ancak `Hooks` her senaryoda yeni bir Chrome oturumu başlattığı için uyarı çıktı üzerinde **22 kez** tekrarlanmıştır.
+- **Çözüm:** Uyarıyı günlük (log) seviyesiyle gizlemek yerine kök neden giderilmiştir. Maven Central üzerinde yapılan incelemede `selenium-devtools-v159` bağımlılığının yalnızca **`4.55.0`** sürümünde bulunduğu belirlenmiş ve `pom.xml` dosyasındaki `selenium.version` özelliği `4.27.0` değerinden **`4.55.0`** sürümüne yükseltilmiştir.
+- **Sonuç:** Güncelleme sonrası headless Chrome `159` ile yapılan tam çalıştırmada CDP uyarı sayısı **0**'a inmiş ve **22/22** senaryo başarılı biçimde tamamlanmıştır. Selenium sürümünün tarayıcı sürümünü takip etmesi gerektiği ve Chrome güncellendikçe benzer uyarının yeniden ortaya çıkabileceği not edilmiştir.
+
+### K2.5.3 Ekran Görüntüsü Kancasında Türkçe Karakter ve Üzerine Yazma Sorunu
+
+- **Sorun:** Başarısız senaryolarda ekran görüntüsü alan `Hooks` kancasında üretilen dosya adlarında iki kusur saptanmıştır:
+  1. Türkçe karakterler `_` karakterine dönüştüğünden dosya adları okunaksız hâle gelmekteydi (ör. `Standart_kullan_c_ge_erli_bilgilerle_giri_yapar.png`).
+  2. `Scenario Outline` altındaki tüm örnekler aynı senaryo adını taşıdığı için, birden çok örnek başarısız olduğunda üretilen ekran görüntüleri **aynı dosya adıyla birbirinin üzerine yazılmaktaydı**.
+- **Tespit ve Kanıt:** Kanca işleyişini doğrulamak amacıyla ilk senaryonun beklenen sayfa başlığı geçici olarak `"Urunler"` biçiminde değiştirilip kırılmıştır (`expected: <Urunler> but was: <Products>`). Ekran görüntüsünün alınarak HTML rapora (`image/png`) eklendiği ve görüntüde ürünler sayfasıyla `"Products"` başlığının görüldüğü doğrulanmıştır; dosya adı incelemesinde ise yukarıdaki iki sorun tespit edilmiştir.
+- **Çözüm:** `Hooks.java` içine `dosyaAdi` ve `asciiYap` metotları eklenerek dosya adı biçimi `<feature>-L<satır>-<senaryo adı>.png` olarak belirlenmiştir. `asciiYap` metodu Türkçe `ı`/`İ` karakterlerini `i`/`I` olarak dönüştürüp `Normalizer.Form.NFD` ile aksanları temizledikten sonra alfasayısal olmayan dizileri `_` ile değiştirmektedir; satır numarası (`L<satır>`) ise aynı `Scenario Outline` içindeki farklı örnekleri ayırt etmektedir.
+- **Sonuç:** `giris.feature` içindeki `Scenario Outline` bloğunun iki örneği geçici olarak kırıldığında `Failures: 2` elde edilmiş ve birbirinin üzerine yazılmadan iki ayrı dosya üretilmiştir (`giris-L27-Hatali_veya_eksik_bilgiyle_giris_reddedilir.png` ve `giris-L28-Hatali_veya_eksik_bilgiyle_giris_reddedilir.png`). Denemelerin ardından geçici değişiklikler `git checkout` ile geri alınmıştır.
+
+## K2.6 Çalıştırma Sonucu
+
+### Çalıştırma Ortamı ve Komutlar
+
+- **Çalıştırma Ortamı:** Maven `3.9.9`, Java `17.0.21` (Temurin), Chrome `159.0.8154.58`, Selenium `4.27.0` (sonrasında `4.55.0`), Cucumber-JVM `7.18.1`, JUnit `5.11.3`, Maven Surefire `3.5.2`.
+- **Çalıştırma Komutları:**
+  - Varsayılan (headless) koşum: `mvn test`
+  - Görünür tarayıcı ile koşum: `mvn test -Dheadless=false`
+
+### Son Tam Çalıştırma Çıktısı (Selenium 4.55.0, Headless Chrome 159)
+
+```text
+[INFO]  T E S T S
+[INFO] Running tr.edu.sakarya.bil002.selenium.runner.CucumberTestRunner
+[INFO] Tests run: 22, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 54.62 s -- in tr.edu.sakarya.bil002.selenium.runner.CucumberTestRunner
+[INFO] Results:
+[INFO] Tests run: 22, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  01:07 min
+[INFO] Finished at: 2026-12-13T23:52:35+03:00
+```
+
+### Doğrulama Koşumları Özeti
+
+| Koşum | Mod | Sonuç | Süre |
+|---|---|---|---|
+| İlk senaryo doğrulaması (`mvn test`, Selenium 4.27.0) | Headless Chrome 159 | 1/1 geçti (`Failures: 0, Errors: 0, Skipped: 0`) | 6,2 sn (test) |
+| Cucumber `dry-run` (`-Dcucumber.execution.dry-run=true`) | Tarayıcı açılmadan (`Hooks` çalışmadı) | 22 senaryonun tüm adımları bir Java metoduna bağlandı (`Failures: 0`) | 0,7 sn (test) |
+| İlk tam çalıştırma (`mvn -B test`, Selenium 4.27.0) | Headless Chrome 159 | 22/22 geçti (22 CDP uyarısı) | 43,6 sn (test) / 46,6 sn (Maven toplam) |
+| Görünür mod doğrulaması (`mvn test -Dheadless=false`, Selenium 4.27.0) | Görünür Chrome 159 | 22/22 geçti | 44,1 sn (Maven toplam) |
+| Son tam çalıştırma (`mvn test`, Selenium 4.55.0) | Headless Chrome 159 | 22/22 geçti (0 CDP uyarısı) | 54,62 sn (test) / 01:07 dk (Maven toplam, ilk bağımlılık indirmesi dahil) |
+| Teslim öncesi tekrar koşum (`mvn test`, Selenium 4.55.0, 14.12.2026) | Headless Chrome 159 | 22/22 geçti | 39,21 sn (test) |
+
+İlk tam çalıştırmada beklenen metinler (hata mesajları, `Tax: $2.40`, `Total: $32.39`, sipariş onay metni) ve locator tanımları sitedeki gerçek değerlerle ilk denemede uyuşmuş; her senaryoda yeni Chrome oturumu açılması nedeniyle senaryo başına ortalama süre ~2 sn olarak gözlenmiştir. Tüm senaryolar geçtiği için başarısızlık ekran görüntüsü kancası bu normal koşumlarda tetiklenmemiş, kancanın çalışması ayrıca geçici olarak kırılan senaryolarla doğrulanmıştır (bkz. K2.5.3).
+
+### Cucumber HTML Raporu
+
+`CucumberTestRunner` (`html:target/cucumber-reports/cucumber.html` eklentisi) tarafından üretilen HTML test raporu `target/cucumber-reports/cucumber.html` konumunda oluşturulmaktadır. Aşağıdaki görüntü, son tam çalıştırmanın (Selenium 4.55.0) raporuna aittir: **22** senaryonun tamamı geçmiş (%100), süre **54 saniye**, 4 feature dosyası.
+
+![Cucumber HTML Raporu](img/k2-cucumber-rapor.png)
+
+### GitHub Actions (Sürekli Entegrasyon)
+
+Testler `.github/workflows/ci.yml` iş akışıyla (**Selenium UI Testleri**) GitHub Actions üzerinde de otomatik olarak çalıştırılmaktadır. İş akışı `main` ve `develop` dallarına yapılan her `push`'ta, `main` dalına açılan `pull_request`'lerde ve elle (`workflow_dispatch`) tetiklenebilmektedir. `ubuntu-latest` ortamındaki adımlar şunlardır:
+
+1. **Kodu çek** (`actions/checkout`).
+2. **Java 17 kur** (`actions/setup-java`, Temurin, Maven önbelleği ile).
+3. **Tarayıcı sürümünü yazdır** (`google-chrome --version`; imajda hazır kurulu olan Chrome kullanılır, ChromeDriver'ı Selenium Manager indirir).
+4. **Senaryoları çalıştır** (`mvn -B test -Dheadless=true`).
+5. **Sonuç sayılarını yaz:** Surefire sonucu çalışmanın Summary sayfasına (`GITHUB_STEP_SUMMARY`) yazılır.
+6. **Cucumber HTML raporunu yükle:** Rapor her çalışmada `cucumber-raporu` artifact'ı olarak yüklenir.
+7. **Hata ekran görüntülerini yükle:** Yalnızca bir senaryo başarısız olduğunda çalışır ve `target/screenshots/` altındaki görüntüleri `hata-ekran-goruntuleri` artifact'ı olarak yükler.
+
+`main` dalındaki `6c9c4b6` commit'i için tetiklenen **#1** numaralı çalışma **başarılı** tamamlanmıştır. İş toplam **1 dk 7 sn**, senaryoları çalıştırma adımı ise **58 sn** sürmüştür. Hiçbir senaryo başarısız olmadığı için ekran görüntüsü yükleme adımı atlanmıştır.
+
+![GitHub Actions — Selenium UI Testleri](img/k2-github-actions.png)
