@@ -1,7 +1,7 @@
 package tr.edu.sakarya.bil002.bdd;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
@@ -27,6 +27,11 @@ public class FaizAdimlari {
         hesap = accountService.createAccount("Faiz Müşteri", "STANDARD", (double) bakiye);
     }
 
+    @Given("faiz için bakiyesi {double} TL olan aktif bir {word} hesap")
+    public void faizIcinTureGoreHesap(double bakiye, String tur) {
+        hesap = accountService.createAccount("Faiz Müşteri", tur, bakiye);
+    }
+
     @Given("faiz hesabı dondurulmuş durumda")
     public void faizHesabiDondurulmusDurumda() {
         accountService.freezeAccount(hesap.getAccountNumber());
@@ -46,10 +51,11 @@ public class FaizAdimlari {
         }
     }
 
-    @Then("faiz sonrası bakiye {int} TL'den büyük olmalı")
-    public void faizSonrasiBakiyeBuyukOlmali(int taban) {
+    @Then("faiz sonrası bakiye {double} TL olmalı")
+    public void faizSonrasiBakiyeOlmali(double beklenen) {
+        // R-8.3: aylık faiz kuruşa yuvarlanır; G-2: 0,001 tolerans
         double gercek = accountService.getAccount(hesap.getAccountNumber()).getBalance();
-        assertTrue(gercek > taban, "Faiz sonrası bakiye " + taban + " TL'den büyük olmalıydı, gerçek: " + gercek);
+        assertEquals(beklenen, gercek, 0.001);
     }
 
     @Then("faiz işlemi reddedilmeli")
