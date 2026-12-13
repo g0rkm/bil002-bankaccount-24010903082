@@ -3,6 +3,8 @@ package tr.edu.sakarya.bil002.whitebox;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.time.LocalDateTime;
+
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -12,6 +14,10 @@ import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 import tr.edu.sakarya.bil002.exception.LimitExceededException;
 import tr.edu.sakarya.bil002.model.Account;
+import tr.edu.sakarya.bil002.model.Transaction;
+import tr.edu.sakarya.bil002.model.TransactionStatus;
+import tr.edu.sakarya.bil002.model.TransactionType;
+import tr.edu.sakarya.bil002.repository.TransactionRepository;
 import tr.edu.sakarya.bil002.service.AccountService;
 import tr.edu.sakarya.bil002.exception.InvalidAccountStateException;
 
@@ -25,6 +31,9 @@ class AccountServiceWhiteBoxTest {
 
     @Autowired
     private AccountService accountService;
+
+    @Autowired
+    private TransactionRepository transactionRepository;
 
     @Test
     @Tag("hata")
@@ -221,5 +230,30 @@ class AccountServiceWhiteBoxTest {
         accountService.closeAccount(hesap.getAccountNumber());
         assertThrows(InvalidAccountStateException.class,
             () -> accountService.closeAccount(hesap.getAccountNumber()));
+    }
+
+    @Test
+    @Tag("hata")
+    void withdraw_gunlukLimit_oncekiGunCekimleriSayilmamali() {
+        // Bölüm 3 + R-3.5 + G-6: Günlük limit hesaplanırken YALNIZCA o gün yapılmış SUCCESS
+        //   WITHDRAWAL işlemleri toplanır; önceki günlerin çekimleri dahil edilmez, limit her gün sıfırlanır.
+        // Beyaz kutu: TransactionService.getDailyWithdrawalTotal, findByAccountNumberAndTypeAndStatus ile
+        //   hesabın TÜM başarılı çekimlerini topluyor; timestamp'e göre "bugün" filtresi yok.
+        // Zaman kontrolü: testte bir gün bekleyemeyeceğimiz için dünkü çekim kaydını repository üzerinden
+        //   timestamp'i bir gün geriye alınmış olarak doğrudan ekliyoruz (başlangıç verisini kontrol etmek).
+        // HATA H-12: dünkü 5.000 TL çekim bugünün limitine sayılıyor; bugün 1.000 TL çekim reddediliyor => KIRMIZI.
+
+        // Arrange: bakiyesi 10.000 TL STANDARD hesap + dün yapılmış 5.000 TL'lik başarılı çekim kaydı
+        Account hesap = accountService.createAccount("Gorkem", "STANDARD", 10000.0);
+        Transaction dunkuCekim = new Transaction(hesap.getAccountNumber(), TransactionType.WITHDRAWAL, 5000.0,
+                10000.0, "Dünkü para çekme", TransactionStatus.SUCCESS);
+        dunkuCekim.setTimestamp(LocalDateTime.now().minusDays(1));
+        transactionRepository.save(dunkuCekim);
+
+        // Act: bugün 1.000 TL çek — bugünkü toplam 1.000 <= 5.000 olduğundan kabul edilmeli
+        accountService.withdraw(hesap.getAccountNumber(), 1000.0);
+
+        // Assert: çekim gerçekleşmeli, bakiye 10.000 - 1.000 = 9.000
+        assertEquals(9000.0, accountService.getAccount(hesap.getAccountNumber()).getBalance(), 0.001);
     }
 }
