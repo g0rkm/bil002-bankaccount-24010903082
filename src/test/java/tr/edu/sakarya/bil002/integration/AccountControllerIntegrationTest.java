@@ -262,4 +262,123 @@ class AccountControllerIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$").isArray());
     }
+
+    // ===================== Hatalı istek testleri (her endpoint için en az bir tane) =====================
+
+    @Test
+    void freeze_olmayanHesap_404Donmeli() throws Exception {
+        // API.md freeze hataları: 404. §7 hata formatı: status + message alanları.
+        mockMvc.perform(post("/api/accounts/9999999999/freeze"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.status").value(404))
+                .andExpect(jsonPath("$.message").isNotEmpty());
+    }
+
+    @Test
+    void freeze_kapaliHesap_409Donmeli() throws Exception {
+        // R-5.1 + §7: CLOSED hesap dondurulamaz => 409 Conflict.
+        Account hesap = accountService.createAccount("Gorkem", "STANDARD", 0.0);
+        accountService.closeAccount(hesap.getAccountNumber());
+
+        mockMvc.perform(post("/api/accounts/" + hesap.getAccountNumber() + "/freeze"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.status").value(409));
+    }
+
+    @Test
+    @Tag("hata")
+    void freeze_dondurulmusHesap_409Donmeli() throws Exception {
+        // R-5.1 + §4.2 + §7: Zaten FROZEN olan hesap tekrar dondurulamaz => 409 Conflict.
+        // HATA H-10: istek 200 OK ile kabul ediliyor => KIRMIZI.
+        Account hesap = accountService.createAccount("Gorkem", "STANDARD", 100.0);
+        accountService.freezeAccount(hesap.getAccountNumber());
+
+        mockMvc.perform(post("/api/accounts/" + hesap.getAccountNumber() + "/freeze"))
+                .andExpect(status().isConflict());
+    }
+
+    @Test
+    void unfreeze_aktifHesap_409Donmeli() throws Exception {
+        // R-6.1 + API.md: FROZEN olmayan (ACTIVE) hesabın dondurması kaldırılamaz => 409 Conflict.
+        Account hesap = accountService.createAccount("Gorkem", "STANDARD", 100.0);
+
+        mockMvc.perform(post("/api/accounts/" + hesap.getAccountNumber() + "/unfreeze"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.status").value(409))
+                .andExpect(jsonPath("$.path").value("/api/accounts/" + hesap.getAccountNumber() + "/unfreeze"));
+    }
+
+    @Test
+    void close_zatenKapali_409Donmeli() throws Exception {
+        // R-7.1 + API.md: Zaten kapalı hesap tekrar kapatılamaz => 409 Conflict.
+        Account hesap = accountService.createAccount("Gorkem", "STANDARD", 0.0);
+        accountService.closeAccount(hesap.getAccountNumber());
+
+        mockMvc.perform(post("/api/accounts/" + hesap.getAccountNumber() + "/close"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.status").value(409));
+    }
+
+    @Test
+    void close_olmayanHesap_404Donmeli() throws Exception {
+        // API.md close hataları: 404.
+        mockMvc.perform(post("/api/accounts/9999999999/close"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.status").value(404));
+    }
+
+    @Test
+    void interest_dondurulmusHesap_409Donmeli() throws Exception {
+        // R-8.1 + API.md: ACTIVE olmayan hesaba faiz uygulanmaz => 409 Conflict; bakiye korunur.
+        Account hesap = accountService.createAccount("Gorkem", "STANDARD", 1000.0);
+        accountService.freezeAccount(hesap.getAccountNumber());
+
+        mockMvc.perform(post("/api/accounts/" + hesap.getAccountNumber() + "/interest"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.status").value(409));
+        mockMvc.perform(get("/api/accounts/" + hesap.getAccountNumber()))
+                .andExpect(jsonPath("$.balance").value(1000.0));
+    }
+
+    @Test
+    @Tag("hata")
+    void withdraw_dondurulmusHesap_409Donmeli() throws Exception {
+        // R-3.3 + API.md withdraw hataları: FROZEN hesaptan çekim => 409 Conflict.
+        // HATA H-11: çekim 200 OK ile gerçekleşiyor => KIRMIZI.
+        Account hesap = accountService.createAccount("Gorkem", "STANDARD", 1000.0);
+        accountService.freezeAccount(hesap.getAccountNumber());
+
+        mockMvc.perform(post("/api/accounts/" + hesap.getAccountNumber() + "/withdraw")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"amount\":100.0}"))
+                .andExpect(status().isConflict());
+    }
+
+    @Test
+    void getTransactions_olmayanHesap_404Donmeli() throws Exception {
+        // R-9.1 + API.md: Olmayan hesabın işlem geçmişi => 404 Not Found.
+        mockMvc.perform(get("/api/accounts/9999999999/transactions"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.status").value(404));
+    }
+
+    @Test
+    void transactionsAlternatifYol_olmayanHesap_404Donmeli() throws Exception {
+        // R-9.1 + API.md: Alternatif yol da aynı davranmalı => 404 Not Found.
+        mockMvc.perform(get("/api/transactions/9999999999"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.status").value(404));
+    }
+
+    @Test
+    void transfer_eksikAlan_400Donmeli() throws Exception {
+        // API.md transfer hataları: eksik alan => 400 Bad Request.
+        Account hesap = accountService.createAccount("Gorkem", "STANDARD", 1000.0);
+
+        mockMvc.perform(post("/api/transactions/transfer")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"fromAccount\":\"" + hesap.getAccountNumber() + "\",\"amount\":100.0}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400));
+    }
 }
