@@ -5,7 +5,7 @@ token hiçbir `.jmx` dosyasına yazılmaz.
 
 | Dosya | Tür | Kullanıcı | Ramp | Süre |
 |-------|-----|:---------:|:----:|:----:|
-| `BankAccount-01-Load.jmx` | Yük (load) | 50 | 60 sn | 600 sn (10 dk) |
+| `bankaccount-yuk-testi.jmx` | Yük (load) | 50 | 60 sn | 600 sn (10 dk) |
 | `BankAccount-02-Stress.jmx` | Stres | 1000'e tırmanır | 300 sn | 1200 sn (20 dk) |
 | `BankAccount-03-Soak.jmx` | Dayanıklılık (soak) | 20 | 60 sn | 7200 sn (2 saat) |
 
@@ -28,7 +28,7 @@ Sonra: **File → Open** → `.jmx` seç → **Start (▶)** → **Summary Repor
 
 ## 2. Komut satırından (GUI'siz, önerilen — daha az kaynak)
 ```bash
-jmeter -n -t BankAccount-01-Load.jmx -Jprotocol=https -Jhost=lab.mykucukkara.com -Jport=443 -JbasePath=/s/SENIN_TOKENIN -l sonuc-load.jtl -e -o rapor-load
+jmeter -n -t bankaccount-yuk-testi.jmx -Jprotocol=https -Jhost=lab.mykucukkara.com -Jport=443 -JbasePath=/s/SENIN_TOKENIN -l sonuc-load.jtl -e -o rapor-load
 ```
 - `-n` GUI'siz, `-l` ham sonuç (.jtl), `-e -o` HTML rapor klasörü (tarayıcıda aç).
 - Süre/kullanıcı override: `-Jthreads=100 -Jramp=30 -Jduration=300`.

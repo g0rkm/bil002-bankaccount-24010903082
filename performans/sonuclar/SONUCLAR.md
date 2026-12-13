@@ -3,7 +3,7 @@
 Hedef: canlı servis (lab.mykucukkara.com, `/s/<token>/` önekli). Her sanal kullanıcı döngüsü:
 hesap aç (POST) → para yatır (POST) → hesabı sorgula (GET).
 
-> Ekran görüntüleri `docs/img/` altına konmalı (JMeter Summary + Aggregate Report tabloları).
+> JMeter Summary + Aggregate Report ekran görüntüleri bu klasörde (`yuk-*.png`, `stres-*.png`, `soak-*.png`) ve rapor için `docs/img/` altında bulunur. Sayısal özet: [`ozet-sonuclar.csv`](ozet-sonuclar.csv) (JMeter Aggregate Report değerlerinden derlenmiştir).
 
 ## 1. Yük Testi (Load) — 50 kullanıcı, 10 dk
 | Metrik | Değer |
