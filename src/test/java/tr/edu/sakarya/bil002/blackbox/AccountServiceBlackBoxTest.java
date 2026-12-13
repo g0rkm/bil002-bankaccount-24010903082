@@ -2,6 +2,9 @@ package tr.edu.sakarya.bil002.blackbox;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.List;
 
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -16,6 +19,9 @@ import tr.edu.sakarya.bil002.exception.InvalidAccountStateException;
 import tr.edu.sakarya.bil002.exception.LimitExceededException;
 import tr.edu.sakarya.bil002.model.Account;
 import tr.edu.sakarya.bil002.model.AccountStatus;
+import tr.edu.sakarya.bil002.model.Transaction;
+import tr.edu.sakarya.bil002.model.TransactionStatus;
+import tr.edu.sakarya.bil002.model.TransactionType;
 import tr.edu.sakarya.bil002.service.AccountService;
 
 /**
@@ -167,9 +173,9 @@ class AccountServiceBlackBoxTest {
     }
 
     @Test
-    void deposit_standartMaksimumuAsan_10001TL() {
+    void deposit_standartMaksimumuAsan_10000_01TL() {
         // R-2.4 + Bölüm 3: STANDARD maksimum yatırma 10.000 TL; 10.000,01 TL reddedilir.
-        // Teknik: BVA — üst sınırın hemen ÜSTÜNDEKİ geçersiz değer: 10.001 TL.
+        // Teknik: BVA — üst sınırın hemen ÜSTÜNDEKİ geçersiz değer: 10.000,01 TL (1 kuruş fazlası, G-1).
         // Beklenen: red. Limit aşımı Bölüm 7'ye göre 422 => LimitExceededException
         //   (IllegalArgumentException DEĞİL; o amount<=0 gibi 400'lük girdi hataları içindir).
 
@@ -178,7 +184,7 @@ class AccountServiceBlackBoxTest {
 
         // Act + Assert: limiti aşan yatırma limit hatası vermeli
         assertThrows(LimitExceededException.class,
-                () -> accountService.deposit(hesap.getAccountNumber(), 10001.0));
+                () -> accountService.deposit(hesap.getAccountNumber(), 10000.01));
     }
 
     @Test
@@ -198,9 +204,9 @@ class AccountServiceBlackBoxTest {
     }
 
     @Test
-    void deposit_premiumMaksimumuAsan_50001TL() {
+    void deposit_premiumMaksimumuAsan_50000_01TL() {
         // R-2.4 + Bölüm 3: PREMIUM maksimum 50.000 TL; 50.000,01 TL reddedilir.
-        // Teknik: BVA — PREMIUM üst sınırın hemen ÜSTÜNDEKİ değer: 50.001 TL.
+        // Teknik: BVA — PREMIUM üst sınırın hemen ÜSTÜNDEKİ değer: 50.000,01 TL (1 kuruş fazlası, G-1).
         // §7: yatırma limiti aşımı => 422 => LimitExceededException.
 
         // Arrange: ACTIVE PREMIUM hesap
@@ -208,7 +214,7 @@ class AccountServiceBlackBoxTest {
 
         // Act + Assert: PREMIUM limitini aşan yatırma limit hatası vermeli
         assertThrows(LimitExceededException.class,
-                () -> accountService.deposit(hesap.getAccountNumber(), 50001.0));
+                () -> accountService.deposit(hesap.getAccountNumber(), 50000.01));
     }
 
     @Test
@@ -265,18 +271,18 @@ class AccountServiceBlackBoxTest {
     }
 
     @Test
-    void withdraw_gunlukLimitiAsan_5001_reddedilmeli() {
+    void withdraw_gunlukLimitiAsan_5000_01_reddedilmeli() {
         // R-3.5 + Bölüm 3: STANDARD günlük limiti 5.000 TL; toplamı aşan çekim reddedilir.
-        // Teknik: BVA — günlük limitin hemen ÜSTÜNDEKİ değer: 5.001 TL.
+        // Teknik: BVA — günlük limitin hemen ÜSTÜNDEKİ değer: 5.000,01 TL (1 kuruş fazlası, G-1).
         // §7: günlük çekim limiti aşımı => 422 => LimitExceededException.
-        // Bakiye 10.000 (>5001) => red SADECE limit yüzünden olur, yetersiz bakiye yüzünden değil.
+        // Bakiye 10.000 (>5000,01) => red SADECE limit yüzünden olur, yetersiz bakiye yüzünden değil.
 
         // Arrange: ACTIVE STANDARD hesap, bakiye 10.000
         Account hesap = accountService.createAccount("Gorkem", "STANDARD", 10000.0);
 
         // Act + Assert: günlük limiti aşan çekim limit hatası vermeli
         assertThrows(LimitExceededException.class,
-                () -> accountService.withdraw(hesap.getAccountNumber(), 5001.0));
+                () -> accountService.withdraw(hesap.getAccountNumber(), 5000.01));
     }
 
     @Test
@@ -419,6 +425,281 @@ class AccountServiceBlackBoxTest {
         // Act + Assert: bakiyeli hesabı kapatma denemesi durum hatası vermeli
         assertThrows(InvalidAccountStateException.class,
                 () -> accountService.closeAccount(hesap.getAccountNumber()));
+    }
+
+    @Test
+    void hesap_aktifHesapCozulemez() {
+        // R-6.1 + §4.2 satır 2: ACTIVE hesapta unfreezeAccount REDDEDİLİR, durum ACTIVE kalır.
+        // Teknik: Durum Geçiş — geçersiz geçiş: ACTIVE --unfreezeAccount--> red (§7: 409).
+
+        // Arrange: ACTIVE hesap
+        Account hesap = accountService.createAccount("Gorkem", "STANDARD", 100.0);
+
+        // Act + Assert: aktif hesabı çözme denemesi durum hatası vermeli, durum değişmemeli (G-4)
+        assertThrows(InvalidAccountStateException.class,
+                () -> accountService.unfreezeAccount(hesap.getAccountNumber()));
+        assertEquals(AccountStatus.ACTIVE, accountService.getAccount(hesap.getAccountNumber()).getStatus());
+    }
+
+    @Test
+    @Tag("hata")
+    void hesap_dondurulmusHesapTekrarDondurulamaz() {
+        // R-5.1 + §4.2 satır 5: FROZEN hesapta freezeAccount REDDEDİLİR ("zaten dondurulmuş"). §7: 409.
+        // Teknik: Durum Geçiş — geçersiz geçiş: FROZEN --freezeAccount--> red.
+        // HATA H-10: Dondurma işlemi zaten FROZEN olan hesabı reddetmiyor => beklenen red YOK => KIRMIZI.
+
+        // Arrange: hesabı aç ve FROZEN durumuna getir
+        Account hesap = accountService.createAccount("Gorkem", "STANDARD", 100.0);
+        accountService.freezeAccount(hesap.getAccountNumber());
+
+        // Act + Assert: ikinci dondurma denemesi durum hatası vermeli
+        assertThrows(InvalidAccountStateException.class,
+                () -> accountService.freezeAccount(hesap.getAccountNumber()));
+    }
+
+    @Test
+    void hesap_kapaliHesapDondurulamaz() {
+        // R-5.1 + §4.2 satır 9: CLOSED hesapta freezeAccount REDDEDİLİR, durum CLOSED kalır. §7: 409.
+        // Teknik: Durum Geçiş — geçersiz geçiş: CLOSED --freezeAccount--> red.
+
+        // Arrange: bakiyesi 0 hesap aç ve kurallara uygun şekilde CLOSED durumuna getir
+        Account hesap = accountService.createAccount("Gorkem", "STANDARD", 0.0);
+        accountService.closeAccount(hesap.getAccountNumber());
+
+        // Act + Assert: kapalı hesabı dondurma denemesi reddedilmeli, durum CLOSED kalmalı
+        assertThrows(InvalidAccountStateException.class,
+                () -> accountService.freezeAccount(hesap.getAccountNumber()));
+        assertEquals(AccountStatus.CLOSED, accountService.getAccount(hesap.getAccountNumber()).getStatus());
+    }
+
+    @Test
+    void hesap_kapaliHesapTekrarKapatilamaz() {
+        // R-7.1 + §4.2 satır 11: CLOSED hesapta closeAccount REDDEDİLİR ("zaten kapalı"). §7: 409.
+        // Teknik: Durum Geçiş — geçersiz geçiş: CLOSED --closeAccount--> red.
+
+        // Arrange: bakiyesi 0 hesap aç ve CLOSED durumuna getir
+        Account hesap = accountService.createAccount("Gorkem", "STANDARD", 0.0);
+        accountService.closeAccount(hesap.getAccountNumber());
+
+        // Act + Assert: ikinci kapatma denemesi reddedilmeli, durum CLOSED kalmalı
+        assertThrows(InvalidAccountStateException.class,
+                () -> accountService.closeAccount(hesap.getAccountNumber()));
+        assertEquals(AccountStatus.CLOSED, accountService.getAccount(hesap.getAccountNumber()).getStatus());
+    }
+
+    // ===================== EP TESTLERİ — Hesap açma ve hesap türü =====================
+
+    @Test
+    void createAccount_gecerliStandart_basarili() {
+        // R-1.2, R-1.5, R-1.6: Geçerli tür (STANDARD) ile hesap açılır; ACTIVE doğar,
+        //   10 haneli, yalnızca rakamlı, ilk hanesi 0 olmayan hesap numarası alır (§2.1).
+        // Teknik: EP (geçerli sınıf — accountType = "STANDARD").
+        Account hesap = accountService.createAccount("Gorkem", "STANDARD", 100.0);
+
+        assertEquals(AccountStatus.ACTIVE, hesap.getStatus());
+        assertEquals("STANDARD", hesap.getAccountType());
+        assertEquals(100.0, hesap.getBalance(), 0.001);
+        assertTrue(hesap.getAccountNumber().matches("[1-9][0-9]{9}"),
+                "Hesap numarası 10 haneli ve ilk hanesi 0 olmayan rakamlardan oluşmalı: " + hesap.getAccountNumber());
+    }
+
+    @Test
+    void createAccount_gecerliPremium_basarili() {
+        // R-1.2, R-1.6: Geçerli tür (PREMIUM) ile hesap ACTIVE olarak açılır.
+        // Teknik: EP (geçerli sınıf — accountType = "PREMIUM").
+        Account hesap = accountService.createAccount("Gorkem", "PREMIUM", 2500.0);
+
+        assertEquals(AccountStatus.ACTIVE, hesap.getStatus());
+        assertEquals("PREMIUM", hesap.getAccountType());
+        assertEquals(2500.0, hesap.getBalance(), 0.001);
+    }
+
+    @Test
+    void createAccount_kucukHarfTur_reddedilmeli() {
+        // R-1.2: Tür büyük harf ve birebir eşleşmeli; "standard" reddedilir. §7: 400.
+        // Teknik: EP (geçersiz sınıf — büyük/küçük harf farkı olan tür).
+        assertThrows(IllegalArgumentException.class,
+                () -> accountService.createAccount("Gorkem", "standard", 100.0));
+    }
+
+    @Test
+    void createAccount_nullTur_reddedilmeli() {
+        // R-1.2: accountType null ise reddedilir. §7: 400.
+        // Teknik: EP (geçersiz sınıf — tür verilmemiş).
+        assertThrows(IllegalArgumentException.class,
+                () -> accountService.createAccount("Gorkem", null, 100.0));
+    }
+
+    @Test
+    void createAccount_bosluktanOlusanAd_reddedilmeli() {
+        // R-1.1: ownerName yalnızca boşluklardan oluşuyorsa reddedilir. §7: 400.
+        // Teknik: EP (geçersiz sınıf — boşluk karakterlerinden oluşan ad).
+        assertThrows(IllegalArgumentException.class,
+                () -> accountService.createAccount("   ", "STANDARD", 100.0));
+    }
+
+    @Test
+    void createAccount_nullBaslangicBakiyesi_sifirKabul() {
+        // R-1.3: initialBalance null ise bakiye 0.0 kabul edilir.
+        // Teknik: EP (geçerli sınıf — başlangıç bakiyesi verilmemiş).
+        Account hesap = accountService.createAccount("Gorkem", "STANDARD", null);
+
+        assertEquals(0.0, hesap.getBalance(), 0.001);
+    }
+
+    @Test
+    void createAccount_sifirBaslangicBakiyesi_kabul() {
+        // R-1.4: 0 ve pozitif değerler kabul edilir.
+        // Teknik: BVA — başlangıç bakiyesinin alt sınır NOKTASI: 0 (kabul edilmeli).
+        Account hesap = accountService.createAccount("Gorkem", "STANDARD", 0.0);
+
+        assertEquals(0.0, hesap.getBalance(), 0.001);
+        assertEquals(AccountStatus.ACTIVE, hesap.getStatus());
+    }
+
+    @Test
+    @Tag("hata")
+    void createAccount_negatifBaslangicBakiyesi_reddedilmeli() {
+        // R-1.4: initialBalance negatif ise reddedilir. §7: 400.
+        // Teknik: EP (geçersiz sınıf — negatif başlangıç bakiyesi) / BVA (0'ın hemen altı: -0,01).
+        // HATA H-08: negatif başlangıç bakiyesiyle hesap açılabiliyor => KIRMIZI.
+        assertThrows(IllegalArgumentException.class,
+                () -> accountService.createAccount("Gorkem", "STANDARD", -0.01));
+    }
+
+    @Test
+    @Tag("hata")
+    void withdraw_dondurulmusHesap_reddedilmeli() {
+        // R-3.3 + §4.3: Hesap ACTIVE olmalı; FROZEN hesaptan çekim reddedilir. §7: 409.
+        // Teknik: EP (geçersiz sınıf — hesap durumu FROZEN, para çekme işlemi).
+        // HATA H-11: FROZEN hesaptan para çekilebiliyor => beklenen red YOK => KIRMIZI.
+
+        // Arrange: bakiyesi 1000 TL hesap aç ve dondur
+        Account hesap = accountService.createAccount("Gorkem", "STANDARD", 1000.0);
+        accountService.freezeAccount(hesap.getAccountNumber());
+
+        // Act + Assert: FROZEN hesaptan çekim durum hatası vermeli; bakiye korunmalı (§4.3)
+        assertThrows(InvalidAccountStateException.class,
+                () -> accountService.withdraw(hesap.getAccountNumber(), 100.0));
+        assertEquals(1000.0, accountService.getAccount(hesap.getAccountNumber()).getBalance(), 0.001);
+    }
+
+    // ===================== EP TESTLERİ — Reddedilen denemelerin işlem kaydı (§6) =====================
+
+    @Test
+    @Tag("hata")
+    void deposit_reddedilenDeneme_FAILEDKaydiOlusmali() {
+        // R-2.7 + §6: Var olan hesapta, sayısal tutarla yapılan ve iş kuralı nedeniyle reddedilen yatırma
+        //   denemesi için DEPOSIT tipinde, FAILED durumunda kayıt oluşur; balanceAfter = değişmemiş bakiye.
+        // Teknik: EP (geçersiz sınıf — limit aşımıyla reddedilen yatırma denemesinin kayıt davranışı).
+        // HATA H-13: reddedilen denemeler için hiç FAILED kaydı oluşmuyor => KIRMIZI.
+
+        // Arrange: bakiyesi 100 TL STANDARD hesap
+        Account hesap = accountService.createAccount("Gorkem", "STANDARD", 100.0);
+
+        // Act: STANDARD limitini (10.000) aşan yatırma denemesi reddedilir (R-2.4, §7: 422)
+        assertThrows(LimitExceededException.class,
+                () -> accountService.deposit(hesap.getAccountNumber(), 20000.0));
+
+        // Assert: geçmişte DEPOSIT/FAILED kaydı, tutar 20.000 ve balanceAfter 100 olmalı (§6)
+        List<Transaction> gecmis = accountService.getTransactionHistory(hesap.getAccountNumber());
+        assertTrue(gecmis.stream().anyMatch(t -> t.getType() == TransactionType.DEPOSIT
+                        && t.getStatus() == TransactionStatus.FAILED
+                        && Math.abs(t.getAmount() - 20000.0) < 0.001
+                        && Math.abs(t.getBalanceAfter() - 100.0) < 0.001),
+                "Reddedilen yatırma için DEPOSIT/FAILED kaydı bekleniyordu, geçmişte " + gecmis.size() + " kayıt var");
+    }
+
+    @Test
+    @Tag("hata")
+    void withdraw_reddedilenDeneme_FAILEDKaydiOlusmali() {
+        // R-3.8 + §6: Yetersiz bakiye nedeniyle reddedilen çekim denemesi için WITHDRAWAL tipinde,
+        //   FAILED durumunda kayıt oluşur; balanceAfter = değişmemiş bakiye.
+        // Teknik: EP (geçersiz sınıf — yetersiz bakiyeyle reddedilen çekim denemesinin kayıt davranışı).
+        // HATA H-13: reddedilen çekim için de FAILED kaydı oluşmuyor => KIRMIZI.
+
+        // Arrange: bakiyesi 100 TL STANDARD hesap
+        Account hesap = accountService.createAccount("Gorkem", "STANDARD", 100.0);
+
+        // Act: bakiyeden fazla çekim denemesi reddedilir (R-3.4, §7: 422)
+        assertThrows(InsufficientBalanceException.class,
+                () -> accountService.withdraw(hesap.getAccountNumber(), 500.0));
+
+        // Assert: geçmişte WITHDRAWAL/FAILED kaydı, tutar 500 ve balanceAfter 100 olmalı (§6)
+        List<Transaction> gecmis = accountService.getTransactionHistory(hesap.getAccountNumber());
+        assertTrue(gecmis.stream().anyMatch(t -> t.getType() == TransactionType.WITHDRAWAL
+                        && t.getStatus() == TransactionStatus.FAILED
+                        && Math.abs(t.getAmount() - 500.0) < 0.001
+                        && Math.abs(t.getBalanceAfter() - 100.0) < 0.001),
+                "Reddedilen çekim için WITHDRAWAL/FAILED kaydı bekleniyordu, geçmişte " + gecmis.size() + " kayıt var");
+    }
+
+    // ===================== KARAR TABLOSU — Limit kuralları (hesap türü × tutar) =====================
+
+    @Test
+    void limit_standartHesap_20000Yatirma_reddedilmeli() {
+        // Limit Karar Tablosu L2: tür=STANDARD, tutar STANDARD limitinin (10.000) üstünde,
+        //   PREMIUM limitinin (50.000) altında => red. R-2.4, Bölüm 3. §7: 422.
+        Account hesap = accountService.createAccount("Gorkem", "STANDARD", 100.0);
+
+        assertThrows(LimitExceededException.class,
+                () -> accountService.deposit(hesap.getAccountNumber(), 20000.0));
+        assertEquals(100.0, accountService.getAccount(hesap.getAccountNumber()).getBalance(), 0.001);
+    }
+
+    @Test
+    void limit_premiumHesap_20000Yatirma_kabul() {
+        // Limit Karar Tablosu L3: tür=PREMIUM, aynı tutar (20.000) PREMIUM limitinin altında => kabul.
+        //   L2 ile aynı tutar; sonucu yalnızca hesap türü değiştirir. R-2.4, R-2.5.
+        Account hesap = accountService.createAccount("Gorkem", "PREMIUM", 100.0);
+
+        accountService.deposit(hesap.getAccountNumber(), 20000.0);
+
+        assertEquals(20100.0, accountService.getAccount(hesap.getAccountNumber()).getBalance(), 0.001);
+    }
+
+    @Test
+    void limit_standartGunlukKumulatif_5000_kabul() {
+        // Limit Karar Tablosu L5: tür=STANDARD, bugünkü toplam (3.000 + 2.000) = 5.000 <= limit => kabul.
+        //   Bölüm 3: (bugünkü başarılı çekimler + yeni çekim) <= günlük limit. R-3.5.
+        Account hesap = accountService.createAccount("Gorkem", "STANDARD", 10000.0);
+
+        accountService.withdraw(hesap.getAccountNumber(), 3000.0);
+        accountService.withdraw(hesap.getAccountNumber(), 2000.0);
+
+        assertEquals(5000.0, accountService.getAccount(hesap.getAccountNumber()).getBalance(), 0.001);
+    }
+
+    @Test
+    void limit_standartGunlukKumulatif_asim_reddedilmeli() {
+        // Limit Karar Tablosu L6: tür=STANDARD, bugünkü toplam (3.000 + 2.000,01) > 5.000 => red. §7: 422.
+        Account hesap = accountService.createAccount("Gorkem", "STANDARD", 10000.0);
+        accountService.withdraw(hesap.getAccountNumber(), 3000.0);
+
+        assertThrows(LimitExceededException.class,
+                () -> accountService.withdraw(hesap.getAccountNumber(), 2000.01));
+        assertEquals(7000.0, accountService.getAccount(hesap.getAccountNumber()).getBalance(), 0.001);
+    }
+
+    @Test
+    void limit_premiumHesap_10000Cekim_kabul() {
+        // Limit Karar Tablosu L7: tür=PREMIUM, tutar 10.000 (STANDARD limitini aşar ama
+        //   PREMIUM limiti 20.000'in altında) => kabul. R-3.5, R-3.6.
+        Account hesap = accountService.createAccount("Gorkem", "PREMIUM", 30000.0);
+
+        accountService.withdraw(hesap.getAccountNumber(), 10000.0);
+
+        assertEquals(20000.0, accountService.getAccount(hesap.getAccountNumber()).getBalance(), 0.001);
+    }
+
+    @Test
+    void limit_premiumGunlukLimitiAsan_reddedilmeli() {
+        // Limit Karar Tablosu L8: tür=PREMIUM, tutar 20.000,01 > 20.000 => red. §7: 422.
+        Account hesap = accountService.createAccount("Gorkem", "PREMIUM", 30000.0);
+
+        assertThrows(LimitExceededException.class,
+                () -> accountService.withdraw(hesap.getAccountNumber(), 20000.01));
+        assertEquals(30000.0, accountService.getAccount(hesap.getAccountNumber()).getBalance(), 0.001);
     }
 
     // ===================== KARAR TABLOSU — Transfer kuralları =====================
