@@ -81,18 +81,20 @@ Yerel çalıştırmada `mvn checkstyle:check` komutu **`You have 0 Checkstyle vi
 
 Beyaz kutu testleri, `AccountService` kaynak kodu incelenerek tüm karar noktaları, kısa devre (`||`, `&&`) alt dalları, `null` kontrolleri ve geçersiz durum geçişleri hedeflenerek `src/test/java/tr/edu/sakarya/bil002/whitebox/AccountServiceWhiteBoxTest.java` sınıfında **16 test metodu** olarak yazılmıştır. Kapsama ölçümleri JaCoCo raporu (`docs/kapsama/jacoco.csv`) üzerinden `tr.edu.sakarya.bil002.service` paketi için hesaplanmıştır.
 
-> **Not:** JaCoCo HTML raporuna ait paket ve sınıf bazlı kapsama ekran görüntüsü (`target/site/jacoco/index.html`) `docs/img/` dizini altına eklenecektir.
+JaCoCo HTML raporuna ait paket/sınıf bazlı kapsama ekran görüntüsü (`target/site/jacoco/index.html`, tüm test grupları birlikte çalıştırılarak üretilmiştir):
 
-- **Branch Coverage:** %100 (`tr.edu.sakarya.bil002.service` paketi: `48 / 48` — `AccountService`: `48/48`, `TransactionService`: `0/0`)
-- **Statement Coverage:** %100 (`tr.edu.sakarya.bil002.service` paketi instruction kapsamı: `622 / 622` — `AccountService`: `556/556`, `TransactionService`: `66/66`; satır kapsamı: `123 / 123`)
+![JaCoCo Kapsama Raporu](img/jacoco-kapsama.png)
+
+- **Branch Coverage:** %98,2 (`tr.edu.sakarya.bil002.service` paketi: `55 / 56` — `AccountService`: `55/56`, `TransactionService`: `0/0`). Hedef ≥%80 fazlasıyla karşılanmıştır. Kapsanmayan tek dal, TDD ile eklenen `searchByOwner` metodundaki `getOwnerName() != null` savunma amaçlı null kontrolüdür; kalıcı hesaplarda `ownerName` hiçbir zaman null olmadığından bu dal normal akışta erişilemezdir.
+- **Statement Coverage:** %100 (`tr.edu.sakarya.bil002.service` paketi instruction kapsamı: `655 / 655` — `AccountService`: `589/589`, `TransactionService`: `66/66`; satır kapsamı: `130 / 130`)
 
 ### Servis Paketi JaCoCo Kapsama Özeti
 
 | Sınıf | Instruction (Statement) | Branch (Dal) | Line (Satır) | Method |
 |-------|-------------------------|--------------|--------------|--------|
-| `AccountService` | 556 / 556 (%100) | 48 / 48 (%100) | 107 / 107 (%100) | 21 / 21 (%100) |
+| `AccountService` | 589 / 589 (%100) | 55 / 56 (%98,2) | 114 / 114 (%100) | 23 / 23 (%100) |
 | `TransactionService` | 66 / 66 (%100) | 0 / 0 (dal yok) | 16 / 16 (%100) | 5 / 5 (%100) |
-| **Toplam (`tr.edu.sakarya.bil002.service`)** | **622 / 622 (%100)** | **48 / 48 (%100)** | **123 / 123 (%100)** | **26 / 26 (%100)** |
+| **Toplam (`tr.edu.sakarya.bil002.service`)** | **655 / 655 (%100)** | **55 / 56 (%98,2)** | **130 / 130 (%100)** | **28 / 28 (%100)** |
 
 ### Metot, Dal ve Beyaz Kutu Test Eşleşmeleri
 
@@ -313,7 +315,7 @@ Bu çalışmada BankAccount API sistemi; statik analiz, kara kutu (31 test: denk
 
 Yürütülen testler sonucunda gereksinimlerle çelişen toplam 9 kasıtlı hata (`H-01`–`H-09`) tespit edilmiş; bunların 6'sı kara kutu, 2'si beyaz kutu ve 1'i entegrasyon testleriyle ortaya çıkarılmıştır. Finansal tutarlılık ve veri bütünlüğü açısından en kritik bulgular, bakiye sıfırlanmadan hem aktif hem dondurulmuş hesapların kapatılabilmesine yol açan `H-03` ile hesap açılışında negatif başlangıç bakiyesini engellemeyen `H-08` hatalarıdır. Bunların yanında sınır değeri ve iş kuralı eksikliklerinden kaynaklanan 0 TL para yatırma (`H-01`), tam bakiye çekememe (`H-02`), aynı hesaba (`H-04`) veya dondurulmuş/kapatılmış hedef hesaba (`H-05`) transfer yapabilme, PREMIUM hesapta 20.000 TL günlük çekim sınırının reddedilmesi (`H-06`), faiz hesabında tamsayı aritmetiği nedeniyle kuruş kaybı oluşması (`H-07`) ve bulunamayan hesap sorgusunda 404 yerine 200 ile boş gövde dönülmesi (`H-09`) hatalarının tamamı `@Tag("hata")` ile etiketlenerek hem yerelde hem de Postman aracılığıyla canlı serviste doğrulanmıştır.
 
-- **Kapsama (Coverage):** Beyaz kutu ve diğer testlerin birleşimiyle `AccountService` sınıfında %100 dal kapsamı (48/48 dal, 107/107 satır) elde edilerek ≥%80 hedefi aşılmıştır.
+- **Kapsama (Coverage):** Tüm test gruplarının (normal + @hata) birleşimiyle `AccountService` sınıfında %98,2 dal kapsamı (55/56 dal) ile %100 komut ve satır kapsamı (589/589 komut, 114/114 satır) elde edilerek ≥%80 hedefi fazlasıyla aşılmıştır. Kapsanmayan tek dal, TDD ile eklenen `searchByOwner` metodundaki erişilemez savunma amaçlı null kontrolüdür.
 - **Statik Analiz ve Test Durumu:** Checkstyle denetimi 0 ihlal ile tamamlanmış; `@Tag("hata")` dışındaki tüm normal testler, BDD senaryoları ve TDD testleri yeşil geçmiştir.
 - **CI Yapılandırması:** GitHub Actions iş akışı; Checkstyle kontrolü, derleme, normal testlerin (`-DexcludedGroups=hata`) zorunlu koşumu, hata testlerinin (`-Dgroups=hata`) ayrıştırılarak özetlenmesi ve JaCoCo, Surefire ile Checkstyle çıktılarının artifact olarak üretilmesi adımlarıyla şartnameye uygun biçimde yapılandırılmıştır.
 - **Canlı Servis ve Performans:** Canlı serviste 9 hatanın tamamı Postman doğrulama klasörüyle teyit edilmiş; JMeter ölçümlerinde servis normal yükte (50 kullanıcı, 135.158 istek) ortalama 113 ms yanıt süresi ve %0,00 hata oranıyla çalışmış, 1000 kullanıcıya tırmanan stres testinde ~266 istek/sn tavanında çökmeden yavaşlamış (%0,02 hata) ve 2 saatlik soak testinde (287.896 istek) %0,01 hata oranıyla kararlılığını korumuştur.

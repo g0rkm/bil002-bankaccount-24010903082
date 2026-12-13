@@ -50,4 +50,16 @@ class OwnerSearchTest {
                 .andExpect(jsonPath("$.length()").value(1))
                 .andExpect(jsonPath("$[0].ownerName").value("ZZKaraMustafa"));
     }
+
+    @Test
+    void ownerAramasi_bosOwner_tumHesaplariDondurur() throws Exception {
+        // Arrange: en az bir hesap olsun
+        accountService.createAccount("ZZBosOwnerTest", "STANDARD", 100.0);
+
+        // Act + Assert: owner="" (boş) ise filtre uygulanmaz, tüm hesaplar (dizi) döner.
+        // Bu test searchByOwner'daki isBlank() TRUE dalını kapsar.
+        mockMvc.perform(get("/api/accounts").param("owner", ""))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isArray());
+    }
 }
