@@ -57,11 +57,11 @@ Yerel çalıştırmada `mvn checkstyle:check` komutu **`You have 0 Checkstyle vi
 | `deposit_standartMaksimumuAsan_10000_01TL` | Yatırma tutarı (`STANDARD`) | Üst sınır üstü (`10.000,01`) | `10000.01` (bakiye: `100.0`) | `LimitExceededException` ile reddedilir (R-2.4) | `LimitExceededException` fırlatıldı | ✔ |
 | `deposit_premiumMaksimum_50000TL` | Yatırma tutarı (`PREMIUM`) | Üst sınır noktası (`50.000` dâhil) | `50000.0` (bakiye: `100.0`) | Başarılı; yeni bakiye `50100.0` (R-2.4) | Başarılı; yeni bakiye `50100.0` | ✔ |
 | `deposit_premiumMaksimumuAsan_50000_01TL` | Yatırma tutarı (`PREMIUM`) | Üst sınır üstü (`50.000,01`) | `50000.01` (bakiye: `100.0`) | `LimitExceededException` ile reddedilir (R-2.4) | `LimitExceededException` fırlatıldı | ✔ |
-| `withdraw_tamBakiye_cekilebilmeli` | Çekim tutarı (`STANDARD`) | Üst sınır noktası (`amount == bakiye`) | `100.0` (bakiye: `100.0`) | Başarılı; yeni bakiye `0.0` (R-3.4) | `InsufficientBalanceException` fırlatıldı (`amount >= balance`) | ✘ (H-02) |
+| `withdraw_tamBakiye_cekilebilmeli` | Çekim tutarı (`STANDARD`) | Üst sınır noktası (`amount == bakiye`) | `100.0` (bakiye: `100.0`) | Başarılı; yeni bakiye `0.0` (R-3.4) | `InsufficientBalanceException` fırlatıldı (`amount >= account.getBalance()`) | ✘ (H-02) |
 | `withdraw_bakiyedenFazla_reddedilmeli` | Çekim tutarı (`STANDARD`) | Bakiye üstü (`amount > bakiye`) | `1000.0` (bakiye: `100.0`) | `InsufficientBalanceException` ile reddedilir (R-3.4) | `InsufficientBalanceException` fırlatıldı | ✔ |
 | `withdraw_gunlukLimitTam_5000_cekilebilmeli` | Günlük çekim tutarı (`STANDARD`) | Günlük limit noktası (`5.000` dâhil) | `5000.0` (bakiye: `10000.0`) | Başarılı; yeni bakiye `5000.0` (R-3.5) | Başarılı; yeni bakiye `5000.0` | ✔ |
 | `withdraw_gunlukLimitiAsan_5000_01_reddedilmeli` | Günlük çekim tutarı (`STANDARD`) | Günlük limit üstü (`5.000,01`) | `5000.01` (bakiye: `10000.0`) | `LimitExceededException` ile reddedilir (R-3.5) | `LimitExceededException` fırlatıldı | ✔ |
-| `withdraw_premiumGunlukLimitTam_20000_cekilebilmeli` | Günlük çekim tutarı (`PREMIUM`) | Günlük limit noktası (`20.000` dâhil) | `20000.0` (bakiye: `30000.0`) | Başarılı; yeni bakiye `10000.0` (R-3.5) | `LimitExceededException` fırlatıldı (`total >= 20000`) | ✘ (H-06) |
+| `withdraw_premiumGunlukLimitTam_20000_cekilebilmeli` | Günlük çekim tutarı (`PREMIUM`) | Günlük limit noktası (`20.000` dâhil) | `20000.0` (bakiye: `30000.0`) | Başarılı; yeni bakiye `10000.0` (R-3.5) | `LimitExceededException` fırlatıldı (`total >= PREMIUM_DAILY_WITHDRAWAL_LIMIT`) | ✘ (H-06) |
 | `limit_premiumGunlukLimitiAsan_reddedilmeli` | Günlük çekim tutarı (`PREMIUM`) | Günlük limit üstü (`20.000,01`) | `20000.01` (bakiye: `30000.0`) | `LimitExceededException` ile reddedilir; bakiye değişmez (R-3.5) | `LimitExceededException` fırlatıldı | ✔ |
 | `createAccount_sifirBaslangicBakiyesi_kabul` | Başlangıç bakiyesi | Alt sınır noktası (`0` dâhil) | `0.0` | Hesap `ACTIVE` açılır; bakiye `0.0` (R-1.4) | Bakiye `0.0`, durum `ACTIVE` | ✔ |
 | `createAccount_negatifBaslangicBakiyesi_reddedilmeli` | Başlangıç bakiyesi | Alt sınır altı (`-0,01`) | `-0.01` | `IllegalArgumentException` ile reddedilir (R-1.4) | Hesap açıldı | ✘ (H-08) |
@@ -124,7 +124,7 @@ Ret beklenen satırlarda (2, 4, 5 ve 8–11) testler, istisnanın yanı sıra i�
 
 Beyaz kutu testleri, `AccountService` kaynak kodu incelenerek tüm karar noktaları, kısa devre (`||`, `&&`) alt dalları, `null` kontrolleri ve geçersiz durum geçişleri hedeflenerek `src/test/java/tr/edu/sakarya/bil002/whitebox/AccountServiceWhiteBoxTest.java` sınıfında **17 test metodu** olarak yazılmıştır. Kapsama ölçümleri JaCoCo raporu (`docs/kapsama/jacoco.csv`) üzerinden `tr.edu.sakarya.bil002.service` paketi için hesaplanmıştır.
 
-JaCoCo HTML raporu (`target/site/jacoco/index.html`) ve `docs/kapsama/jacoco.csv`, sınıflar Maven ile temiz derlendikten sonra tüm test grupları birlikte çalıştırılarak üretilmiştir: `mvn clean test jacoco:report -Dmaven.test.failure.ignore=true`. Bu koşumda `@hata` testlerinin beklenen kırmızı sonucu raporun üretilmesini engellemez. `clean` adımı ölçümün tekrarlanabilirliği için gereklidir. IDE'nin (VS Code Java eklentisi) aynı `target/classes` klasörüne Eclipse derleyicisiyle (ECJ) yazdığı sınıflar kullanıldığında satır ve komut toplamları farklı çıkar; dal ve komut kapsama oranları ise değişmez. Paket/sınıf bazlı kapsama ekran görüntüsü aynı koşuma aittir:
+JaCoCo HTML raporu (`target/site/jacoco/index.html`) ve `docs/kapsama/jacoco.csv`, sınıflar Maven ile temiz derlendikten sonra tüm test grupları birlikte çalıştırılarak üretilmiştir: `mvn clean test jacoco:report -Dmaven.test.failure.ignore=true`. Bu koşumda `@hata` testlerinin beklenen kırmızı sonucu raporun üretilmesini engellemez. `clean` adımı ölçümün tekrarlanabilirliği için gereklidir. IDE'nin (VS Code Java eklentisi) aynı `target/classes` klasörüne Eclipse derleyicisiyle (ECJ) yazdığı sınıflar kullanıldığında satır sayıları (servis paketinde `128` yerine `130`) ve bazı sınıfların komut sayıları (ör. `AccountStatus` enum'unda `21` yerine `34`) farklı çıkar; servis paketinin dal (`55/56`), komut (`655/655`) ve metot (`28/28`) değerleri ise iki derlemede de aynıdır. Paket/sınıf bazlı kapsama ekran görüntüsü aynı koşuma aittir:
 
 ![JaCoCo Kapsama Raporu](img/jacoco-kapsama.png)
 
@@ -152,8 +152,8 @@ JaCoCo HTML raporu (`target/site/jacoco/index.html`) ve `docs/kapsama/jacoco.csv
 | `withdraw` | `amount == null` (null tutar alt dalı) | `withdraw_nullTutar_reddedilmeli` | Evet |
 | `withdraw` | `amount <= 0` (`0.0` sınır değeri) | `withdraw_sifirTutar_reddedilmeli` | Evet |
 | `withdraw` | `amount <= 0` (negatif tutar) | `withdraw_negatifTutar_reddedilmeli` | Evet |
-| `withdraw` (`checkDailyWithdrawalLimit`) | `STANDARD` hesap günlük limit aşımı (`total > 5000.0`) | `withdraw_gunlukLimitKontrol_standart` | Evet |
-| `withdraw` (`checkDailyWithdrawalLimit`) | `PREMIUM` hesap günlük limit aşımı (`total >= 20000.0`) | `withdraw_gunlukLimitKontrol_premium` | Evet |
+| `withdraw` (`checkDailyWithdrawalLimit`) | `STANDARD` hesap günlük limit aşımı (`total > STANDARD_DAILY_WITHDRAWAL_LIMIT`, `5000.0`) | `withdraw_gunlukLimitKontrol_standart` | Evet |
+| `withdraw` (`checkDailyWithdrawalLimit`) | `PREMIUM` hesap günlük limit aşımı (`total >= PREMIUM_DAILY_WITHDRAWAL_LIMIT`, `20000.0`) | `withdraw_gunlukLimitKontrol_premium` | Evet |
 | `transfer` | `amount == null` (null tutar alt dalı) | `transfer_nullTutar_reddedilmeli` | Evet |
 | `calculateInterest` | `PREMIUM.equals(accountType) ? 5 : 3` (`STANDARD` / `false` dalı) | `calculateInterest_standartHesap_dogruFaiz` | Evet (H-07 tespit edildi) |
 | `calculateInterest` | `PREMIUM.equals(accountType) ? 5 : 3` (`PREMIUM` / `true` dalı) | `calculateInterest_premiumHesap_dogruFaiz` | Evet (H-07 tespit edildi) |
@@ -203,7 +203,7 @@ Test Odaklı Geliştirme (TDD) yaklaşımı, mevcut bankacılık API'sine yeni b
 
 ## 5. BDD Senaryoları
 
-Projenin davranış odaklı geliştirme (BDD) testleri Cucumber kullanılarak hazırlanmıştır. Feature dosyaları `src/test/resources/features/` dizini altında, adım tanımları ise `src/test/java/tr/edu/sakarya/bil002/bdd/` paketi altındaki sınıflarda (`ParaCekmeAdimlari`, `TransferAdimlari`, `HesapDondurmaAdimlari`, `HesapKapatmaAdimlari`, `FaizAdimlari`) yer almaktadır; aynı adım cümlesi iki sınıfta tanımlanmamıştır. Adım tanımları HTTP katmanını değil, Spring bağlamındaki (`@SpringBootTest`) `AccountService` metotlarını doğrudan çağırır; senaryolar bu nedenle servis katmanındaki iş kurallarını davranış odaklı olarak doğrular. Örnek amaçlı `ornek_senaryo.feature` hariç **5 feature** dosyasında **13 senaryo** (4'ü `Scenario Outline` + `Examples`) bulunmaktadır; Examples satırlarıyla birlikte **22 senaryo örneği** çalışır. Kasıtlı bir hatayı yakalayan örnekler ayrı `@hata` etiketli `Examples` bloklarına veya `@hata` etiketli senaryolara ayrılmıştır; bunların dışındaki 16 örnek yeşil, `@hata` etiketli **6** örnek ise beklendiği gibi kırmızıdır.
+Projenin davranış odaklı geliştirme (BDD) testleri Cucumber kullanılarak hazırlanmıştır. Feature dosyaları `src/test/resources/features/` dizini altında, adım tanımları ise `src/test/java/tr/edu/sakarya/bil002/bdd/` paketi altındaki sınıflarda (`ParaCekmeAdimlari`, `TransferAdimlari`, `HesapDondurmaAdimlari`, `HesapKapatmaAdimlari`, `FaizAdimlari`) yer almaktadır; şablonla gelen `ornek_senaryo.feature` dosyasının adımları ise `ParaYatirmaAdimlari` sınıfındadır. Aynı adım cümlesi iki sınıfta tanımlanmamıştır. Adım tanımları HTTP katmanını değil, Spring bağlamındaki (`@SpringBootTest`) `AccountService` metotlarını doğrudan çağırır; senaryolar bu nedenle servis katmanındaki iş kurallarını davranış odaklı olarak doğrular. Örnek amaçlı `ornek_senaryo.feature` hariç **5 feature** dosyasında **13 senaryo** (4'ü `Scenario Outline` + `Examples`) bulunmaktadır; Examples satırlarıyla birlikte **22 senaryo örneği** çalışır. Kasıtlı bir hatayı yakalayan örnekler ayrı `@hata` etiketli `Examples` bloklarına veya `@hata` etiketli senaryolara ayrılmıştır; bunların dışındaki 16 örnek yeşil, `@hata` etiketli **6** örnek ise beklendiği gibi kırmızıdır.
 
 | Feature Dosyası | Senaryo Sayısı | Açıklama | Sonuç |
 | --- | :---: | --- | :---: |
@@ -218,7 +218,7 @@ Projenin davranış odaklı geliştirme (BDD) testleri Cucumber kullanılarak ha
 
 - **`para_cekme.feature` (Para Çekme İşlemi — `ParaCekmeAdimlari`)**
   - Geçerli miktarda para çekme
-  - *Scenario Outline:* Bakiye ve günlük limit dahilinde farklı tutarlarda para çekme — Examples: `1000→1`, `6000→5000`; `@hata` Examples: tam bakiye `1000→1000` (R-3.4, **H-02**)
+  - *Scenario Outline:* Bakiye ve günlük limit dahilinde farklı tutarlarda para çekme — Examples (bakiye − tutar = kalan): `1000 − 1 = 999`, `6000 − 5000 = 1000`; `@hata` Examples: tam bakiye `1000 − 1000 = 0` (R-3.4, **H-02**)
   - *Scenario Outline:* Kurala aykırı para çekme girişimi reddedilir — Examples: bakiyeden fazla (`1500`), günlük limit aşımı (`5001`), sıfır tutar (`0`)
 - **`transfer.feature` (Para Transferi İşlemi — `TransferAdimlari`)**
   - Geçerli miktarda para transferi
@@ -232,7 +232,7 @@ Projenin davranış odaklı geliştirme (BDD) testleri Cucumber kullanılarak ha
   - Bakiyesi sıfır hesabı kapatma
   - Zaten kapalı hesabı tekrar kapatma girişimi
 - **`faiz.feature` (Faiz Uygulama — `FaizAdimlari`)**
-  - *Scenario Outline:* Aylık faiz kuruşa yuvarlanarak bakiyeye eklenir — Examples: `STANDARD 12000→12030.00`, `STANDARD 0→0.00`; `@hata` Examples: `STANDARD 1000→1002.50`, `PREMIUM 1000→1004.17`, `PREMIUM 2500.50→2510.92` (R-8.3, **H-07**)
+  - *Scenario Outline:* Aylık faiz kuruşa yuvarlanarak bakiyeye eklenir — Examples (bakiye → yeni bakiye): `STANDARD 12000→12030.00`, `STANDARD 0→0.00`; `@hata` Examples: `STANDARD 1000→1002.50`, `PREMIUM 1000→1004.17`, `PREMIUM 2500.50→2510.92` (R-8.3, **H-07**)
   - Dondurulmuş hesaba faiz uygulama reddi
 
 ---
@@ -312,6 +312,8 @@ JMeter performans testleri canlı servis üzerinde, her sanal kullanıcı döng�
 
 ### JMeter Ekran Görüntüleri
 
+Görüntülerin başlık çubuğunda test planlarının koşum sırasındaki konumu (`jmeter\BankAccount-01-Load.jmx`, `jmeter\BankAccount-02-Stress.jmx`, `jmeter\BankAccount-03-Soak.jmx`) görünür. Planlar içerikleri değişmeden `e78e999` commit'inde `performans/` klasörüne taşınmış, yük testi planı ayrıca `58332df` commit'inde `bankaccount-yuk-testi.jmx` olarak yeniden adlandırılmıştır.
+
 #### Yük Testi (50 Kullanıcıya Kademeli Artış, 10 dk)
 ![Yük Testi Summary Report](img/yuk-summary.png)
 ![Yük Testi Aggregate Report](img/yuk-aggregate.png)
@@ -338,7 +340,7 @@ Projenin sürekli entegrasyon (CI) süreci `.github/workflows/ci.yml` dosyasınd
 4. **Checkstyle kontrolü** (`mvn -B checkstyle:check`): Kodun belirlenen stil ve yazım kurallarına uygunluğunu denetler.
 5. **Derleme** (`mvn -B compile`): Proje kaynak kodlarını derler.
 6. **Testleri çalıştır** (ana testler, `mvn -B test -DexcludedGroups=hata`): `@Tag("hata")` / `@hata` grubuna dâhil olmayan tüm testleri çalıştırır; bu testlerin tamamının geçmesi zorunludur.
-7. **Test sonuçlarını ayır** (`if: always()`): Ana testlere ait Surefire raporlarını ve Cucumber raporunu ayrı bir dizine taşır, ardından sonraki test adımıyla karışmaması için `target/surefire-reports` klasörünü temizler.
+7. **Test sonuçlarını ayır** (`if: always()`): Ana testlere ait Surefire raporlarını ve Cucumber HTML raporunu (`target/cucumber-report.html`, `pom.xml` içindeki `cucumber.plugin` ayarıyla üretilir) `target/test-results/ana-testler/` dizinine kopyalar, ardından sonraki test adımıyla karışmaması için `target/surefire-reports` klasörünü siler.
 8. **Bulunan hata testlerini çalıştır (@hata)** (`if: always()`, `continue-on-error: true`, `mvn -B test -Dgroups=hata`): Yalnızca `@Tag("hata")` / `@hata` grubundaki testleri çalıştırır.
 9. **Bulunan hata testlerinin özeti** (`if: always()`): `@hata` testlerinin Surefire XML çıktısını kopyalar; Python betiği ile toplam test sayısını, hatayı yakalayan (kırmızı) test sayısını ve geçen test sayısını hesaplayarak `GITHUB_STEP_SUMMARY` iş özetine yazar.
 10. **JaCoCo raporu üret** (`if: always()`, `mvn -B jacoco:report`): Birleştirilmiş test çalıştırmalarına ait kod kapsama (coverage) raporunu oluşturur.
@@ -414,7 +416,7 @@ Ekran görüntüleri `main` dalındaki `0b1d48b` commit'i için tetiklenen **#19
 | Yeniden üretme adımları | 1) `POST /api/accounts` `{"ownerName":"Görkem","accountType":"STANDARD","initialBalance":1000}`<br>2) `POST /api/accounts/{no}/withdraw` `{"amount":1000}` |
 | Beklenen | İstisna fırlatılmadan çekimin gerçekleşmesi, API'nin `200 OK` döndürmesi ve bakiyenin `0.0` olması (`R-3.6`). |
 | Gerçekleşen | `AccountService.ensureSufficientBalance` içindeki `amount >= account.getBalance()` kontrolü nedeniyle servis katmanında `InsufficientBalanceException` fırlatılmakta ve API `422 Unprocessable Entity` döndürmektedir. |
-| Yakalayan test | `AccountServiceBlackBoxTest.withdraw_tamBakiye_cekilebilmeli`; `para_cekme.feature` — `"Bakiye ve günlük limit dahilinde farklı tutarlarda para çekme"` (`@hata` `Examples`: `1000→1000`) |
+| Yakalayan test | `AccountServiceBlackBoxTest.withdraw_tamBakiye_cekilebilmeli`; `para_cekme.feature` — `"Bakiye ve günlük limit dahilinde farklı tutarlarda para çekme"` (`@hata` `Examples`: bakiye `1000`, tutar `1000`, kalan `0`) |
 | Hangi teknikle bulundu | BVA + BDD |
 | Etki seviyesi | Orta |
 | Canlı serviste doğrulama | Doğrulandı (`docs/postman/BankAccount API.postman_test_run` — `HATA DOGRULAMA (canli) - H01..H11, H13` klasöründe `422 Unprocessable Entity` döndü). |
@@ -425,7 +427,7 @@ Ekran görüntüleri `main` dalındaki `0b1d48b` commit'i için tetiklenen **#19
 |---|---|
 | Açıklama | Bakiyesi sıfırdan büyük olan `ACTIVE` ve `FROZEN` hesaplar `closeAccount` içinde bakiye kontrolü yapılmadığı için kapatılabilmektedir. |
 | İhlal edilen gereksinim | `R-7.2` (§4.2 satır 4 ve 8, §5.7, §7) |
-| Yeniden üretme adımları | 1) `POST /api/accounts` `{"ownerName":"Görkem","accountType":"STANDARD","initialBalance":100}`<br>2) (`FROZEN` durumu için isteğe bağlı) `POST /api/accounts/{no}/freeze`<br>3) `POST /api/accounts/{no}/close` |
+| Yeniden üretme adımları | 1) `POST /api/accounts` `{"ownerName":"Görkem","accountType":"STANDARD","initialBalance":1000}`<br>2) (`FROZEN` durumu için isteğe bağlı) `POST /api/accounts/{no}/freeze`<br>3) `POST /api/accounts/{no}/close`<br>Başlangıç bakiyesi Postman canlı doğrulamasında kullanılan değerle aynıdır; yerel kara kutu testleri aynı durumu `100.0` TL bakiyeli hesaplarla sınar. |
 | Beklenen | Servis katmanında `InvalidAccountStateException` fırlatılması, API'nin `409 Conflict` döndürmesi ve hesabın `ACTIVE`/`FROZEN` durumunda kalması. |
 | Gerçekleşen | `AccountService.closeAccount` yalnızca `CLOSED` durumunu kontrol edip bakiye kontrolü yapmadığından istisna fırlatılmamakta, API `200 OK` döndürerek bakiyeli hesabı `CLOSED` durumuna geçirmektedir. |
 | Yakalayan test | `AccountServiceBlackBoxTest.hesap_bakiyeliHesapKapatilamaz`, `AccountServiceBlackBoxTest.hesap_dondurulmusHesapKapatma_bakiyeVarsa` |
@@ -465,11 +467,11 @@ Ekran görüntüleri `main` dalındaki `0b1d48b` commit'i için tetiklenen **#19
 
 | Alan | Değer |
 |---|---|
-| Açıklama | `PREMIUM` hesapta günlük çekim limiti olan tam `20.000 TL` çekilmek istendiğinde `total >= 20000` koşulu nedeniyle işlem reddedilmektedir. |
+| Açıklama | `PREMIUM` hesapta günlük çekim limiti olan tam `20.000 TL` çekilmek istendiğinde `total >= PREMIUM_DAILY_WITHDRAWAL_LIMIT` (`20000.0`) koşulu nedeniyle işlem reddedilmektedir. |
 | İhlal edilen gereksinim | `R-3.5` + Bölüm 3 (§5.3, §7) |
 | Yeniden üretme adımları | 1) `POST /api/accounts` `{"ownerName":"Görkem","accountType":"PREMIUM","initialBalance":30000}`<br>2) `POST /api/accounts/{no}/withdraw` `{"amount":20000}` |
 | Beklenen | İstisna fırlatılmadan çekimin kabul edilmesi, API'nin `200 OK` döndürmesi ve bakiyenin `10000.0` olması. |
-| Gerçekleşen | `AccountService.checkDailyWithdrawalLimit` içindeki `PREMIUM` dalı `total >= 20000` (`PREMIUM_DAILY_WITHDRAWAL_LIMIT`) kontrolü yaptığından servis katmanında `LimitExceededException` fırlatılmakta ve API `422 Unprocessable Entity` döndürmektedir. |
+| Gerçekleşen | `AccountService.checkDailyWithdrawalLimit` içindeki `PREMIUM` dalı `total >= PREMIUM_DAILY_WITHDRAWAL_LIMIT` (`20000.0`) kontrolü yaptığından servis katmanında `LimitExceededException` fırlatılmakta ve API `422 Unprocessable Entity` döndürmektedir. |
 | Yakalayan test | `AccountServiceBlackBoxTest.withdraw_premiumGunlukLimitTam_20000_cekilebilmeli` |
 | Hangi teknikle bulundu | BVA |
 | Etki seviyesi | Orta |
@@ -646,7 +648,7 @@ Projenin UI test otomasyonu çalışması için **Swag Labs** (`https://www.sauc
 
 ## K2.2 Senaryo Tablosu
 
-`src/test/resources/features/` dizini altında **4** `.feature` dosyasında toplam **22** çalıştırılan senaryo yer almaktadır (`Scenario Outline` yapısındaki her `Examples` satırı ayrı bir senaryo olarak sayılmaktadır). Tüm dosyalar `# language: tr` yönergesiyle Türkçe Gherkin anahtar kelimelerini (`Özellik:`, `Geçmiş:`, `Senaryo:`, `Senaryo taslağı:`, `Örnekler:`) ve her senaryo öncesinde ortak ön koşulları hazırlayan `Geçmiş:` (*Background*) bloğunu kullanmaktadır. Toplam **22** senaryonun **13**'ü pozitif, **9**'u negatiftir; **3** adet `Scenario Outline` (`giris.feature`: **5** örnek, `urunler.feature`: **4** örnek, `odeme.feature`: **3** örnek olmak üzere toplam **12** örnek) bulunmaktadır.
+`src/test/resources/features/` dizini altında **4** `.feature` dosyasında toplam **22** çalıştırılan senaryo yer almaktadır (`Scenario Outline` yapısındaki her `Examples` satırı ayrı bir senaryo olarak sayılmaktadır). Tüm dosyalar `# language: tr` yönergesiyle Türkçe Gherkin anahtar kelimelerini (`Özellik:`, `Geçmiş:`, `Senaryo:`; `Scenario Outline` içeren üç dosyada ayrıca `Senaryo taslağı:` ve `Örnekler:`) ve her senaryo öncesinde ortak ön koşulları hazırlayan `Geçmiş:` (*Background*) bloğunu kullanmaktadır. Toplam **22** senaryonun **13**'ü pozitif, **9**'u negatiftir; **3** adet `Scenario Outline` (`giris.feature`: **5** örnek, `urunler.feature`: **4** örnek, `odeme.feature`: **3** örnek olmak üzere toplam **12** örnek) bulunmaktadır.
 
 | Feature Dosyası | Senaryo Sayısı | Pozitif/Negatif | Scenario Outline? | Kısa Açıklama |
 |---|---:|---|---|---|
@@ -746,7 +748,7 @@ Sayfa açılışı ve geçiş doğrulamalarında bu koşullar bir arada kullanı
   1. Türkçe karakterler `_` karakterine dönüştüğünden dosya adları okunaksız hâle gelmekteydi (ör. `Standart_kullan_c_ge_erli_bilgilerle_giri_yapar.png`).
   2. `Scenario Outline` altındaki tüm örnekler aynı senaryo adını taşıdığı için, birden çok örnek başarısız olduğunda üretilen ekran görüntüleri **aynı dosya adıyla birbirinin üzerine yazılmaktaydı**.
 - **Tespit ve Kanıt:** Kanca işleyişini doğrulamak amacıyla ilk senaryonun beklenen sayfa başlığı geçici olarak `"Urunler"` biçiminde değiştirilip kırılmıştır (`expected: <Urunler> but was: <Products>`). Ekran görüntüsünün alınarak HTML rapora (`image/png`) eklendiği ve görüntüde ürünler sayfasıyla `"Products"` başlığının görüldüğü doğrulanmıştır; dosya adı incelemesinde ise yukarıdaki iki sorun tespit edilmiştir.
-- **Çözüm:** `Hooks.java` içine `dosyaAdi` ve `asciiYap` metotları eklenerek dosya adı biçimi `<feature>-L<satır>-<senaryo adı>.png` olarak belirlenmiştir. `asciiYap` metodu Türkçe `ı`/`İ` karakterlerini `i`/`I` olarak dönüştürüp `Normalizer.Form.NFD` ile aksanları temizledikten sonra alfasayısal olmayan dizileri `_` ile değiştirmektedir; satır numarası (`L<satır>`) ise aynı `Scenario Outline` içindeki farklı örnekleri ayırt etmektedir.
+- **Çözüm:** `Hooks.java` içine `dosyaAdi` ve `asciiYap` metotları eklenerek dosya adı biçimi `<feature>-L<satır>-<senaryo adı>.png` olarak belirlenmiştir. `asciiYap` metodu Türkçe `ı`/`İ` karakterlerini `i`/`I` olarak dönüştürüp `Normalizer.Form.NFD` ile aksanları temizledikten sonra harf, rakam, `_` ve `-` dışındaki karakter dizilerini `_` ile değiştirmektedir; satır numarası (`L<satır>`) ise aynı `Scenario Outline` içindeki farklı örnekleri ayırt etmektedir.
 - **Sonuç:** `giris.feature` içindeki `Scenario Outline` bloğunun iki örneği geçici olarak kırıldığında `Failures: 2` elde edilmiş ve birbirinin üzerine yazılmadan iki ayrı dosya üretilmiştir (`giris-L27-Hatali_veya_eksik_bilgiyle_giris_reddedilir.png` ve `giris-L28-Hatali_veya_eksik_bilgiyle_giris_reddedilir.png`). Denemelerin ardından geçici değişiklikler `git checkout` ile geri alınmıştır.
 
 ## K2.6 Çalıştırma Sonucu
@@ -795,14 +797,14 @@ Sayfa açılışı ve geçiş doğrulamalarında bu koşullar bir arada kullanı
 
 Testler `.github/workflows/ci.yml` iş akışıyla (**Selenium UI Testleri**) GitHub Actions üzerinde de otomatik olarak çalıştırılmaktadır. İş akışı `main` ve `develop` dallarına yapılan her `push`'ta, `main` dalına açılan `pull_request`'lerde ve elle (`workflow_dispatch`) tetiklenebilmektedir. `ubuntu-latest` ortamındaki adımlar şunlardır:
 
-1. **Kodu çek** (`actions/checkout`).
-2. **Java 17 kur** (`actions/setup-java`, Temurin, Maven önbelleği ile).
-3. **Tarayıcı sürümünü yazdır** (`google-chrome --version`; imajda hazır kurulu olan Chrome kullanılır, ChromeDriver'ı Selenium Manager indirir).
-4. **Senaryoları çalıştır** (`mvn -B test -Dheadless=true`).
+1. **Kodu çek (checkout)** (`actions/checkout`).
+2. **Java 17 kurulumu (Temurin) + Maven önbelleği** (`actions/setup-java`, `cache: maven`).
+3. **Tarayıcı sürümü** (`google-chrome --version`; imajda hazır kurulu olan Chrome kullanılır, ChromeDriver'ı Selenium Manager indirir).
+4. **Cucumber senaryolarını çalıştır (headless Chrome)** (`mvn -B test -Dheadless=true`).
 5. **Test özeti** (`if: always()`): Surefire sonucu çalışmanın Summary sayfasına (`GITHUB_STEP_SUMMARY`) yazılır; HTML raporu oluşmuşsa indirme notu, oluşmamışsa artifact'ın yüklenmeyeceği bilgisi eklenir.
 6. **Cucumber HTML raporunu yükle** (`if: always()`): Adım her çalışmada yürütülür; rapor oluşturulmuşsa `cucumber-raporu` artifact'ı olarak yüklenir. Derleme veya tarayıcı başlatma hatası nedeniyle rapor oluşmazsa `if-no-files-found: ignore` ayarı gereği yükleme yapılmaz.
 7. **Başarısız senaryo ekran görüntülerini yükle:** `if: failure()` koşuluyla, iş akışında bir adım başarısız olduğunda çalışır ve varsa `target/screenshots/` altındaki görüntüleri `hata-ekran-goruntuleri` artifact'ı olarak yükler.
 
-`main` dalındaki `6c9c4b6` commit'i için tetiklenen **#1** numaralı çalışma **başarılı** tamamlanmıştır. İş toplam **1 dk 7 sn**, senaryoları çalıştırma adımı ise **58 sn** sürmüştür. Hiçbir senaryo başarısız olmadığı için ekran görüntüsü yükleme adımı atlanmıştır.
+`main` dalındaki `6c9c4b6` commit'i için tetiklenen **#1** numaralı çalışma **başarılı** tamamlanmıştır. İş toplam **1 dk 7 sn**, senaryoları çalıştırma adımı ise **58 sn** sürmüştür. Hiçbir senaryo başarısız olmadığı için ekran görüntüsü yükleme adımı atlanmıştır. Bu çalışmada iş akışı action'ların `@v4` sürümleriyle koşmuştur. Ardından `c7d926b` commit'inde action sürümleri güncellenmiş (`actions/checkout@v7`, `actions/setup-java@v6`, `actions/upload-artifact@v7`), `c13b4b9` commit'inde ise **Test özeti** adımındaki HTML raporu notu koşullu hâle getirilmiştir. Adım adları değişmediğinden görüntüdeki adım listesi güncel iş akışıyla aynıdır.
 
 ![GitHub Actions — Selenium UI Testleri](img/k2-github-actions.png)

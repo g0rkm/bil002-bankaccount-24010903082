@@ -151,7 +151,7 @@ class AccountServiceWhiteBoxTest {
     @Test
     void withdraw_sifirTutar_reddedilmeli() {
         // R-3.2: withdraw amount <= 0 reddedilir. §7: 400 => IllegalArgumentException.
-        // Beyaz kutu dalı: withdraw satır 95 (amount == null || amount <= 0) THROW dalı.
+        // Beyaz kutu dalı: withdraw satır 112 (amount == null || amount <= 0) THROW dalı.
         // Beklenen: 🟢. İpucu: ACTIVE hesap aç, assertThrows + 0.0 (veya negatif) ile çek.
         Account hesap = accountService.createAccount("Görkem", "STANDARD", 1000.0);
         assertThrows(IllegalArgumentException.class,
@@ -161,7 +161,7 @@ class AccountServiceWhiteBoxTest {
     @Test
     void withdraw_negatifTutar_reddedilmeli() {
         // R-3.2: withdraw amount <= 0 reddedilir. §7: 400 => IllegalArgumentException.
-        // Beyaz kutu dalı: withdraw satır 95 (amount == null || amount <= 0) THROW dalı.
+        // Beyaz kutu dalı: withdraw satır 112 (amount == null || amount <= 0) THROW dalı.
         // Beklenen: 🟢. İpucu: ACTIVE hesap aç, assertThrows + 0.0 (veya negatif) ile çek.
         Account hesap = accountService.createAccount("Görkem", "STANDARD", 1000.0);
         assertThrows(IllegalArgumentException.class,
@@ -182,7 +182,7 @@ class AccountServiceWhiteBoxTest {
     @Test
     void deposit_nullTutar_reddedilmeli() {
         // R-2.2: amount null => reddedilir. §7: 400 => IllegalArgumentException.
-        // Beyaz kutu dalı: deposit satır 79 (amount == null) NULL alt-dalı.
+        // Beyaz kutu dalı: deposit satır 96 (amount == null) NULL alt-dalı.
         // Beklenen: 🟢. İpucu: ACTIVE hesap aç, deposit(hesapNo, null) ile assertThrows.
         Account hesap = accountService.createAccount("Görkem", "STANDARD", 1000.0);
         assertThrows(IllegalArgumentException.class,
@@ -192,7 +192,7 @@ class AccountServiceWhiteBoxTest {
     @Test
     void withdraw_nullTutar_reddedilmeli() {
         // R-3.2: amount null => reddedilir. §7: 400 => IllegalArgumentException.
-        // Beyaz kutu dalı: withdraw satır 95 (amount == null) NULL alt-dalı.
+        // Beyaz kutu dalı: withdraw satır 112 (amount == null) NULL alt-dalı.
         // Beklenen: 🟢. İpucu: ACTIVE hesap aç, withdraw(hesapNo, null) ile assertThrows.
         Account hesap = accountService.createAccount("Görkem", "STANDARD", 1000.0);
         assertThrows(IllegalArgumentException.class,
@@ -202,7 +202,7 @@ class AccountServiceWhiteBoxTest {
     @Test
     void transfer_nullTutar_reddedilmeli() {
         // R-4.1: amount null => reddedilir. §7: 400 => IllegalArgumentException.
-        // Beyaz kutu dalı: transfer satır 110 (amount == null) NULL alt-dalı.
+        // Beyaz kutu dalı: transfer satır 127 (amount == null) NULL alt-dalı.
         // Beklenen: 🟢. İpucu: iki ACTIVE hesap aç, transfer(kaynak, hedef, null) ile assertThrows.
         Account gonderen = accountService.createAccount("Görkem", "STANDARD", 1000.0);
         Account alici = accountService.createAccount("Mutlu", "STANDARD", 500.0);
@@ -213,7 +213,7 @@ class AccountServiceWhiteBoxTest {
     @Test
     void freeze_kapaliHesap_reddedilmeli() {
         // R-5.1: CLOSED hesap dondurulamaz. §7: geçersiz durum => 409 => InvalidAccountStateException.
-        // Beyaz kutu dalı: freezeAccount satır 135 (status == CLOSED) THROW dalı.
+        // Beyaz kutu dalı: freezeAccount satır 152 (status == CLOSED) THROW dalı.
         // Beklenen: 🟢. İpucu: bakiye 0 hesap aç -> closeAccount -> sonra freezeAccount'u assertThrows içinde dene.
         Account hesap = accountService.createAccount("Görkem", "STANDARD", 0.0);
         accountService.closeAccount(hesap.getAccountNumber());
@@ -224,7 +224,7 @@ class AccountServiceWhiteBoxTest {
     @Test
     void close_zatenKapali_reddedilmeli() {
         // R-7.1: Zaten CLOSED hesap tekrar kapatılamaz. §7: geçersiz durum => 409 => InvalidAccountStateException.
-        // Beyaz kutu dalı: closeAccount satır 157 (status == CLOSED) THROW dalı.
+        // Beyaz kutu dalı: closeAccount satır 174 (status == CLOSED) THROW dalı.
         // Beklenen: 🟢. İpucu: bakiye 0 hesap aç -> closeAccount -> ikinci closeAccount'u assertThrows içinde dene.
         Account hesap = accountService.createAccount("Görkem", "STANDARD", 0.0);
         accountService.closeAccount(hesap.getAccountNumber());
