@@ -5,35 +5,39 @@ hesap aç (POST) → para yatır (POST) → hesabı sorgula (GET).
 
 > JMeter Summary + Aggregate Report ekran görüntüleri bu klasörde (`yuk-*.png`, `stres-*.png`, `soak-*.png`) ve rapor için `docs/img/` altında bulunur. Sayısal özet: [`ozet-sonuclar.csv`](ozet-sonuclar.csv) (JMeter Aggregate Report değerlerinden derlenmiştir).
 
-## 1. Yük Testi (Load) — 50 kullanıcı, 10 dk
+## 1. Yük Testi (Load) — 50 kullanıcıya kademeli artış, 10 dk
 | Metrik | Değer |
 |--------|-------|
 | Toplam istek | 135.158 |
-| Throughput | 170.5 istek/sn |
+| Throughput | 170.5 istek/sn (JMeter değeri; açıklama aşağıda) |
 | Ortalama | 113 ms |
 | Medyan | 109 ms |
 | 90% Line | 131 ms |
 | 95% Line | 141 ms |
 | 99% Line | 165 ms |
 | Maksimum | 1219 ms |
-| Hata oranı | %0.00 |
+| Hata oranı | %0.00 (yuvarlanmış; para yatırmada %0.01) |
 
-**Yorum:** Servis 50 eşzamanlı kullanıcıyı rahat kaldırıyor; ort. 113ms, %99 < 165ms, 135 bin istekte sıfır hata.
+**Not:** Ramp-up süresi test süresine eşit (600 sn) olduğundan kullanıcı sayısı 10 dakika boyunca kademeli olarak 50'ye çıkmıştır. JMeter dinleyicileri koşumlar arasında temizlenmediğinden değerler asıl koşumdan (21:45:40–21:55:40) önceki iki kısa ön denemenin örneklerini de içerir; throughput ~792 sn'lik aralık üzerinden hesaplandığından olduğundan düşüktür (asıl koşum için yaklaşık 135.158 / 600 sn ≈ 225 istek/sn, üst tahmin).
 
-## 2. Stres Testi — 1000 kullanıcıya tırmanış
+**Yorum:** Servis bu yükü rahat kaldırıyor; ort. 113ms, %99 < 165ms.
+
+## 2. Stres Testi — 1000 kullanıcıya tırmanış (09:41 ara ölçümü)
 | Metrik | Değer |
 |--------|-------|
 | Toplam istek | 154.590 |
-| Throughput | 266 istek/sn (tavan) |
-| Ortalama | 2695 ms |
+| Throughput | 266.1 istek/sn |
+| Ortalama | 2756 ms |
 | Medyan | 1339 ms |
 | 90% Line | 8548 ms |
 | 99% Line | 11991 ms |
 | Maksimum | 18916 ms |
 | Hata oranı | %0.02 |
 
-**Yorum:** Servis ÇÖKMEDİ (hata ~%0) ama ciddi yavaşladı. Throughput tavanı ≈266 istek/sn; bu kapasitenin
-üstünde yük gelince istekler kuyruğa girip yanıt süreleri saniyelere fırlıyor (graceful degradation).
+**Not:** Değerler, 1000 kullanıcının tamamı aktifken 09:41'de alınan Aggregate Report ara ölçümüdür; test planlanan 20 dk dolmadan ~11 dk 50 sn'de elle durdurulmuştur. Summary Report görüntüsü 09:28'de alındığından değerleri biraz farklıdır (153.279 istek, ort. 2695 ms).
+
+**Yorum:** Servis ÇÖKMEDİ (hata ~%0) ama ciddi yavaşladı. Throughput ≈266 istek/sn düzeyinde kalırken yanıt süreleri saniyelere çıktı (graceful degradation);
+bu bir kapasite darboğazına işaret ediyor, ancak ham .jtl kaydı ve zaman serisi olmadığından kaynağı kesin belirlenemiyor.
 Kullanılabilirlik açısından kırılma: %10 dilim 8.5 sn, en kötü 19 sn.
 
 ## 3. Dayanıklılık Testi (Soak) — 20 kullanıcı, 2 saat
@@ -48,18 +52,18 @@ Kullanılabilirlik açısından kırılma: %10 dilim 8.5 sn, en kötü 19 sn.
 | Maksimum | 16554 ms |
 | Hata oranı | %0.01 |
 
-**Yorum:** 2 saat kesintisiz yük altında servis çökmedi, hata biriktirmedi (287 bin istekte %0.01).
-Dayanıklılık/bellek sızıntısı sorunu yok — uzun süreli çalışmada stabil.
+**Yorum:** 2 saat kesintisiz yük altında servis çökmedi (287 bin istekte %0.01 hata). Toplam değerler belirgin bir hata birikimi
+göstermiyor; zaman serisi kaydedilmediğinden yanıt sürelerinin zaman içindeki eğilimi ayrıca incelenemedi.
 
 ## Özet Karşılaştırma
 | Metrik | Yük (50) | Stres (1000) | Soak (20, 2sa) |
 |--------|:--------:|:------------:|:--------------:|
 | İstek | 135.158 | 154.590 | 287.896 |
-| Throughput | 170.5/sn | 266/sn | 40/sn |
-| Ortalama | 113 ms | 2695 ms | 498 ms |
+| Throughput | 170.5/sn | 266.1/sn | 40/sn |
+| Ortalama | 113 ms | 2756 ms | 498 ms |
 | 99% Line | 165 ms | 11991 ms | 2160 ms |
 | Max | 1219 ms | 18916 ms | 16554 ms |
 | Hata | %0.00 | %0.02 | %0.01 |
 
-**Genel sonuç:** Normal yükte hızlı (113ms), aşırı yükte çökmeden yavaşlıyor (tavan ~266/sn,
-latency saniyelere çıkıyor), uzun sürede stabil (2 saat, ~%0 hata).
+**Genel sonuç:** Normal yükte hızlı (113ms), aşırı yükte çökmeden yavaşlıyor (throughput ~266/sn civarında kalırken
+latency saniyelere çıkıyor), 2 saatlik soak testinde hata oranı ~%0.

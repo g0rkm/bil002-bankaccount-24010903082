@@ -16,7 +16,7 @@
 
 Projede statik kod analizi aracı olarak `pom.xml` ve `checkstyle.xml` ile yapılandırılan **Checkstyle** (`maven-checkstyle-plugin`, `failOnViolation=true`) kullanılmıştır; **SonarQube kullanılmamıştır**.
 
-Yerel çalıştırmada `mvn checkstyle:check` komutu **`You have 0 Checkstyle violations.`** çıktısı ve **`BUILD SUCCESS`** durumuyla **0 ihlal** ile tamamlanmıştır. Aynı doğrulama, CI pipeline'ında (`.github/workflows/ci.yml`) `mvn -B checkstyle:check` adımıyla her `push` ve `pull_request` üzerinde otomatik olarak çalıştırılmaktadır.
+Yerel çalıştırmada `mvn checkstyle:check` komutu **`You have 0 Checkstyle violations.`** çıktısı ve **`BUILD SUCCESS`** durumuyla **0 ihlal** ile tamamlanmıştır. Aynı doğrulama, CI pipeline'ında (`.github/workflows/ci.yml`) `mvn -B checkstyle:check` adımıyla `main` ve `develop` dallarına yapılan her `push` ve `pull_request` üzerinde otomatik olarak çalıştırılmaktadır.
 
 | # | Araç | Dosya:Satır | Kural / Bulgu | Önem | Yorum |
 |---|------|-------------|---------------|------|-------|
@@ -76,14 +76,14 @@ Yerel çalıştırmada `mvn checkstyle:check` komutu **`You have 0 Checkstyle vi
 | **Koşul C4:** Kaynak hesap `ACTIVE` (R-4.3) | E | E | E | E | H (`FROZEN`) | E | E |
 | **Koşul C5:** Hedef hesap `ACTIVE` (R-4.3) | E | E | — | E | E | H (`FROZEN`) | E |
 | **Koşul C6:** Kaynak bakiye >= `amount` (R-4.5) | E | E | E | E | E | E | H (`100.0 < 200.0`) |
-| **Eylem (Beklenen):** | Transfer başarılı (`500→300`, `100→300`) | Red (`IllegalArgumentException`) | Red (`AccountNotFoundException`) | Red (`IllegalArgumentException`) | Red (`InvalidAccountStateException`) | Red (`InvalidAccountStateException`) | Red (`InsufficientBalanceException`) |
+| **Eylem (Beklenen):** | Transfer başarılı (`500→300`, `100→300`) | Ret (`IllegalArgumentException`) | Ret (`AccountNotFoundException`) | Ret (`IllegalArgumentException`) | Ret (`InvalidAccountStateException`) | Ret (`InvalidAccountStateException`) | Ret (`InsufficientBalanceException`) |
 | **Eylem (Gerçekleşen):** | Transfer başarılı (`300.0`, `300.0`) | `IllegalArgumentException` fırlatıldı | `AccountNotFoundException` fırlatıldı | İstisna fırlatılmadı; aynı hesaba transfer geçti | `InvalidAccountStateException` fırlatıldı | İstisna fırlatılmadı; `FROZEN` hedefe transfer geçti | `InsufficientBalanceException` fırlatıldı |
 | **Test ID** | `transfer_ikisiDeAktif_basarili` | `transfer_sifirTutar_reddedilmeli` | `transfer_olmayanHedefHesap_reddedilmeli` | `transfer_ayniHesap_reddedilmeli` | `transfer_kaynakDondurulmus_reddedilmeli` | `transfer_hedefDondurulmus_reddedilmeli` | `transfer_yetersizBakiye_reddedilmeli` |
 | **Sonuç** | ✔ | ✔ | ✔ | ✘ (H-04) | ✔ | ✘ (H-05) | ✔ |
 
 #### Limit Kuralları Karar Tablosu (Hesap Türü × Tutar)
 
-Bölüm 3'teki limitler hesap türüne göre değiştiğinden, aynı tutarın iki hesap türünde farklı sonuç verdiği kombinasyonlar seçilmiştir (L2/L3 ve L7 aynı tutarın tür değişince sonucu değiştirdiğini gösterir).
+Bölüm 3'teki limitler hesap türüne göre değiştiğinden, aynı tutarın iki hesap türünde farklı sonuç verdiği kombinasyonlar seçilmiştir. L2/L3, aynı `20.000 TL` yatırma tutarının hesap türüne göre farklı sonuç verdiğini gösterir; L7 ise `STANDARD` günlük çekim limitini (`5.000 TL`, L5/L6) aşan `10.000 TL`'lik çekimin `PREMIUM` hesapta kabul edildiğini gösterir.
 
 | Koşul / Eylem | L1 | L2 | L3 | L4 | L5 | L6 | L7 | L8 |
 |---|---|---|---|---|---|---|---|---|
@@ -91,12 +91,12 @@ Bölüm 3'teki limitler hesap türüne göre değiştiğinden, aynı tutarın ik
 | **Koşul C2:** İşlem | Yatırma | Yatırma | Yatırma | Yatırma | Çekim | Çekim | Çekim | Çekim |
 | **Koşul C3:** Tutar (çekimde günlük toplam) | `10.000` | `20.000` | `20.000` | `50.000,01` | `3.000 + 2.000 = 5.000` | `3.000 + 2.000,01` | `10.000` | `20.000,01` |
 | **Koşul C4:** Türün limitini aşıyor mu? | H | E | H | E | H | E | H | E |
-| **Eylem (Beklenen):** | Kabul (R-2.4) | Red, 422 | Kabul | Red, 422 | Kabul (R-3.5) | Red, 422 | Kabul | Red, 422 |
+| **Eylem (Beklenen):** | Kabul (R-2.4) | Ret, 422 | Kabul | Ret, 422 | Kabul (R-3.5) | Ret, 422 | Kabul | Ret, 422 |
 | **Eylem (Gerçekleşen):** | Kabul | `LimitExceededException` | Kabul | `LimitExceededException` | Kabul | `LimitExceededException` | Kabul | `LimitExceededException` |
 | **Test ID** | `deposit_standartMaksimum_10000TL` | `limit_standartHesap_20000Yatirma_reddedilmeli` | `limit_premiumHesap_20000Yatirma_kabul` | `deposit_premiumMaksimumuAsan_50000_01TL` | `limit_standartGunlukKumulatif_5000_kabul` | `limit_standartGunlukKumulatif_asim_reddedilmeli` | `limit_premiumHesap_10000Cekim_kabul` | `limit_premiumGunlukLimitiAsan_reddedilmeli` |
 | **Sonuç** | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
 
-> Limit tablosundaki tam sınır noktaları (`STANDARD` yatırma `10.000`, `PREMIUM` günlük çekim `20.000`) BVA tablosunda ayrıca test edilmiştir; `PREMIUM` için tam `20.000` çekimin reddedilmesi **H-06** olarak raporlanmıştır.
+> `STANDARD` yatırmadaki tam sınır noktası (`10.000`) bu tabloda L1 olarak yer alır. `PREMIUM` günlük çekimin tam sınır noktası (`20.000`) ise bu tabloda değil, BVA tablosunda (`withdraw_premiumGunlukLimitTam_20000_cekilebilmeli`) test edilmiştir; bu noktadaki çekimin reddedilmesi **H-06** olarak raporlanmıştır.
 
 ### 2.4 Durum Geçiş
 
@@ -105,16 +105,16 @@ Gereksinimler §4.2 tablosundaki **11 satırın tamamı** (geçerli ve geçersiz
 | Test ID | §4.2 Satırı | Başlangıç Durumu | Olay | Beklenen Durum | Gerçekleşen Durum | Sonuç |
 |---|---|---|---|---|---|---|
 | `hesap_aktiftenDonduruldu` | 1 | `ACTIVE` (bakiye: `100.0`) | `freezeAccount` | `FROZEN` (R-5.1, R-5.2) | `FROZEN` | ✔ |
-| `hesap_aktifHesapCozulemez` | 2 | `ACTIVE` (bakiye: `100.0`) | `unfreezeAccount` | `ACTIVE` (red — `InvalidAccountStateException`, R-6.1) | `ACTIVE` (`InvalidAccountStateException` fırlatıldı) | ✔ |
+| `hesap_aktifHesapCozulemez` | 2 | `ACTIVE` (bakiye: `100.0`) | `unfreezeAccount` | `ACTIVE` (ret — `InvalidAccountStateException`, R-6.1) | `ACTIVE` (`InvalidAccountStateException` fırlatıldı) | ✔ |
 | `hesap_aktiftenKapali` | 3 | `ACTIVE` (bakiye: `0.0`) | `closeAccount` | `CLOSED` (R-7.1, R-7.2, R-7.3) | `CLOSED` | ✔ |
-| `hesap_bakiyeliHesapKapatilamaz` | 4 | `ACTIVE` (bakiye: `100.0`) | `closeAccount` | `ACTIVE` (red — `InvalidAccountStateException`, R-7.2) | `CLOSED` (istisna fırlatılmadı; bakiyeli hesap kapatıldı) | ✘ (H-03) |
-| `hesap_dondurulmusHesapTekrarDondurulamaz` | 5 | `FROZEN` (bakiye: `100.0`) | `freezeAccount` | `FROZEN` (red — `InvalidAccountStateException`, R-5.1) | `FROZEN` (istisna fırlatılmadı; işlem kabul edildi) | ✘ (H-10) |
+| `hesap_bakiyeliHesapKapatilamaz` | 4 | `ACTIVE` (bakiye: `100.0`) | `closeAccount` | `ACTIVE` (ret — `InvalidAccountStateException`, R-7.2) | `CLOSED` (istisna fırlatılmadı; bakiyeli hesap kapatıldı) | ✘ (H-03) |
+| `hesap_dondurulmusHesapTekrarDondurulamaz` | 5 | `FROZEN` (bakiye: `100.0`) | `freezeAccount` | `FROZEN` (ret — `InvalidAccountStateException`, R-5.1) | `FROZEN` (istisna fırlatılmadı; işlem kabul edildi) | ✘ (H-10) |
 | `hesap_donduruldutanAktife` | 6 | `FROZEN` (bakiye: `100.0`) | `unfreezeAccount` | `ACTIVE` (R-6.1, R-6.2) | `ACTIVE` | ✔ |
 | `hesap_dondurulmusHesapKapatma_bakiyeSifirsa` | 7 | `FROZEN` (bakiye: `0.0`) | `closeAccount` | `CLOSED` (R-7.1, R-7.2) | `CLOSED` | ✔ |
-| `hesap_dondurulmusHesapKapatma_bakiyeVarsa` | 8 | `FROZEN` (bakiye: `100.0`) | `closeAccount` | `FROZEN` (red — `InvalidAccountStateException`, R-7.2) | `CLOSED` (istisna fırlatılmadı; bakiyeli hesap kapatıldı) | ✘ (H-03) |
-| `hesap_kapaliHesapDondurulamaz` | 9 | `CLOSED` (bakiye: `0.0`) | `freezeAccount` | `CLOSED` (red — `InvalidAccountStateException`, R-5.1) | `CLOSED` (`InvalidAccountStateException` fırlatıldı) | ✔ |
-| `hesap_kapaliHesapYenidenAcilamaz` | 10 | `CLOSED` (bakiye: `0.0`) | `unfreezeAccount` | `CLOSED` (red — `InvalidAccountStateException`, R-7.4) | `CLOSED` (`InvalidAccountStateException` fırlatıldı) | ✔ |
-| `hesap_kapaliHesapTekrarKapatilamaz` | 11 | `CLOSED` (bakiye: `0.0`) | `closeAccount` | `CLOSED` (red — `InvalidAccountStateException`, R-7.1) | `CLOSED` (`InvalidAccountStateException` fırlatıldı) | ✔ |
+| `hesap_dondurulmusHesapKapatma_bakiyeVarsa` | 8 | `FROZEN` (bakiye: `100.0`) | `closeAccount` | `FROZEN` (ret — `InvalidAccountStateException`, R-7.2) | `CLOSED` (istisna fırlatılmadı; bakiyeli hesap kapatıldı) | ✘ (H-03) |
+| `hesap_kapaliHesapDondurulamaz` | 9 | `CLOSED` (bakiye: `0.0`) | `freezeAccount` | `CLOSED` (ret — `InvalidAccountStateException`, R-5.1) | `CLOSED` (`InvalidAccountStateException` fırlatıldı) | ✔ |
+| `hesap_kapaliHesapYenidenAcilamaz` | 10 | `CLOSED` (bakiye: `0.0`) | `unfreezeAccount` | `CLOSED` (ret — `InvalidAccountStateException`, R-7.4) | `CLOSED` (`InvalidAccountStateException` fırlatıldı) | ✔ |
+| `hesap_kapaliHesapTekrarKapatilamaz` | 11 | `CLOSED` (bakiye: `0.0`) | `closeAccount` | `CLOSED` (ret — `InvalidAccountStateException`, R-7.1) | `CLOSED` (`InvalidAccountStateException` fırlatıldı) | ✔ |
 
 ---
 
@@ -122,7 +122,7 @@ Gereksinimler §4.2 tablosundaki **11 satırın tamamı** (geçerli ve geçersiz
 
 Beyaz kutu testleri, `AccountService` kaynak kodu incelenerek tüm karar noktaları, kısa devre (`||`, `&&`) alt dalları, `null` kontrolleri ve geçersiz durum geçişleri hedeflenerek `src/test/java/tr/edu/sakarya/bil002/whitebox/AccountServiceWhiteBoxTest.java` sınıfında **17 test metodu** olarak yazılmıştır. Kapsama ölçümleri JaCoCo raporu (`docs/kapsama/jacoco.csv`) üzerinden `tr.edu.sakarya.bil002.service` paketi için hesaplanmıştır.
 
-JaCoCo HTML raporuna ait paket/sınıf bazlı kapsama ekran görüntüsü (`target/site/jacoco/index.html`, tüm test grupları birlikte çalıştırılarak üretilmiştir):
+JaCoCo HTML raporuna ait paket/sınıf bazlı kapsama ekran görüntüsü (`target/site/jacoco/index.html`, tüm test grupları birlikte çalıştırılarak üretilmiştir). Ekran görüntüsü, `docs/kapsama/jacoco.csv` dosyasının `8772649` commit'inde yenilenmesinden önceki bir çalıştırmaya aittir; bu nedenle proje geneli toplamları (ör. kapsanmayan komut `171 / 1.356`) güncel CSV'den (`141 / 1.356`) farklıdır. Raporun değerlendirdiği `tr.edu.sakarya.bil002.service` paketinin değerleri (dal `55 / 56`, satır `130 / 130`, metot `28 / 28`) ise görüntüde ve güncel CSV'de aynıdır:
 
 ![JaCoCo Kapsama Raporu](img/jacoco-kapsama.png)
 
@@ -157,13 +157,13 @@ JaCoCo HTML raporuna ait paket/sınıf bazlı kapsama ekran görüntüsü (`targ
 | `calculateInterest` | `PREMIUM.equals(accountType) ? 5 : 3` (`PREMIUM` / `true` dalı) | `calculateInterest_premiumHesap_dogruFaiz` | Evet (H-07 tespit edildi) |
 | `freezeAccount` | `account.getStatus() == AccountStatus.CLOSED` (kapalı hesap dondurma) | `freeze_kapaliHesap_reddedilmeli` | Evet |
 | `closeAccount` | `account.getStatus() == AccountStatus.CLOSED` (zaten kapalı hesabı kapatma) | `close_zatenKapali_reddedilmeli` | Evet |
-| `withdraw` (`TransactionService.getDailyWithdrawalTotal`) | Günlük toplamın yalnızca bugünün çekimlerinden oluşması (dünün tarihli kayıt repository ile hazırlanarak) | `withdraw_gunlukLimit_oncekiGunCekimleriSayilmamali` | Kodda tarih filtresi yok (H-12 tespit edildi) |
+| `withdraw` (`TransactionService.getDailyWithdrawalTotal`) | Günlük toplamın yalnızca bugünün çekimlerinden oluşması (dün tarihli kayıt repository ile hazırlanarak) | `withdraw_gunlukLimit_oncekiGunCekimleriSayilmamali` | Kodda tarih filtresi yok (H-12 tespit edildi) |
 
 ### Bulguların Kısa Değerlendirmesi
 
-- `AccountServiceWhiteBoxTest` içindeki 17 testin 13'ü mevcut doğrulama ve durum kontrol dallarının beklenen istisnaları (`IllegalArgumentException`, `LimitExceededException`, `InvalidAccountStateException`) ürettiğini doğrulamıştır.
+- `AccountServiceWhiteBoxTest` içindeki 17 testin 13'ü yeşil geçmiştir. Bunların 12'si mevcut doğrulama ve durum kontrol dallarının beklenen istisnaları (`IllegalArgumentException`, `LimitExceededException`, `InvalidAccountStateException`) ürettiğini, biri (`createAccount_nullBakiye_sifirKabul`) ise `null` başlangıç bakiyesinin `0.0` olarak kabul edildiğini doğrulamıştır.
 - `@Tag("hata")` ile işaretlenen 4 beyaz kutu testi üç kaynak kod hatasını doğrudan ortaya çıkarmıştır:
-  - **H-07 (`calculateInterest`):** `STANDARD` ve `PREMIUM` dallarının her ikisi de yürütülmesine karşın `account.getBalance().longValue() * annualRate / 100 / 12` tamsayı bölmesi kuruş hassasiyetini kaybetmektedir (1.000 TL için `STANDARD` 2,50 yerine 2,00; `PREMIUM` 4,17 yerine 4,00 hesaplanmaktadır).
+  - **H-07 (`calculateInterest`):** `STANDARD` ve `PREMIUM` dallarının her ikisi de yürütülmesine karşın `account.getBalance().longValue() * annualRate / 100 / 12` tam sayı bölmesi kuruş hassasiyetini kaybetmektedir (1.000 TL için `STANDARD` 2,50 yerine 2,00; `PREMIUM` 4,17 yerine 4,00 hesaplanmaktadır).
   - **H-08 (`createAccount`):** Kaynak kodda `initialBalance < 0` kontrolü bulunmadığından negatif başlangıç bakiyesi (`-100.0`) reddedilmemektedir.
   - **H-12 (`TransactionService.getDailyWithdrawalTotal`):** Günlük çekim toplamı `findByAccountNumberAndTypeAndStatus` ile hesabın **tüm** başarılı çekimleri üzerinden hesaplanmakta, `timestamp` için "bugün" filtresi uygulanmamaktadır. Test, zamana bağlı kuralı sınamak için dün tarihli 5.000 TL'lik bir çekim kaydını `TransactionRepository` ile doğrudan ekleyerek başlangıç verisini kontrol etmiş; bugünkü 1.000 TL'lik çekim limit aşımı gerekçesiyle reddedilmiştir.
 
@@ -192,6 +192,7 @@ Test Odaklı Geliştirme (TDD) yaklaşımı, mevcut bankacılık API'sine yeni b
   - `1612831` — `TDD kırmızı: sahibe göre arama testi (GET /api/accounts?owner=) - henüz başarısız`
   - `7015cd0` — `TDD yeşil: sahibe göre arama özelliğini uygula - test geçiyor`
   - `ead921a` — `TDD refactor: controller'daki gereksiz dallanmayi kaldir - testler yesil`
+- **Döngü sonrası eklenen test:** TDD döngüsü tamamlandıktan sonra `6776740` commit'inde, boş `owner` parametresini (`GET /api/accounts?owner=`) sınayan üçüncü test `ownerAramasi_bosOwner_tumHesaplariDondurur` eklenmiştir. Bu test, `searchByOwner` içindeki `isBlank()` dalını kapsar; HTTP `200` yanıtını ve yanıtın dizi biçiminde olduğunu doğrular. Böylece `OwnerSearchTest` sınıfında toplam **3** test bulunmaktadır.
 
 ---
 
@@ -233,9 +234,9 @@ Projenin davranış odaklı geliştirme (BDD) testleri Cucumber kullanılarak ha
 
 ## 6. Entegrasyon ve API Testleri
 
-Entegrasyon testleri `src/test/java/tr/edu/sakarya/bil002/integration/AccountControllerIntegrationTest.java` sınıfında `@SpringBootTest` ve `MockMvc` kullanılarak HTTP katmanından veritabanına kadar uçtan uca koşturulmuştur. Toplam **29** entegrasyon testi, `docs/API.md` içinde tanımlı **12** API ucunun tamamını ve `200`, `201`, `400`, `404`, `409`, `422` HTTP durum kodlarını kapsamaktadır. API-19…API-29 arasındaki hatalı istek testlerinde yalnızca durum kodu değil, §7'deki JSON hata gövdesinin `status` alanı (ve uygun testlerde `message` ile `path` alanları) da `jsonPath` ile doğrulanmıştır. Bu testlerden **25**'i başarılı (`✔`) sonuçlanmış; `@Tag("hata")` ile işaretlenen **4** test (`API-01` / `H-09`, `API-12` / `H-04`, `API-21` / `H-10`, `API-26` / `H-11`) kasıtlı hataları HTTP katmanında yakalayarak beklenen kod yerine `200` dönüldüğünü (`✘`) kanıtlamıştır.
+Entegrasyon testleri `src/test/java/tr/edu/sakarya/bil002/integration/AccountControllerIntegrationTest.java` sınıfında `@SpringBootTest` ve `MockMvc` kullanılarak HTTP katmanından veritabanına kadar uçtan uca koşturulmuştur. Toplam **29** entegrasyon testi, `docs/API.md` içinde tanımlı **12** API ucunun tamamını ve `200`, `201`, `400`, `404`, `409`, `422` HTTP durum kodlarını kapsamaktadır. API-19…API-29 arasındaki 11 hatalı istek testinin 9'unda yalnızca durum kodu değil, §7'deki JSON hata gövdesinin `status` alanı (ve uygun testlerde `message` ile `path` alanları) da `jsonPath` ile doğrulanmıştır; API-21 ve API-26 ise beklenen `409` yerine `200` dönüldüğü için hatayı HTTP durum kodu düzeyinde yakalamaktadır. Bu testlerden **25**'i başarılı (`✔`) sonuçlanmış; `@Tag("hata")` ile işaretlenen **4** test (`API-01` / `H-09`, `API-12` / `H-04`, `API-21` / `H-10`, `API-26` / `H-11`) kasıtlı hataları HTTP katmanında yakalayarak beklenen kod yerine `200` dönüldüğünü (`✘`) kanıtlamıştır.
 
-> `GET /api/accounts` (tüm hesaplar) ucunun Gereksinimler §7 ve API referansında tanımlı bir hata yanıtı bulunmadığından bu uç için hatalı istek testi yazılmamıştır; diğer 11 ucun her biri için en az bir başarılı ve bir hatalı istek testi vardır.
+> `GET /api/accounts` (tüm hesaplar) ucunun Gereksinimler §7 ve API referansında tanımlı bir hata yanıtı bulunmadığından bu uç için hatalı istek testi yazılmamıştır; diğer 11 ucun her biri için en az bir başarılı ve bir hatalı istek testi vardır. Böylece kapsam, **12/12** uç için başarılı ve **11/12** uç için hatalı istek testidir.
 
 | Test ID | Metot | Endpoint | Beklenen Kod | Gerçekleşen Kod | Sonuç |
 |---------|-------|----------|--------------|-----------------|-------|
@@ -271,10 +272,10 @@ Entegrasyon testleri `src/test/java/tr/edu/sakarya/bil002/integration/AccountCon
 
 ### Postman Koleksiyonu ve Canlı Doğrulama Özeti
 
-Koleksiyonun tamamı (`docs/postman/bankaccount.postman_collection.json`) Postman Collection Runner ile canlı servis üzerinde tek seferde çalıştırılmış, sonuç `docs/postman/BankAccount API.postman_test_run` olarak dışa aktarılmıştır: **43** istek, **51** doğrulama; **36** geçen, **15** kırmızı. (Dışa aktarılan dosyadaki kişisel erişim token'ı `<TOKEN>` ile maskelenmiştir.)
+Koleksiyonun tamamı (`docs/postman/bankaccount.postman_collection.json`) Postman Collection Runner ile canlı servis üzerinde tek seferde çalıştırılmış (15 Aralık 2026), sonuç `docs/postman/BankAccount API.postman_test_run` olarak dışa aktarılmıştır: **44** istek, **52** doğrulama; **37** geçen, **15** kırmızı. Servis adresi (`baseUrl`) ve hesap numaraları Postman ortamından (`BankAccount Canli`) okunur; ortam şablonu `docs/postman/bankaccount.postman_environment.json` dosyasındadır. (Dışa aktarılan dosyadaki ve ortam şablonundaki kişisel erişim token'ı `<TOKEN>` ile maskelenmiştir.)
 
-- **Ana Akış (`01`–`14`):** **14** sıralı istekten oluşur; hesap açma, listeleme, sorgulama, para yatırma/çekme, transfer, işlem geçmişi, faiz, dondurma/çözme, kapatma ve olmayan hesap kontrolünü kapsar. Hesap numaraları ortam değişkenleriyle (`hesapNo`, `hesapNo2`, `hesapNo3`) istekler arasında taşınır. **21** doğrulamanın **20**'si geçmiş; 14. istek olan `GET /api/accounts/9999999999` beklenen `404` yerine `200` dönerek **H-09** hatasını göstermiştir.
-- **Canlı Hata Doğrulama (`HATA DOGRULAMA (canli) - H01..H11, H13`):** Her hata için önce hazırlık (setup) istekleriyle yeni hesap açılıp başlangıç durumu kurulur, ardından şartnamedeki doğru davranışı bekleyen doğrulama isteği gönderilir. Klasördeki **16** hazırlık doğrulamasının tamamı geçmiş; **12** hatayı hedefleyen **14** doğrulama testinin tamamı kırmızı sonuçlanmıştır: `H-01`, `H-03`, `H-04`, `H-05`, `H-09`, `H-10`, `H-11` için `200`; `H-02`, `H-06` için `422`; `H-08` için `201`; `H-07` için `1002.50` yerine `1002.00` bakiye; `H-11` kontrolünde dondurulmuş hesabın bakiyesinin `1000.0` olarak korunmaması; `H-13` için reddedilen yatırma ve çekim denemelerinden sonra işlem geçmişinde `FAILED` kaydı bulunmaması.
+- **Ana Akış (`01`–`14`):** **14** sıralı istekten oluşur; hesap açma, listeleme, sorgulama, para yatırma/çekme, transfer, işlem geçmişi, faiz, dondurma/çözme, kapatma ve olmayan hesap kontrolünü kapsar. Hesap numaraları Postman ortam değişkenleriyle (`pm.environment.set`: `hesapNo`, `hesapNo2`, `hesapNo3`) istekler arasında taşınır. **21** doğrulamanın **20**'si geçmiş; 14. istek olan `GET /api/accounts/9999999999` beklenen `404` yerine `200` dönerek **H-09** hatasını göstermiştir.
+- **Canlı Hata Doğrulama (`HATA DOGRULAMA (canli) - H01..H11, H13`):** **30** istekten oluşur. Hesap gerektiren her hata için önce hazırlık (setup) istekleriyle ayrı bir hesap açılıp başlangıç durumu kurulur, ardından şartnamedeki doğru davranışı bekleyen doğrulama isteği gönderilir; açılan hesapların numaraları da ortam değişkenleriyle (`hA`…`hM`) taşınır. Klasördeki **17** hazırlık doğrulamasının tamamı geçmiş; **12** hatayı hedefleyen **14** doğrulama testinin tamamı kırmızı sonuçlanmıştır: `H-01`, `H-03`, `H-04`, `H-05`, `H-09`, `H-10`, `H-11` için `200`; `H-02`, `H-06` için `422`; `H-08` için `201`; `H-07` için beklenen `1002.50` bakiye doğrulamasının başarısız olması (yerel testte gerçekleşen bakiye `1002.00`); `H-11` kontrolünde dondurulmuş hesabın bakiyesinin `1000.0` olarak korunmaması; `H-13` için reddedilen yatırma ve çekim denemelerinden sonra `DEPOSIT`/`FAILED` ve `WITHDRAWAL`/`FAILED` kayıt doğrulamalarının başarısız olması. Dışa aktarılan çalıştırma dosyası yanıt gövdelerini değil yalnızca doğrulama sonuçlarını içerdiğinden kesin gerçekleşen değerler yerel testlerden alınmıştır.
 - **Kapsam dışı:** Zamana bağlı **H-12** canlıda kurulamadığından klasörde yer almaz (gerekçe: Bölüm 9, H-12). Böylece `H-12` dışındaki **12** hatanın tamamı canlı ortamda doğrulanmıştır.
 
 ---
@@ -285,20 +286,26 @@ JMeter performans testleri canlı servis üzerinde, her sanal kullanıcı döng�
 
 | Senaryo | Kullanıcı Sayısı | Ort. Yanıt Süresi (ms) | 90p (ms) | Throughput (istek/sn) | Hata % |
 |---------|------------------|------------------------|----------|-----------------------|--------|
-| Yük Testi (Load — 10 dk) | 50 | 113 | 131 | 170.5 | %0.00 |
-| Stres Testi (Tırmanış) | 1000 | 2695 | 8548 | 266 | %0.02 |
+| Yük Testi (Load — 600 sn) | 0 → 50 (600 sn kademeli artış) | 113 | 131 | 170.5¹ | %0.00² |
+| Stres Testi (Tırmanış — 09:41 ara ölçümü³) | 1000 | 2756 | 8548 | 266.1 | %0.02 |
 | Dayanıklılık Testi (Soak — 2 saat) | 20 | 498 | 1034 | 40 | %0.01 |
+
+> ¹ JMeter arayüzündeki dinleyiciler koşumlar arasında temizlenmediğinden Yük Testi değerleri, asıl 600 saniyelik koşumdan (21:45:40–21:55:40) önce yapılan iki kısa ön denemenin (toplam ~36 sn) örneklerini de içerir. JMeter throughput'u ilk örnekten son örneğe kadar geçen ~792 saniyelik aralık (koşumlar arasındaki boşluklar dahil) üzerinden hesapladığından `170.5 istek/sn`, asıl koşumun throughput'unu olduğundan düşük gösterir. Ön denemelerin örnek sayısı küçük olduğundan asıl koşumun throughput'u yaklaşık **225 istek/sn**'dir (`135.158 / 600 sn`; ön deneme örnekleri de dahil olduğundan üst tahmin).
+>
+> ² Toplam hata oranı `%0.00` olarak yuvarlanmıştır; `02 Para Yatir (POST)` isteğinde `%0.01` hata görülmüştür.
+>
+> ³ Stres testi değerleri, 1000 kullanıcının tamamı aktifken testin 9. dakika 41. saniyesinde alınan Aggregate Report ara ölçümüdür (154.590 istek). Test, planlanan 20 dakika dolmadan ~11 dk 50 sn'de elle durdurulmuştur. Summary Report görüntüsü 13 saniye önce (09:28) alındığından değerleri biraz farklıdır (153.279 istek, ort. 2695 ms, 269.8 istek/sn).
 
 ### Değerlendirme
 
-- **Yük Testi (50 kullanıcı, 10 dk):** 135.158 istekte %0.00 hata ile tamamlanmıştır. Ortalama 113 ms (medyan 109 ms, 90p 131 ms, 99p 165 ms, maks. 1219 ms) yanıt süresiyle servis normal yükü rahatlıkla karşılamaktadır.
-- **Stres Testi (1000 kullanıcıya tırmanış):** Servisin throughput tavanı **~266 istek/sn** olarak ölçülmüştür. Kapasite üzerindeki aşırı yük altında servis çökmemiş ve 154.590 istekte hata oranını **%0.02** düzeyinde tutarak **graceful degradation** sergilemiştir; ancak isteklerin kuyruğa girmesi nedeniyle yanıt süreleri saniyeler mertebesine yükselmiştir (ort. 2695 ms, medyan 1339 ms, 90p 8548 ms, 99p 11991 ms, maks. 18916 ms).
-- **Dayanıklılık Testi (Soak — 20 kullanıcı, 2 saat):** 2 saat kesintisiz yük altında toplam 287.896 istek işlenmiş ve hata oranı **%0.01 (~%0)** seviyesinde kalmıştır. Uzun süreli çalışmada hata birikimi veya bozulma gözlenmemiş, servis stabil kalmıştır.
-- **Eşzamanlılık:** Senaryolarda her sanal kullanıcı kendi hesabını açıp yalnızca o hesap üzerinde işlem yaptığından, ölçülen hata oranları HTTP düzeyindedir ve eşzamanlılık kaynaklı bir bakiye tutarsızlığı gözlenmemiştir. Ancak aynı hesaba eşzamanlı para yatırma veya iki hesap arasında eşzamanlı transfer yapıp bakiye tutarlılığını doğrulayan bir senaryo koşulmadığından, eşzamanlılığın bir hataya yol açıp açmadığı bu ölçümlerle kesin olarak söylenemez (bkz. Bölüm 10.3).
+- **Yük Testi (600 sn, 50 kullanıcıya kademeli artış):** 135.158 istekte toplam hata oranı `%0.00` olmuştur (yuvarlanmış; para yatırmada `%0.01`). Ortalama 113 ms (medyan 109 ms, 90p 131 ms, 99p 165 ms, maks. 1219 ms) yanıt süresiyle servis bu yükü rahatlıkla karşılamıştır. Test planında kullanıcı artış süresi (ramp-up) test süresine eşit (600 sn) olduğundan kullanıcı sayısı 10 dakika boyunca kademeli olarak 50'ye çıkmış; 50 kullanıcının tamamı yalnızca testin son saniyelerinde birlikte çalışmıştır (ortalama ~25 eşzamanlı kullanıcı).
+- **Stres Testi (1000 kullanıcıya tırmanış):** 1000 kullanıcının tamamı aktifken alınan ara ölçümde throughput **~266 istek/sn** düzeyinde kalmış, yanıt süreleri ise belirgin biçimde yükselmiştir (ort. 2756 ms, medyan 1339 ms, 90p 8548 ms, 99p 11991 ms, maks. 18916 ms). Hata oranı **%0.02** düzeyinde kaldığından servis çökmeden yavaşlamıştır (*graceful degradation*). Bu tablo bir kapasite darboğazına işaret etmektedir; ancak ham sonuç kaydı (`.jtl`) ve zaman serisi saklanmadığından ölçümler darboğazın kaynağını kesin olarak belirlemeye yetmez.
+- **Dayanıklılık Testi (Soak — 20 kullanıcı, 2 saat):** 2 saat boyunca toplam 287.896 istek işlenmiş ve hata oranı **%0.01 (~%0)** seviyesinde kalmıştır. Test sonundaki toplam değerler belirgin bir hata birikimi göstermemektedir; ancak zaman serisi kaydedilmediğinden yanıt sürelerinin zaman içindeki eğilimi ayrıca incelenememiştir.
+- **Eşzamanlılık:** Senaryolarda her sanal kullanıcı kendi hesabını açıp yalnızca o hesap üzerinde işlem yaptığından ölçülen hata oranları HTTP düzeyindedir; test planlarında bakiye tutarlılığını kontrol eden bir doğrulama (assertion) bulunmadığından bakiye tutarlılığı ölçülmemiştir. Aynı hesaba eşzamanlı para yatırma veya iki hesap arasında eşzamanlı transfer yapıp bakiye tutarlılığını doğrulayan bir senaryo koşulmadığından, eşzamanlılığın bir hataya yol açıp açmadığı bu ölçümlerle söylenemez (bkz. Bölüm 10.3).
 
 ### JMeter Ekran Görüntüleri
 
-#### Yük Testi (50 Kullanıcı, 10 dk)
+#### Yük Testi (50 Kullanıcıya Kademeli Artış, 10 dk)
 ![Yük Testi Summary Report](img/yuk-summary.png)
 ![Yük Testi Aggregate Report](img/yuk-aggregate.png)
 
@@ -323,23 +330,23 @@ Projenin sürekli entegrasyon (CI) süreci `.github/workflows/ci.yml` dosyasınd
 3. **Maven bağımlılıklarını cache'le** (`actions/cache`): `pom.xml` dosyalarının hash değerini anahtar olarak kullanarak `~/.m2/repository` dizinini önbelleğe alır ve derleme sürelerini kısaltır.
 4. **Checkstyle kontrolü** (`mvn -B checkstyle:check`): Kodun belirlenen stil ve yazım kurallarına uygunluğunu denetler.
 5. **Derleme** (`mvn -B compile`): Proje kaynak kodlarını derler.
-6. **Ana testleri çalıştır** (`mvn -B test -DexcludedGroups=hata`): `@Tag("hata")` / `@hata` grubuna dahil olmayan tüm testleri çalıştırır; bu testlerin tamamının geçmesi zorunludur.
+6. **Testleri çalıştır** (ana testler, `mvn -B test -DexcludedGroups=hata`): `@Tag("hata")` / `@hata` grubuna dahil olmayan tüm testleri çalıştırır; bu testlerin tamamının geçmesi zorunludur.
 7. **Test sonuçlarını ayır** (`if: always()`): Ana testlere ait Surefire raporlarını ve Cucumber raporunu ayrı bir dizine taşır, ardından sonraki test adımıyla karışmaması için `target/surefire-reports` klasörünü temizler.
 8. **Bulunan hata testlerini çalıştır (@hata)** (`if: always()`, `continue-on-error: true`, `mvn -B test -Dgroups=hata`): Yalnızca `@Tag("hata")` / `@hata` grubundaki testleri çalıştırır.
 9. **Bulunan hata testlerinin özeti** (`if: always()`): `@hata` testlerinin Surefire XML çıktısını kopyalar; Python betiği ile toplam test sayısını, hatayı yakalayan (kırmızı) test sayısını ve geçen test sayısını hesaplayarak `GITHUB_STEP_SUMMARY` iş özetine yazar.
 10. **JaCoCo raporu üret** (`if: always()`, `mvn -B jacoco:report`): Birleştirilmiş test çalıştırmalarına ait kod kapsama (coverage) raporunu oluşturur.
-11. **Artifact yükleme** (`if: always()`, `actions/upload-artifact`): Üretilen çıktıları üç ayrı artifact olarak yükler: `jacoco-report` (`target/site/jacoco/`), `surefire-reports` (`target/test-results/`) ve `checkstyle-report` (`target/checkstyle-result.xml`).
+11. **Artifact yükleme** (`if: always()`, `actions/upload-artifact`; iş akışında üç ayrı adım): Üretilen çıktıları üç ayrı artifact olarak yükler: `jacoco-report` (`target/site/jacoco/`), `surefire-reports` (`target/test-results/`) ve `checkstyle-report` (`target/checkstyle-result.xml`).
 
 ### İki Test Grubunun Çalışma Mantığı
 
 Pipeline, testleri iki ayrı grupta ele alarak hem regresyon güvenliğini hem de tespit edilen kasıtlı hataların izlenebilirliğini birlikte sağlar:
 
-- **Normal (ana) testler (`-DexcludedGroups=hata`):** Sistemin doğru çalışması gereken senaryolarını doğrular. Bu gruptaki herhangi bir başarısızlık pipeline'ı doğrudan durdurur ve kırmızıya çevirir (**zorunlu yeşil**).
+- **Normal (ana) testler (`-DexcludedGroups=hata`):** Sistemin doğru çalışması gereken senaryolarını doğrular. Bu gruptaki herhangi bir başarısızlık iş akışının nihai sonucunu başarısız (kırmızı) yapar (**zorunlu yeşil**); yalnızca `if: always()` tanımlı raporlama ve hata testi adımları çalışmaya devam eder.
 - **Hata testleri (`-Dgroups=hata`):** Projede tespit edilen kasıtlı hataları ortaya çıkaran testlerdir. Bu testlerin hata yakalayarak **kırmızı** sonuç vermesi beklenir. Adımda `continue-on-error: true` tanımlı olduğu için test başarısızlığı pipeline'ı kırmaz; sonuçlar `GITHUB_STEP_SUMMARY` üzerinden özetlenir ve kapsama verisi ana testlerle birleştirilir.
 
 ### GitHub Actions Ekran Görüntüsü
 
-GitHub Actions üzerinde `BIL002 CI Pipeline` iş akışının yeşil (başarılı) tamamlandığını gösteren çalışma görünümü ve Summary sayfasındaki `@hata` özeti aşağıda yer almaktadır. Checkstyle kontrolü **0 ihlal** ile, etiketsiz ana testler adımı (`mvn test -DexcludedGroups=hata`, **98** test) tamamen yeşil olarak geçmekte; `Bulunan hata testlerini çalıştır (@hata)` adımı ise `continue-on-error: true` ayarı sayesinde beklenen kırmızı sonuçlarla pipeline'ı kırmadan tamamlanmaktadır.
+GitHub Actions üzerinde `BIL002 CI Pipeline` iş akışının yeşil (başarılı) tamamlandığını gösteren çalışma görünümü ve Summary sayfasındaki `@hata` özeti aşağıda yer almaktadır. Checkstyle kontrolü **0 ihlal** ile, etiketsiz ana testler adımı (`mvn test -DexcludedGroups=hata`, **98** test/örnek) tamamen yeşil olarak geçmekte; `Bulunan hata testlerini çalıştır (@hata)` adımı ise `continue-on-error: true` ayarı sayesinde beklenen kırmızı sonuçlarla pipeline'ı kırmadan tamamlanmaktadır.
 
 ![GitHub Actions CI Pipeline](img/github-actions-ci.png)
 
@@ -355,6 +362,8 @@ GitHub Actions üzerinde `BIL002 CI Pipeline` iş akışının yeşil (başarıl
 
 Ekran görüntüleri `main` dalındaki `61c740a` commit'i için tetiklenen **#16** numaralı çalışmaya aittir (Status: **Success**). Summary sayfasında görünen **Annotations: 1 error** kaydı, `@hata` adımındaki testlerin bilerek kırmızı olması nedeniyle Maven'ın hata koduyla bitmesinden kaynaklanır; adım `continue-on-error: true` ile tanımlandığından pipeline'ı kırmaz ve iş akışı yeşil tamamlanır.
 
+**Test sayılarının dökümü:** CI'daki **98** ana test/örnek; **39** kara kutu, **13** beyaz kutu, **25** entegrasyon, **3** TDD testi, **16** BDD örneği ve örnek olarak sağlanan `ornek_senaryo.feature` dosyasındaki **2** senaryodan oluşur (`CucumberRunnerTest` tüm `src/test/resources/features` dizinini çalıştırdığından bu dosya da koşulur). **27** `@hata` testi/örneği (**13** kara kutu, **4** beyaz kutu, **4** entegrasyon, **6** BDD örneği) ile birlikte toplam **125** test/örnek çalışmaktadır.
+
 ---
 
 ## 9. Bulunan Hatalar
@@ -367,7 +376,7 @@ Ekran görüntüleri `main` dalındaki `61c740a` commit'i için tetiklenen **#16
 | H-04 | Aynı hesaba transfer işlemi reddedilmesi gerekirken kabul edilmektedir. | Karar tablosu (K4) + API | Yüksek |
 | H-05 | Hedef hesap `FROZEN` durumundayken transfer işlemi gerçekleştirilmektedir. | Karar tablosu (K6) | Yüksek |
 | H-06 | `PREMIUM` hesapta günlük tam `20.000 TL` çekim işlemi `422` (`LimitExceededException`) ile reddedilmektedir. | BVA | Orta |
-| H-07 | Aylık faiz hesaplamasında `.longValue()` ve tamsayı bölmesi nedeniyle kuruş kaybı oluşmaktadır. | Beyaz kutu + BDD | Kritik |
+| H-07 | Aylık faiz hesaplamasında `.longValue()` ve tam sayı bölmesi nedeniyle kuruş kaybı oluşmaktadır. | Beyaz kutu + BDD | Kritik |
 | H-08 | Negatif başlangıç bakiyesiyle hesap açılmasına izin verilmektedir. | Beyaz kutu + EP/BVA | Kritik |
 | H-09 | Mevcut olmayan hesap sorgusunda `404 Not Found` yerine `200 OK` ve boş gövde dönmektedir. | API (MockMvc + Postman) | Orta |
 | H-10 | Zaten `FROZEN` olan hesap tekrar dondurulmak istendiğinde `409` yerine `200` dönmektedir. | Durum geçişi + API + BDD | Orta |
@@ -415,7 +424,7 @@ Ekran görüntüleri `main` dalındaki `61c740a` commit'i için tetiklenen **#16
 | Yakalayan test | `AccountServiceBlackBoxTest.hesap_bakiyeliHesapKapatilamaz`, `AccountServiceBlackBoxTest.hesap_dondurulmusHesapKapatma_bakiyeVarsa` |
 | Hangi teknikle bulundu | Durum geçişi |
 | Etki seviyesi | Kritik |
-| Canlı serviste doğrulama | Doğrulandı (`docs/postman/BankAccount API.postman_test_run` — `HATA DOGRULAMA (canli) - H01..H11, H13` klasöründe `200 OK` döndü). |
+| Canlı serviste doğrulama | `ACTIVE` varyantı doğrulandı (`docs/postman/BankAccount API.postman_test_run` — `HATA DOGRULAMA (canli) - H01..H11, H13` klasöründe `1000` bakiyeli `ACTIVE` hesabın kapatma isteği `200 OK` döndü). `FROZEN` varyantı canlıda ayrıca denenmemiş, yerel `hesap_dondurulmusHesapKapatma_bakiyeVarsa` testiyle doğrulanmıştır. |
 
 ### H-04 — Aynı Hesaba Transferin Kabul Edilmesi
 
@@ -459,11 +468,11 @@ Ekran görüntüleri `main` dalındaki `61c740a` commit'i için tetiklenen **#16
 | Etki seviyesi | Orta |
 | Canlı serviste doğrulama | Doğrulandı (`docs/postman/BankAccount API.postman_test_run` — `HATA DOGRULAMA (canli) - H01..H11, H13` klasöründe `422 Unprocessable Entity` döndü). |
 
-### H-07 — Faiz Hesaplamasında Tamsayı Aritmetiği Nedeniyle Kuruş Kaybı
+### H-07 — Faiz Hesaplamasında Tam Sayı Aritmetiği Nedeniyle Kuruş Kaybı
 
 | Alan | Değer |
 |---|---|
-| Açıklama | Aylık faiz `.longValue()` ve tamsayı bölmesi (`/ 100 / 12`) ile hesaplandığından kuruş hassasiyeti kaybolmakta ve bakiye eksik güncellenmektedir. |
+| Açıklama | Aylık faiz `.longValue()` ve tam sayı bölmesi (`/ 100 / 12`) ile hesaplandığından kuruş hassasiyeti kaybolmakta ve bakiye eksik güncellenmektedir. |
 | İhlal edilen gereksinim | `R-8.3` (§5.8) |
 | Yeniden üretme adımları | 1) `POST /api/accounts` `{"ownerName":"Ali","accountType":"STANDARD","initialBalance":1000}` (veya `PREMIUM` ile `1000` ya da `2500.50`)<br>2) `POST /api/accounts/{no}/interest`<br>3) `GET /api/accounts/{no}` |
 | Beklenen | İstisna olmadan `200 OK` yanıtıyla aylık faizin kuruşa yuvarlanarak eklenmesi: `STANDARD 1000` için `1002,50`; `PREMIUM 1000` için `1004,17`; `PREMIUM 2500,50` için `2510,92`. |
@@ -471,7 +480,7 @@ Ekran görüntüleri `main` dalındaki `61c740a` commit'i için tetiklenen **#16
 | Yakalayan test | `AccountServiceWhiteBoxTest.calculateInterest_standartHesap_dogruFaiz`, `AccountServiceWhiteBoxTest.calculateInterest_premiumHesap_dogruFaiz`; `faiz.feature` — `"Aylık faiz kuruşa yuvarlanarak bakiyeye eklenir"` (`@hata` `Examples`) |
 | Hangi teknikle bulundu | Beyaz kutu + BDD |
 | Etki seviyesi | Kritik (yanlış bakiye) |
-| Canlı serviste doğrulama | Doğrulandı (`docs/postman/BankAccount API.postman_test_run` — `HATA DOGRULAMA (canli) - H01..H11, H13` klasöründe `STANDARD 1000` için bakiye `1002.00` döndü). |
+| Canlı serviste doğrulama | Doğrulandı (`docs/postman/BankAccount API.postman_test_run` — `HATA DOGRULAMA (canli) - H01..H11, H13` klasöründe `STANDARD 1000` hesabı için beklenen `1002.50` bakiye doğrulaması başarısız oldu; dışa aktarılan dosya yanıt gövdesini içermediğinden gerçekleşen `1002.00` değeri yerel testlerden alınmıştır). |
 
 ### H-08 — Negatif Başlangıç Bakiyesiyle Hesap Açılabilmesi
 
@@ -485,7 +494,7 @@ Ekran görüntüleri `main` dalındaki `61c740a` commit'i için tetiklenen **#16
 | Yakalayan test | `AccountServiceWhiteBoxTest.createAccount_negatifBakiye_reddedilmeli`, `AccountServiceBlackBoxTest.createAccount_negatifBaslangicBakiyesi_reddedilmeli` (`-0.01`) |
 | Hangi teknikle bulundu | Beyaz kutu + EP/BVA |
 | Etki seviyesi | Kritik |
-| Canlı serviste doğrulama | Doğrulandı (`docs/postman/BankAccount API.postman_test_run` — `HATA DOGRULAMA (canli) - H01..H11, H13` klasöründe `201 Created` döndü). |
+| Canlı serviste doğrulama | Doğrulandı (`docs/postman/BankAccount API.postman_test_run` — `HATA DOGRULAMA (canli) - H01..H11, H13` klasöründe `initialBalance: -100.0` ile gönderilen istek `201 Created` döndü). |
 
 ### H-09 — Olmayan Hesap Sorgusunda 404 Yerine 200 ve Boş Gövde Dönmesi
 
@@ -526,7 +535,7 @@ Ekran görüntüleri `main` dalındaki `61c740a` commit'i için tetiklenen **#16
 | Gerçekleşen | `AccountService.withdraw` içinde hesap durumunu doğrulayan bir kontrol bulunmadığından istisna fırlatılmamakta, API `409 Conflict` yerine `200 OK` döndürerek `1000.0 TL` bakiyeyi `900.0 TL`'ye düşürmektedir. |
 | Yakalayan test | `AccountServiceBlackBoxTest.withdraw_dondurulmusHesap_reddedilmeli`, `AccountControllerIntegrationTest.withdraw_dondurulmusHesap_409Donmeli`, `hesap_dondurma.feature` — `"Dondurulmuş hesapta para hareketi reddedilir ve bakiye korunur"` (`@hata` `Examples`: çekim) |
 | Hangi teknikle bulundu | EP (hesap durumu) + API + BDD |
-| Etki seviyesi | Yüksek |
+| Etki seviyesi | Yüksek (yasaklı bir işleme izin veriliyor; bakiye yalnızca gerçekleşen çekim tutarı kadar düştüğünden hesaplama hatası veya yanlış bakiye yok) |
 | Canlı serviste doğrulama | Doğrulandı (`docs/postman/BankAccount API.postman_test_run` — `HATA DOGRULAMA (canli) - H01..H11, H13` klasöründe çekim isteği `409` yerine `200 OK` döndü; ardından yapılan sorguda bakiyenin `1000.0` olarak korunmadığı görüldü). |
 
 ### H-12 — Günlük Çekim Limitine Önceki Günlerin Çekimlerinin Sayılması
@@ -536,12 +545,12 @@ Ekran görüntüleri `main` dalındaki `61c740a` commit'i için tetiklenen **#16
 | Açıklama | Günlük çekim limiti hesaplanırken yalnızca o günün değil, hesabın önceki günlerdeki başarılı çekimleri de toplandığından, gün değişse bile limit sıfırlanmamaktadır. |
 | İhlal edilen gereksinim | Bölüm 3 (günlük çekim limiti hesabı) + `R-3.5` + `G-6` |
 | Yeniden üretme adımları | 1) 1. gün: `POST /api/accounts` `{"ownerName":"Ali","accountType":"STANDARD","initialBalance":10000}`<br>2) 1. gün: `POST /api/accounts/{no}/withdraw` `{"amount":5000}` (günlük limit tam kullanılır)<br>3) 2. gün (sunucu saatiyle 00:00'dan sonra): `POST /api/accounts/{no}/withdraw` `{"amount":1000}`<br>Testte bir gün beklenemeyeceği için 1–2. adımlar, dün tarihli `WITHDRAWAL`/`SUCCESS` kaydı `TransactionRepository` ile doğrudan eklenerek hazırlanmıştır. |
-| Beklenen | Bugünkü toplam `1.000 TL <= 5.000 TL` olduğundan çekimin kabul edilmesi, API'nin `200 OK` döndürmesi ve bakiyenin `9000.0` olması. |
+| Beklenen | Bugünkü toplam `1.000 TL <= 5.000 TL` olduğundan çekimin kabul edilmesi ve API'nin `200 OK` döndürmesi. API adımlarıyla son bakiye `4000.0` olmalıdır (`10.000 − 5.000 − 1.000`). Beyaz kutu testinde dünkü çekim yalnızca işlem kaydı olarak eklendiğinden başlangıç bakiyesi `10.000 TL` korunur ve beklenen son bakiye `9000.0`'dır. |
 | Gerçekleşen | `TransactionService.getDailyWithdrawalTotal`, `findByAccountNumberAndTypeAndStatus` ile tarih filtresi olmadan tüm başarılı çekimleri topladığından toplam `6.000 TL` hesaplanmakta; servis katmanında `LimitExceededException` (`"Günlük çekim limiti aşıldı: 5000.0 TL"`) fırlatılmakta ve API `422 Unprocessable Entity` döndürmektedir. |
 | Yakalayan test | `AccountServiceWhiteBoxTest.withdraw_gunlukLimit_oncekiGunCekimleriSayilmamali` |
 | Hangi teknikle bulundu | Beyaz kutu (kontrollü zaman verisi) |
 | Etki seviyesi | Orta (geçerli bir çekim yanlış hata koduyla reddediliyor) |
-| Canlı serviste doğrulama | Doğrulanamadı: kural zamana bağlıdır; API üzerinden geçmiş tarihli işlem oluşturulamamakta ve canlı örnek ~180 dakika sonra sıfırlandığından iki farklı güne yayılan bir senaryo canlıda kurulamamaktadır. Yalnızca yerel beyaz kutu testiyle doğrulanmıştır. |
+| Canlı serviste doğrulama | Doğrulanamadı: kural zamana bağlıdır. API geçmiş tarihli işlem oluşturmayı desteklememekte ve canlı serviste sunucunun gün değişimini (gece yarısını) kapsayan bir koşum yapılmamıştır. Yalnızca yerel beyaz kutu testiyle doğrulanmıştır. |
 
 ### H-13 — Reddedilen Denemeler İçin FAILED İşlem Kaydı Oluşmaması
 
@@ -555,22 +564,22 @@ Ekran görüntüleri `main` dalındaki `61c740a` commit'i için tetiklenen **#16
 | Yakalayan test | `AccountServiceBlackBoxTest.deposit_reddedilenDeneme_FAILEDKaydiOlusmali`, `AccountServiceBlackBoxTest.withdraw_reddedilenDeneme_FAILEDKaydiOlusmali` |
 | Hangi teknikle bulundu | EP (reddedilen deneme sınıfı; §6 tablosu) |
 | Etki seviyesi | Düşük (kayıt eksikliği; bakiye ve durum doğru korunuyor) |
-| Canlı serviste doğrulama | Doğrulandı (`docs/postman/BankAccount API.postman_test_run` — `HATA DOGRULAMA (canli) - H01..H11, H13` klasöründe yatırma ve çekim denemeleri doğru şekilde `422` ile reddedildi; ardından `GET /api/accounts/{no}/transactions` boş döndü ve `DEPOSIT`/`FAILED` ile `WITHDRAWAL`/`FAILED` kayıt testlerinin ikisi de kırmızı sonuçlandı). |
+| Canlı serviste doğrulama | Doğrulandı (`docs/postman/BankAccount API.postman_test_run` — `HATA DOGRULAMA (canli) - H01..H11, H13` klasöründe yatırma ve çekim denemeleri doğru şekilde `422` ile reddedildi; ardından `GET /api/accounts/{no}/transactions` yanıtında aranan `DEPOSIT`/`FAILED` ve `WITHDRAWAL`/`FAILED` kayıt doğrulamalarının ikisi de kırmızı sonuçlandı). |
 
-**Canlı servis ve eşzamanlılık notu:** Yalnızca canlı servis üzerinde veya eşzamanlılık altında ortaya çıkan ayrı bir bulgu tespit edilmemiştir; tüm hatalar önce yerel testlerle yakalanmış, `H-12` dışındakilerin tamamı ardından Postman koleksiyonunun `HATA DOGRULAMA (canli) - H01..H11, H13` klasörüyle canlı serviste aynı davranışla teyit edilmiştir (`docs/postman/BankAccount API.postman_test_run`). Zamana bağlı `H-12` canlıda kurulamadığından yalnızca yerel beyaz kutu testiyle doğrulanmıştır. JMeter performans senaryolarında her sanal kullanıcı kendi hesabını açıp yalnızca o hesap üzerinde işlem yaptığından eşzamanlılık kaynaklı bir bakiye tutarsızlığı gözlenmemiş ve aynı hesap üzerinde eşzamanlı işlem yapan bir senaryo koşulmamıştır.
+**Canlı servis ve eşzamanlılık notu:** Yalnızca canlı servis üzerinde veya eşzamanlılık altında ortaya çıkan ayrı bir bulgu tespit edilmemiştir; tüm hatalar önce yerel testlerle yakalanmış, `H-12` dışındakilerin tamamı ardından Postman koleksiyonunun `HATA DOGRULAMA (canli) - H01..H11, H13` klasörüyle canlı serviste aynı davranışla teyit edilmiştir (`docs/postman/BankAccount API.postman_test_run`). Zamana bağlı `H-12` canlıda kurulamadığından yalnızca yerel beyaz kutu testiyle doğrulanmıştır. JMeter performans senaryolarında her sanal kullanıcı kendi hesabını açıp yalnızca o hesap üzerinde işlem yapmış, aynı hesap üzerinde eşzamanlı işlem yapan bir senaryo koşulmamıştır; test planlarında bakiye tutarlılığını kontrol eden bir doğrulama bulunmadığından eşzamanlılık altındaki bakiye tutarlılığı ölçülmemiştir.
 
 ---
 
 ## 10. Sonuç ve Değerlendirme
 
-Bu çalışmada BankAccount API sistemi; statik analiz (Checkstyle), kara kutu (**52** test: §6 işlem kaydı denemeleri, EP, BVA, transfer karar tablosu `K1`–`K7`, limit karar tablosu `L1`–`L8` ve Gereksinimler §4.2'nin **11** satırının tamamını kapsayan durum geçişi), beyaz kutu (**17** test), entegrasyon (**29** `MockMvc` testi ile **12** API ucu ve `200`, `201`, `400`, `404`, `409`, `422` HTTP durum kodları), BDD (**5** feature, **13** senaryo — **4** `Scenario Outline` — ve **22** örnek) ile TDD (sahibe göre arama özelliği için **3** test ve red/green/refactor commit'leri) teknikleriyle çok katmanlı biçimde test edilmiştir. API akışı **14** istekli ana Postman koleksiyonu ve `HATA DOGRULAMA (canli) - H01..H11, H13` klasörüyle canlı servis üzerinde doğrulanmış; performans davranışı ise JMeter altında yük (**50** kullanıcı), stres (**1000** kullanıcı) ve dayanıklılık/soak (**20** kullanıcı, **2** saat) senaryolarıyla ölçülmüştür.
+Bu çalışmada BankAccount API sistemi; statik analiz (Checkstyle), kara kutu (**52** test: §6 işlem kaydı denemeleri, EP, BVA, transfer karar tablosu `K1`–`K7`, limit karar tablosu `L1`–`L8` ve Gereksinimler §4.2'nin **11** satırının tamamını kapsayan durum geçişi), beyaz kutu (**17** test), entegrasyon (**29** `MockMvc` testi ile **12** API ucu ve `200`, `201`, `400`, `404`, `409`, `422` HTTP durum kodları), BDD (**5** feature, **13** senaryo — **4** `Scenario Outline` — ve **22** örnek) ile TDD (sahibe göre arama özelliği için **3** test ve red/green/refactor commit'leri) teknikleriyle çok katmanlı biçimde test edilmiştir. API akışı **14** istekli ana Postman koleksiyonu ve `HATA DOGRULAMA (canli) - H01..H11, H13` klasörüyle canlı servis üzerinde doğrulanmış; performans davranışı ise JMeter altında yük (**50** kullanıcıya kademeli artış), stres (**1000** kullanıcı) ve dayanıklılık/soak (**20** kullanıcı, **2** saat) senaryolarıyla ölçülmüştür.
 
 Yürütülen testler sonucunda gereksinimlerle çelişen toplam **13** kasıtlı hata (`H-01`–`H-13`) tespit edilmiş ve bu bulgular `@Tag("hata")` / `@hata` etiketli **27** test/örnek ile kanıtlanmıştır. Etki dağılımı bakımından **Kritik** seviyede `H-03`, `H-07` ve `H-08`; **Yüksek** seviyede `H-04`, `H-05` ve `H-11`; **Orta** seviyede `H-01`, `H-02`, `H-06`, `H-09`, `H-10` ve `H-12`; **Düşük** seviyede ise `H-13` yer almaktadır. `H-12` dışındaki **12** hata hem yerel testlerde hem de Postman ile canlı serviste doğrulanmıştır; zamana bağlı `H-12` canlıda kurulamadığından yalnızca yerel beyaz kutu testiyle doğrulanmıştır.
 
 - **Kapsama:** Tüm test gruplarının birleşimiyle `tr.edu.sakarya.bil002.service` paketinde **%98,2** dal kapsamı (**55/56**) ve **%100** komut kapsamı elde edilmiştir; kapsanmayan tek dal, TDD ile eklenen `searchByOwner` metodundaki erişilemez savunma amaçlı null kontrolüdür.
 - **Statik analiz ve test durumu:** Checkstyle denetimi **0** ihlal ile tamamlanarak herhangi bir hata bulmamıştır; etiketsiz **98** testin tamamı yeşil geçerken `@hata` etiketli **27** test/örnek kasıtlı hataları yakalayarak beklenen biçimde kırmızı sonuç vermiştir.
 - **CI:** `.github/workflows/ci.yml` iş akışı Checkstyle kontrolü, derleme, ana testlerin (`-DexcludedGroups=hata`) zorunlu yeşil koşumu, `@hata` testlerinin (`-Dgroups=hata`) `continue-on-error: true` ile çalıştırılıp Summary sayfasında özetlenmesi ve JaCoCo, Surefire ile Checkstyle artifact'larının yüklenmesi adımlarını otomatikleştirir.
-- **Canlı servis ve performans:** Postman koleksiyonunun **14** istekli ana akışı ve canlı hata doğrulama klasörüyle `H-12` dışındaki **12** hatanın tamamı canlı serviste teyit edilmiştir (`docs/postman/BankAccount API.postman_test_run`). JMeter yük (**50** kullanıcı), stres (**1000** kullanıcı) ve soak (**20** kullanıcı, **2** saat) testleri ise fonksiyonel bir hata ortaya çıkarmamıştır.
+- **Canlı servis ve performans:** Postman koleksiyonunun **14** istekli ana akışı ve canlı hata doğrulama klasörüyle `H-12` dışındaki **12** hatanın tamamı canlı serviste teyit edilmiştir (`docs/postman/BankAccount API.postman_test_run`). JMeter yük (**50** kullanıcıya kademeli artış), stres (**1000** kullanıcı) ve soak (**20** kullanıcı, **2** saat) testlerinde HTTP hata oranı `%0.00`–`%0.02` aralığında kalmıştır; test planlarında yanıt içeriğini veya bakiye tutarlılığını kontrol eden doğrulama bulunmadığından bu testler fonksiyonel hata aramak için kullanılmamıştır.
 
 ### 10.1 Hangi teknik hangi tür hatayı buldu?
 
@@ -580,19 +589,19 @@ Yürütülen testler sonucunda gereksinimlerle çelişen toplam **13** kasıtlı
 | Kara Kutu — Sınır Değer Analizi (BVA) | `H-01`, `H-02`, `H-06` *(+ `H-08`)* | `<`/`<=` ve `>`/`>=` karşılaştırma (*off-by-one*) sınır hataları. |
 | Kara Kutu — Karar Tablosu | `H-04`, `H-05` | Birden fazla ön koşulun birlikte değerlendirildiği işlemlerde eksik koşul kombinasyonları (aynı hesaba transfer, hedef hesap durumu kontrolü). |
 | Kara Kutu — Durum Geçişi | `H-03`, `H-10` | Durum makinesinde eksik *guard* koşulları (`bakiye == 0` kontrolsüz kapatma) ve geçersiz durum geçişi kontrolleri (`FROZEN` hesabı tekrar dondurma). |
-| Beyaz Kutu | `H-07`, `H-08`, `H-12` | Hesaplama/aritmetik hataları (tamsayı bölmesi ile kuruş kaybı), kaynak kodda yer almayan eksik kontrol dalı (`initialBalance < 0`) ve zamana bağlı kuralda eksik tarih filtresi (önceki günlerin çekimleri). |
+| Beyaz Kutu | `H-07`, `H-08`, `H-12` | Hesaplama/aritmetik hataları (tam sayı bölmesi ile kuruş kaybı), kaynak kodda yer almayan eksik kontrol dalı (`initialBalance < 0`) ve zamana bağlı kuralda eksik tarih filtresi (önceki günlerin çekimleri). |
 | API / Entegrasyon (MockMvc + Postman) | `H-09` *(+ `H-04`, `H-10`, `H-11` HTTP katmanında; Postman canlıda `H-12` hariç tümü)* | Controller katmanındaki yanlış HTTP durum kodu eşlemesi (`404` yerine `200` + `null` gövde) ve servis kurallarının HTTP yanıtlarına yansıması. |
 | BDD (Cucumber) | *(Doğrulama: `H-02`, `H-07` — §5.8 örnekleriyle, `H-10`, `H-11`)* | İş diliyle tanımlanan senaryo ve örnek tabloları (`Scenario Outline`) üzerinden uçtan uca kural ve kuruş hassasiyetli sonuç sapmaları. |
 | Statik Analiz (Checkstyle) | Yok | Stil/biçim denetimi **0** ihlal ile geçti; iş kuralı hatası bulmadı. |
-| Performans Testi (JMeter) | Yok | Yük, stres ve soak ölçümleri fonksiyonel hata bulmadı. |
+| Performans Testi (JMeter) | Yok | Yük, stres ve soak testlerinde yalnızca yanıt süresi, throughput ve HTTP hata oranı ölçüldü; stres altında kapasite darboğazına işaret eden yavaşlama gözlendi. Yanıt içeriği veya bakiye doğrulaması olmadığından fonksiyonel hata aranmadı. |
 
 Tablo, her test tekniğinin farklı bir hata sınıfını sistematik biçimde hedeflediğini göstermektedir: BVA sınır karşılaştırma (*off-by-one*) hatalarını, karar tablosu eksik koşul kombinasyonlarını, durum geçişi eksik *guard* ve geçersiz geçişleri, beyaz kutu aritmetik ve eksik dal kusurlarını, API/entegrasyon testleri ise controller katmanındaki yanlış HTTP kodlarını ortaya çıkarmıştır.
 
 ### 10.2 Hangi hatayı yalnızca belirli bir teknikle bulabildik?
 
 - **`H-09` (yalnızca API / HTTP katmanı):** Servis katmanındaki `AccountService.getAccount` metodu mevcut olmayan hesap için doğru şekilde `AccountNotFoundException` fırlatmaktadır. Hata, `AccountController.getAccount` metodundaki `orElse(ResponseEntity.ok(null))` ifadesinden kaynaklandığı için yalnızca servis metotlarını çağıran kara kutu ve beyaz kutu birim testleri bu hatayı göremez; `H-09` yalnızca HTTP katmanını sınayan `MockMvc` entegrasyon testi (`AccountControllerIntegrationTest.getAccount_bulunamayan_404Donmeli`) ve canlı Postman testiyle bulunabilmiştir.
-- **`H-07` (ilk bulan beyaz kutu; kara kutuda ancak §5.8 kuruşlu örneklerle):** `AccountService.calculateInterest` içindeki tamsayı bölmesini ilk bulan teknik beyaz kutu olmuştur; kaynak kod okunarak kesir kaybı doğrudan hedeflenmiştir (`AccountServiceWhiteBoxTest`). Kara kutu ve BDD tarafında bu hata ancak Gereksinimler §5.8'deki kuruşlu örnek değerler `faiz.feature` içindeki `Scenario Outline` tablosuna alındığında yakalanabilmiş; "bakiye arttı mı" türündeki zayıf doğrulamalar hatayı gizlemiştir.
-- **`H-12` (yalnızca beyaz kutu, kontrollü zaman verisiyle):** Günlük limitin gün değişince sıfırlanması kuralı, gerçek zamanda bir gün beklenmeden kara kutu testleriyle, API ile ya da ~180 dakikada sıfırlanan canlı serviste sınanamaz. Hata ancak kaynak kodda `getDailyWithdrawalTotal`'ın tarih filtresi uygulamadığı görülüp, dün tarihli bir çekim kaydı `TransactionRepository` ile doğrudan hazırlanarak bulunabilmiştir.
+- **`H-07` (ilk bulan beyaz kutu; kara kutuda ancak §5.8 kuruşlu örneklerle):** `AccountService.calculateInterest` içindeki tam sayı bölmesini ilk bulan teknik beyaz kutu olmuştur; kaynak kod okunarak kesir kaybı doğrudan hedeflenmiştir (`AccountServiceWhiteBoxTest`). `AccountServiceBlackBoxTest` sınıfında faiz testi bulunmamaktadır; kaynak koda bakmadan yazılan BDD senaryolarında ise bu hata ancak Gereksinimler §5.8'deki kuruşlu örnek değerler `faiz.feature` içindeki `Scenario Outline` tablosuna alındığında üç `@hata` örneğiyle doğrulanabilmiştir. "Bakiye arttı mı" türündeki zayıf doğrulamalar hatayı gizlemiştir.
+- **`H-12` (yalnızca beyaz kutu, kontrollü zaman verisiyle):** Günlük limitin gün değişince sıfırlanması kuralı, gerçek zamanda sunucunun gün değişimi beklenmeden kara kutu testleriyle ya da API ile sınanamaz; API geçmiş tarihli işlem oluşturmayı desteklemediğinden ve canlı serviste gece yarısını kapsayan bir koşum yapılmadığından canlıda da sınanmamıştır. Hata ancak kaynak kodda `getDailyWithdrawalTotal`'ın tarih filtresi uygulamadığı görülüp, dün tarihli bir çekim kaydı `TransactionRepository` ile doğrudan hazırlanarak bulunabilmiştir.
 - **`H-10` (tam durum geçiş tablosu kapsamı):** Durum geçiş testlerinin ilk sürümünde Gereksinimler §4.2 tablosunun yalnızca **7** satırı test edildiği için `FROZEN` hesabı tekrar dondurma hatası kaçmıştır; tablodaki **11** satırın tamamı kapsama alındığında (`hesap_dondurulmusHesapTekrarDondurulamaz`) ortaya çıkmıştır.
 - **Canlı servis ve eşzamanlılık:** Yalnızca canlı servis üzerinde veya eşzamanlılık altında ortaya çıkan bir bulgu yoktur; canlıda doğrulanan 12 hata önce yerel testlerle bulunmuş, ardından canlı serviste aynı davranışla teyit edilmiştir.
 
@@ -675,9 +684,9 @@ Test otomasyonu, sayfa öğeleri ile test adımlarını birbirinden ayırmak ama
 
 ### Tasarım Kararları
 
-- **`BasePage` sınıfının rolü:** Bekleme yapılandırması (`WebDriverWait`), ortak locator üretimi ve tüm düşük düzeyli Selenium etkileşimleri tek bir soyut taban sınıfta toplanmıştır. Böylece alt sayfa sınıfları yalnızca kendi locator tanımlarını ve iş düzeyindeki metotlarını içerir; kod ve bekleme tekrarı ortadan kaldırılmıştır.
+- **`BasePage` sınıfının rolü:** Bekleme yapılandırması (`WebDriverWait`), ortak locator üretimi ve ortak bekleme/etkileşim yardımcıları (`click`, `type`, `textOf`, `waitVisible` vb.) tek bir soyut taban sınıfta toplanmıştır. Alt sayfa sınıfları kendi locator tanımlarını ve iş düzeyindeki metotlarını içerir; yalnızca sayfaya özgü birkaç işlem doğrudan WebDriver üzerinden yapılır (`LoginPage` ve `InventoryPage` içinde `driver.get(...)` ile sayfa açma, `LoginPage.isOpen()` içinde `driver.getCurrentUrl()`, `InventoryPage.sortBy` içinde `waitVisible` ile beklenen öğe üzerinde `new Select(...)`). Böylece kod ve bekleme tekrarı büyük ölçüde ortadan kaldırılmıştır.
 - **`data-test` tabanlı locator stratejisi:** Uygulama öğelerinde test otomasyonu için kararlı `data-test` özniteliği bulunduğundan, CSS sınıf adlarına veya sayfa konumuna bağımlı seçiciler yerine `BasePage.dataTest(String)` metoduyla `[data-test='...']` biçiminde CSS seçicileri üretilmiştir. Tek istisna yan menü düğmesidir; bu öğe `HeaderComponent` içinde `By.id("react-burger-menu-btn")` ile bulunmuştur.
-- **Ürün adından düğmeye XPath yaklaşımı:** Ürün satırlarındaki ekleme/çıkarma düğmelerinin `data-test` değeri ürün adından türetilmekte (`add-to-cart-sauce-labs-backpack`) ve sepete ekleme sonrasında değişmektedir (`remove-...`). Bu değişimden bağımsız çalışmak için `BasePage.productButton(String)` metodunda ürün adından yukarı çıkıp düğme içeren en yakın kapsayıcı `div` altındaki düğmeye ulaşan `//*[@data-test='inventory-item-name' and normalize-space()='<ad>']/ancestor::div[.//button][1]//button` XPath ifadesi kullanılmıştır. Aynı yaklaşım hem `InventoryPage` hem de `CartPage` üzerinde değişiklik gerektirmeden çalışmaktadır; ürün adı seçimi de her iki sayfada ve detay sayfasında ortak olan `BasePage.productName(String)` ile yapılmaktadır.
+- **Ürün adından düğmeye XPath yaklaşımı:** Ürün satırlarındaki ekleme/çıkarma düğmelerinin `data-test` değeri ürün adından türetilmekte (`add-to-cart-sauce-labs-backpack`) ve sepete ekleme sonrasında değişmektedir (`remove-...`). Bu değişimden bağımsız çalışmak için `BasePage.productButton(String)` metodunda ürün adından yukarı çıkıp düğme içeren en yakın kapsayıcı `div` altındaki düğmeye ulaşan `//*[@data-test='inventory-item-name' and normalize-space()='<ad>']/ancestor::div[.//button][1]//button` XPath ifadesi kullanılmıştır. Aynı yaklaşım hem `InventoryPage` hem de `CartPage` üzerinde değişiklik gerektirmeden çalışmaktadır; ürün adıyla öğe seçimi de bu iki sayfada ortak `BasePage.productName(String)` metoduyla yapılmaktadır. `ProductDetailPage` ise ürün adını `dataTest("inventory-item-name")` seçicisi ve `textOf` ile okumaktadır.
 - **`HeaderComponent` ayrımı:** Sepet simgesi, sepet rozeti ve oturum kapatma menüsü giriş sonrası tüm sayfalarda ortak olduğundan, bu öğelerin her sayfa sınıfında tekrarlanması yerine `BasePage` sınıfından türeyen ayrı bir bileşen nesnesi (`HeaderComponent`) olarak modellenmesi tercih edilmiştir.
 - **Ödeme akışının üç sınıfa bölünmesi:** Ödeme süreci farklı URL ve sorumluluklara sahip üç ayrı ekrandan oluştuğundan tek bir ödeme sınıfı yerine "her sayfa bir sınıf" ilkesi uygulanarak `CheckoutInformationPage` (`/checkout-step-one.html`), `CheckoutOverviewPage` (`/checkout-step-two.html`) ve `CheckoutCompletePage` (`/checkout-complete.html`) sınıflarına ayrılmıştır.
 - **Adım tanımlarının locator içermemesi ve `Hooks.getDriver()` kullanımı:** `tr.edu.sakarya.bil002.selenium.stepdefs` paketindeki dört adım tanımı sınıfında (`GirisSteps`, `UrunSteps`, `SepetSteps`, `OdemeSteps`) hiçbir çıplak locator (`By` veya `driver.findElement`) yer almamaktadır. Adım metotları yalnızca `Hooks.getDriver()` üzerinden ilgili sayfa veya bileşen nesnesini oluşturarak iş düzeyindeki metotları çağırmakta ve JUnit 5 doğrulamalarını (`assertEquals`, `assertTrue`, `fail`) yürütmektedir.
@@ -740,7 +749,7 @@ Sayfa açılışı ve geçiş doğrulamalarında bu koşullar bir arada kullanı
   - Varsayılan (headless) koşum: `mvn test`
   - Görünür tarayıcı ile koşum: `mvn test -Dheadless=false`
 
-### Son Tam Çalıştırma Çıktısı (Selenium 4.55.0, Headless Chrome 159)
+### Selenium 4.55.0 ile İlk Tam Çalıştırmanın Çıktısı (Headless Chrome 159)
 
 ```text
 [INFO]  T E S T S
@@ -761,14 +770,14 @@ Sayfa açılışı ve geçiş doğrulamalarında bu koşullar bir arada kullanı
 | Cucumber `dry-run` (`-Dcucumber.execution.dry-run=true`) | Tarayıcı açılmadan (`Hooks` çalışmadı) | 22 senaryonun tüm adımları bir Java metoduna bağlandı (`Failures: 0`) | 0,7 sn (test) |
 | İlk tam çalıştırma (`mvn -B test`, Selenium 4.27.0) | Headless Chrome 159 | 22/22 geçti (22 CDP uyarısı) | 43,6 sn (test) / 46,6 sn (Maven toplam) |
 | Görünür mod doğrulaması (`mvn test -Dheadless=false`, Selenium 4.27.0) | Görünür Chrome 159 | 22/22 geçti | 44,1 sn (Maven toplam) |
-| Son tam çalıştırma (`mvn test`, Selenium 4.55.0) | Headless Chrome 159 | 22/22 geçti (0 CDP uyarısı) | 54,62 sn (test) / 01:07 dk (Maven toplam, ilk bağımlılık indirmesi dahil) |
-| Teslim öncesi tekrar koşum (`mvn test`, Selenium 4.55.0, 14.12.2026) | Headless Chrome 159 | 22/22 geçti | 39,21 sn (test) |
+| Selenium 4.55.0 ile ilk tam çalıştırma (`mvn test`) | Headless Chrome 159 | 22/22 geçti (0 CDP uyarısı) | 54,62 sn (test) / 01:07 dk (Maven toplam, ilk bağımlılık indirmesi dahil) |
+| Teslim öncesi son tam çalıştırma (`mvn test`, Selenium 4.55.0, 14.12.2026) | Headless Chrome 159 | 22/22 geçti | 39,21 sn (test) |
 
 İlk tam çalıştırmada beklenen metinler (hata mesajları, `Tax: $2.40`, `Total: $32.39`, sipariş onay metni) ve locator tanımları sitedeki gerçek değerlerle ilk denemede uyuşmuş; her senaryoda yeni Chrome oturumu açılması nedeniyle senaryo başına ortalama süre ~2 sn olarak gözlenmiştir. Tüm senaryolar geçtiği için başarısızlık ekran görüntüsü kancası bu normal koşumlarda tetiklenmemiş, kancanın çalışması ayrıca geçici olarak kırılan senaryolarla doğrulanmıştır (bkz. K2.5.3).
 
 ### Cucumber HTML Raporu
 
-`CucumberTestRunner` (`html:target/cucumber-reports/cucumber.html` eklentisi) tarafından üretilen HTML test raporu `target/cucumber-reports/cucumber.html` konumunda oluşturulmaktadır. Aşağıdaki görüntü, son tam çalıştırmanın (Selenium 4.55.0) raporuna aittir: **22** senaryonun tamamı geçmiş (%100), süre **54 saniye**, 4 feature dosyası.
+`CucumberTestRunner` (`html:target/cucumber-reports/cucumber.html` eklentisi) tarafından üretilen HTML test raporu `target/cucumber-reports/cucumber.html` konumunda oluşturulmaktadır. Aşağıdaki görüntü, Selenium 4.55.0 ile yapılan ilk tam çalıştırmanın raporuna aittir: **22** senaryonun tamamı geçmiş (%100), süre **54 saniye**, 4 feature dosyası.
 
 ![Cucumber HTML Raporu](img/k2-cucumber-rapor.png)
 
@@ -782,7 +791,7 @@ Testler `.github/workflows/ci.yml` iş akışıyla (**Selenium UI Testleri**) Gi
 4. **Senaryoları çalıştır** (`mvn -B test -Dheadless=true`).
 5. **Sonuç sayılarını yaz:** Surefire sonucu çalışmanın Summary sayfasına (`GITHUB_STEP_SUMMARY`) yazılır.
 6. **Cucumber HTML raporunu yükle:** Rapor her çalışmada `cucumber-raporu` artifact'ı olarak yüklenir.
-7. **Hata ekran görüntülerini yükle:** Yalnızca bir senaryo başarısız olduğunda çalışır ve `target/screenshots/` altındaki görüntüleri `hata-ekran-goruntuleri` artifact'ı olarak yükler.
+7. **Başarısız senaryo ekran görüntülerini yükle:** `if: failure()` koşuluyla, iş akışında bir adım başarısız olduğunda çalışır ve varsa `target/screenshots/` altındaki görüntüleri `hata-ekran-goruntuleri` artifact'ı olarak yükler.
 
 `main` dalındaki `6c9c4b6` commit'i için tetiklenen **#1** numaralı çalışma **başarılı** tamamlanmıştır. İş toplam **1 dk 7 sn**, senaryoları çalıştırma adımı ise **58 sn** sürmüştür. Hiçbir senaryo başarısız olmadığı için ekran görüntüsü yükleme adımı atlanmıştır.
 

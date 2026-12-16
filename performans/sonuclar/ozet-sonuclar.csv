@@ -1,4 +1,4 @@
 senaryo,test_plani,kullanici,toplam_istek,throughput_istek_sn,ortalama_ms,medyan_ms,p90_ms,p99_ms,maks_ms,hata_yuzde
-Yuk (Load) 10 dk,bankaccount-yuk-testi.jmx,50,135158,170.5,113,109,131,165,1219,0.00
-Stres (Tirmanis),BankAccount-02-Stress.jmx,1000,154590,266,2695,1339,8548,11991,18916,0.02
+Yuk (Load) 10 dk; 600 sn ramp-up,bankaccount-yuk-testi.jmx,50,135158,170.5,113,109,131,165,1219,0.00
+Stres (Tirmanis; 09:41 ara olcumu),BankAccount-02-Stress.jmx,1000,154590,266.1,2756,1339,8548,11991,18916,0.02
 Dayaniklilik (Soak) 2 saat,BankAccount-03-Soak.jmx,20,287896,40,498,331,1034,2160,16554,0.01

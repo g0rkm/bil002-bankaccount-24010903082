@@ -5,7 +5,7 @@ token hiçbir `.jmx` dosyasına yazılmaz.
 
 | Dosya | Tür | Kullanıcı | Ramp | Süre |
 |-------|-----|:---------:|:----:|:----:|
-| `bankaccount-yuk-testi.jmx` | Yük (load) | 50 | 60 sn | 600 sn (10 dk) |
+| `bankaccount-yuk-testi.jmx` | Yük (load) | 50 | 600 sn | 600 sn (10 dk) |
 | `BankAccount-02-Stress.jmx` | Stres | 1000'e tırmanır | 300 sn | 1200 sn (20 dk) |
 | `BankAccount-03-Soak.jmx` | Dayanıklılık (soak) | 20 | 60 sn | 7200 sn (2 saat) |
 

@@ -1,27 +1,9 @@
 {
   "info": {
     "name": "BankAccount API",
-    "description": "BIL 002 — BankAccount API Postman koleksiyonu. baseUrl degiskenini kendi ortamina gore ayarla (yerel: http://localhost:8080). Istekleri Collection Runner ile SIRAYLA calistir: once hesaplar acilir, numaralar hesapNo/hesapNo2/hesapNo3 degiskenlerine otomatik yazilir.",
+    "description": "BIL 002 — BankAccount API Postman koleksiyonu. Ortam (environment) olarak bankaccount.postman_environment.json dosyasini ice aktar ve sec; baseUrl degiskenini kendi adresine gore ayarla (canli: https://lab.mykucukkara.com/s/<TOKEN>, yerel: http://localhost:8080). Istekleri Collection Runner ile SIRAYLA calistir: once hesaplar acilir, numaralar hesapNo/hesapNo2/hesapNo3 (ve hata klasorunde hA..hM) ORTAM degiskenlerine otomatik yazilir.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
-  "variable": [
-    {
-      "key": "baseUrl",
-      "value": "<API_BASE_URL>"
-    },
-    {
-      "key": "hesapNo",
-      "value": ""
-    },
-    {
-      "key": "hesapNo2",
-      "value": ""
-    },
-    {
-      "key": "hesapNo3",
-      "value": ""
-    }
-  ],
   "item": [
     {
       "name": "01 Hesap Ac #1 (STANDARD 1000)",
@@ -61,7 +43,7 @@
             "exec": [
               "pm.test(\"201 Created\", function () { pm.response.to.have.status(201); });",
               "var j = pm.response.json();",
-              "pm.collectionVariables.set(\"hesapNo\", j.accountNumber);",
+              "pm.environment.set(\"hesapNo\", j.accountNumber);",
               "pm.test(\"baslangic bakiyesi 1000\", function () { pm.expect(j.balance).to.eql(1000.0); });",
               "pm.test(\"ACTIVE dogar\", function () { pm.expect(j.status).to.eql(\"ACTIVE\"); });"
             ]
@@ -106,7 +88,7 @@
             "type": "text/javascript",
             "exec": [
               "pm.test(\"201 Created\", function () { pm.response.to.have.status(201); });",
-              "pm.collectionVariables.set(\"hesapNo2\", pm.response.json().accountNumber);"
+              "pm.environment.set(\"hesapNo2\", pm.response.json().accountNumber);"
             ]
           }
         }
@@ -149,7 +131,7 @@
             "type": "text/javascript",
             "exec": [
               "pm.test(\"201 Created\", function () { pm.response.to.have.status(201); });",
-              "pm.collectionVariables.set(\"hesapNo3\", pm.response.json().accountNumber);"
+              "pm.environment.set(\"hesapNo3\", pm.response.json().accountNumber);"
             ]
           }
         }
@@ -533,7 +515,7 @@
       "description": "Her istek SARTNAMEYE GORE dogru sonucu bekler. Hata canlida da varsa test KIRMIZI olur. SIRAYLA calistir (setup istekleri once).",
       "item": [
         {
-          "name": "H01/H07 setup - Hesap ac (STANDARD 1000)",
+          "name": "H01 setup - Hesap ac (STANDARD 1000)",
           "request": {
             "method": "POST",
             "header": [
@@ -569,7 +551,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"201 (setup)\", function () { pm.response.to.have.status(201); });",
-                  "pm.collectionVariables.set(\"hA\", pm.response.json().accountNumber);"
+                  "pm.environment.set(\"hA\", pm.response.json().accountNumber);"
                 ]
               }
             }
@@ -621,19 +603,62 @@
           ]
         },
         {
+          "name": "H07 setup - Hesap ac (STANDARD 1000)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"ownerName\":\"HataTest\",\"accountType\":\"STANDARD\",\"initialBalance\":1000.0}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/accounts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "accounts"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201 (setup)\", function () { pm.response.to.have.status(201); });",
+                  "pm.environment.set(\"hH\", pm.response.json().accountNumber);"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "H07 setup - Faiz uygula (interest)",
           "request": {
             "method": "POST",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/accounts/{{hA}}/interest",
+              "raw": "{{baseUrl}}/api/accounts/{{hH}}/interest",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "accounts",
-                "{{hA}}",
+                "{{hH}}",
                 "interest"
               ]
             }
@@ -656,14 +681,14 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/accounts/{{hA}}",
+              "raw": "{{baseUrl}}/api/accounts/{{hH}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "accounts",
-                "{{hA}}"
+                "{{hH}}"
               ]
             }
           },
@@ -717,7 +742,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"201 (setup)\", function () { pm.response.to.have.status(201); });",
-                  "pm.collectionVariables.set(\"hB\", pm.response.json().accountNumber);"
+                  "pm.environment.set(\"hB\", pm.response.json().accountNumber);"
                 ]
               }
             }
@@ -805,7 +830,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"201 (setup)\", function () { pm.response.to.have.status(201); });",
-                  "pm.collectionVariables.set(\"hC\", pm.response.json().accountNumber);"
+                  "pm.environment.set(\"hC\", pm.response.json().accountNumber);"
                 ]
               }
             }
@@ -879,7 +904,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"201 (setup)\", function () { pm.response.to.have.status(201); });",
-                  "pm.collectionVariables.set(\"hD\", pm.response.json().accountNumber);"
+                  "pm.environment.set(\"hD\", pm.response.json().accountNumber);"
                 ]
               }
             }
@@ -966,7 +991,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"201 (setup)\", function () { pm.response.to.have.status(201); });",
-                  "pm.collectionVariables.set(\"hE\", pm.response.json().accountNumber);"
+                  "pm.environment.set(\"hE\", pm.response.json().accountNumber);"
                 ]
               }
             }
@@ -1009,7 +1034,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"201 (setup)\", function () { pm.response.to.have.status(201); });",
-                  "pm.collectionVariables.set(\"hF\", pm.response.json().accountNumber);"
+                  "pm.environment.set(\"hF\", pm.response.json().accountNumber);"
                 ]
               }
             }
@@ -1126,7 +1151,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"201 (setup)\", function () { pm.response.to.have.status(201); });",
-                  "pm.collectionVariables.set(\"hG\", pm.response.json().accountNumber);"
+                  "pm.environment.set(\"hG\", pm.response.json().accountNumber);"
                 ]
               }
             }
@@ -1287,7 +1312,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"201 (setup)\", function () { pm.response.to.have.status(201); });",
-                  "pm.collectionVariables.set(\"hJ\", pm.response.json().accountNumber);"
+                  "pm.environment.set(\"hJ\", pm.response.json().accountNumber);"
                 ]
               }
             }
@@ -1391,7 +1416,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"201 (setup)\", function () { pm.response.to.have.status(201); });",
-                  "pm.collectionVariables.set(\"hK\", pm.response.json().accountNumber);"
+                  "pm.environment.set(\"hK\", pm.response.json().accountNumber);"
                 ]
               }
             }
@@ -1539,7 +1564,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"201 (setup)\", function () { pm.response.to.have.status(201); });",
-                  "pm.collectionVariables.set(\"hM\", pm.response.json().accountNumber);"
+                  "pm.environment.set(\"hM\", pm.response.json().accountNumber);"
                 ]
               }
             }
