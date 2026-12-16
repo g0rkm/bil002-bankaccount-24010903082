@@ -364,7 +364,7 @@ GitHub Actions üzerinde `BIL002 CI Pipeline` iş akışının yeşil (başarıl
 
 ![GitHub Actions Summary — @hata özeti](img/github-actions-hata-ozeti.png)
 
-Ekran görüntüleri `main` dalındaki `61c740a` commit'i için tetiklenen **#16** numaralı çalışmaya aittir (Status: **Success**). Summary sayfasında görünen **Annotations: 1 error** kaydı, `@hata` adımındaki testlerin bilerek kırmızı olması nedeniyle Maven'ın hata koduyla bitmesinden kaynaklanır; adım `continue-on-error: true` ile tanımlandığından pipeline'ı kırmaz ve iş akışı yeşil tamamlanır.
+Ekran görüntüleri `main` dalındaki `0b1d48b` commit'i için tetiklenen **#19** numaralı çalışmaya aittir (Status: **Success**). Summary sayfasında görünen **Annotations: 1 error** kaydı, `@hata` adımındaki testlerin bilerek kırmızı olması nedeniyle Maven'ın hata koduyla bitmesinden kaynaklanır; adım `continue-on-error: true` ile tanımlandığından pipeline'ı kırmaz ve iş akışı yeşil tamamlanır.
 
 **Test sayılarının dökümü:** CI'daki **99** ana test/örnek; **39** kara kutu, **13** beyaz kutu, **26** entegrasyon, **3** TDD testi, **16** BDD örneği ve örnek olarak sağlanan `ornek_senaryo.feature` dosyasındaki **2** senaryodan oluşur (`CucumberRunnerTest` tüm `src/test/resources/features` dizinini çalıştırdığından bu dosya da koşulur). **27** `@hata` testi/örneği (**13** kara kutu, **4** beyaz kutu, **4** entegrasyon, **6** BDD örneği) ile birlikte toplam **126** test/örnek çalışmaktadır.
 
