@@ -2,6 +2,7 @@ package tr.edu.sakarya.bil002.integration;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -232,10 +233,11 @@ class AccountControllerIntegrationTest {
     void getAllAccounts_desteklenmeyenFormat_406Donmeli() throws Exception {
         // API.md bu uç için iş kuralı hatası tanımlamaz; controller yalnızca JSON üretir
         // (produces = application/json). XML yanıt istemek hatalı istektir => 406 Not Acceptable.
-        // İstemci JSON kabul etmediğinden hata gövdesi yazılamaz; yalnızca durum kodu doğrulanır.
+        // İstemci JSON kabul etmediğinden §7 JSON hata gövdesi yazılamaz; durum kodu ve boş gövde doğrulanır.
         // Endpoint: GET /api/accounts.
         mockMvc.perform(get("/api/accounts").accept(MediaType.APPLICATION_XML))
-                .andExpect(status().isNotAcceptable());
+                .andExpect(status().isNotAcceptable())
+                .andExpect(content().string(""));
     }
 
     @Test

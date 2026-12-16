@@ -1,5 +1,6 @@
 package tr.edu.sakarya.bil002.tdd;
 
+import static org.hamcrest.Matchers.hasItems;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -53,13 +54,18 @@ class OwnerSearchTest {
 
     @Test
     void ownerAramasi_bosOwner_tumHesaplariDondurur() throws Exception {
-        // Arrange: en az bir hesap olsun
-        accountService.createAccount("ZZBosOwnerTest", "STANDARD", 100.0);
+        // Arrange: farklı sahip adlarıyla iki hesap aç; boş owner ile ikisinin de dönmesi gerekir
+        accountService.createAccount("ZZBosOwnerBir", "STANDARD", 100.0);
+        accountService.createAccount("ZZBosOwnerIki", "PREMIUM", 2500.0);
+        int toplamHesap = accountService.getAllAccounts().size();
 
-        // Act + Assert: owner="" (boş) ise filtre uygulanmaz, tüm hesaplar (dizi) döner.
+        // Act + Assert: owner="" (boş) ise filtre uygulanmaz; sistemdeki TÜM hesaplar döner.
+        // Dönen kayıt sayısı toplam hesap sayısına eşit olmalı ve açılan iki hesap listede bulunmalı.
         // Bu test searchByOwner'daki isBlank() TRUE dalını kapsar.
         mockMvc.perform(get("/api/accounts").param("owner", ""))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$").isArray());
+                .andExpect(jsonPath("$").isArray())
+                .andExpect(jsonPath("$.length()").value(toplamHesap))
+                .andExpect(jsonPath("$[*].ownerName", hasItems("ZZBosOwnerBir", "ZZBosOwnerIki")));
     }
 }

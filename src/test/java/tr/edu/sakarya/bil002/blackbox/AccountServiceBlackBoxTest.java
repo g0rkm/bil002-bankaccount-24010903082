@@ -1,5 +1,6 @@
 package tr.edu.sakarya.bil002.blackbox;
 
+import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -98,9 +99,10 @@ class AccountServiceBlackBoxTest {
         // R-2.3: Hesap ACTIVE olmalıdır. CLOSED hesaba yatırma reddedilir.
         // Teknik: EP (geçersiz denklik sınıfı — hesap durumu CLOSED)
 
-        // Arrange: hesabı aç, sonra kapat (dönüş değerini geri ATAMIYORUZ ki
-        // 'hesap' effectively final kalsın ve lambda içinde kullanılabilsin)
-        Account hesap = accountService.createAccount("Gorkem", "STANDARD", 100.0);
+        // Arrange: bakiyesi 0 hesap aç ve kurallara uygun şekilde (R-7.2: bakiye = 0) kapat.
+        // Böylece kurulum, bakiyeli hesabı kapatan H-03 hatasına bağımlı olmaz.
+        // (Dönüş değerini geri ATAMIYORUZ ki 'hesap' effectively final kalsın ve lambda içinde kullanılabilsin)
+        Account hesap = accountService.createAccount("Gorkem", "STANDARD", 0.0);
         accountService.closeAccount(hesap.getAccountNumber());
 
         // Act + Assert: CLOSED hesaba geçerli tutar (100) yatırma durum hatası vermeli
@@ -369,9 +371,10 @@ class AccountServiceBlackBoxTest {
         Account hesap = accountService.createAccount("Gorkem", "STANDARD", 0.0);
         accountService.closeAccount(hesap.getAccountNumber());
 
-        // Act + Assert: kapalı hesabı yeniden açma denemesi durum hatası vermeli
+        // Act + Assert: kapalı hesabı yeniden açma denemesi durum hatası vermeli ve hesap CLOSED kalmalı
         assertThrows(InvalidAccountStateException.class,
                 () -> accountService.unfreezeAccount(hesap.getAccountNumber()));
+        assertEquals(AccountStatus.CLOSED, accountService.getAccount(hesap.getAccountNumber()).getStatus());
     }
 
     @Test
@@ -405,9 +408,13 @@ class AccountServiceBlackBoxTest {
         Account hesap = accountService.createAccount("Gorkem", "STANDARD", 100.0);
         accountService.freezeAccount(hesap.getAccountNumber());
 
-        // Act + Assert: bakiyeli FROZEN hesabı kapatma denemesi durum hatası vermeli
-        assertThrows(InvalidAccountStateException.class,
-                () -> accountService.closeAccount(hesap.getAccountNumber()));
+        // Act + Assert: bakiyeli FROZEN hesabı kapatma denemesi durum hatası vermeli ve hesap FROZEN kalmalı.
+        // assertAll iki doğrulamayı da çalıştırır; istisna fırlatılmasa bile gerçekleşen durum raporlanır.
+        assertAll(
+                () -> assertThrows(InvalidAccountStateException.class,
+                        () -> accountService.closeAccount(hesap.getAccountNumber())),
+                () -> assertEquals(AccountStatus.FROZEN,
+                        accountService.getAccount(hesap.getAccountNumber()).getStatus()));
     }
 
     @Test
@@ -422,9 +429,13 @@ class AccountServiceBlackBoxTest {
         // Arrange: bakiyesi 100 TL olan ACTIVE hesap (kapatılmaya UYGUN DEĞİL)
         Account hesap = accountService.createAccount("Gorkem", "STANDARD", 100.0);
 
-        // Act + Assert: bakiyeli hesabı kapatma denemesi durum hatası vermeli
-        assertThrows(InvalidAccountStateException.class,
-                () -> accountService.closeAccount(hesap.getAccountNumber()));
+        // Act + Assert: bakiyeli hesabı kapatma denemesi durum hatası vermeli ve hesap ACTIVE kalmalı.
+        // assertAll iki doğrulamayı da çalıştırır; istisna fırlatılmasa bile gerçekleşen durum raporlanır.
+        assertAll(
+                () -> assertThrows(InvalidAccountStateException.class,
+                        () -> accountService.closeAccount(hesap.getAccountNumber())),
+                () -> assertEquals(AccountStatus.ACTIVE,
+                        accountService.getAccount(hesap.getAccountNumber()).getStatus()));
     }
 
     @Test
@@ -452,9 +463,14 @@ class AccountServiceBlackBoxTest {
         Account hesap = accountService.createAccount("Gorkem", "STANDARD", 100.0);
         accountService.freezeAccount(hesap.getAccountNumber());
 
-        // Act + Assert: ikinci dondurma denemesi durum hatası vermeli
-        assertThrows(InvalidAccountStateException.class,
-                () -> accountService.freezeAccount(hesap.getAccountNumber()));
+        // Act + Assert: ikinci dondurma denemesi durum hatası vermeli; durum FROZEN ve bakiye 100.0 kalmalı.
+        // assertAll üç doğrulamayı da çalıştırır; istisna fırlatılmasa bile gerçekleşen durum raporlanır.
+        assertAll(
+                () -> assertThrows(InvalidAccountStateException.class,
+                        () -> accountService.freezeAccount(hesap.getAccountNumber())),
+                () -> assertEquals(AccountStatus.FROZEN,
+                        accountService.getAccount(hesap.getAccountNumber()).getStatus()),
+                () -> assertEquals(100.0, accountService.getAccount(hesap.getAccountNumber()).getBalance()));
     }
 
     @Test
