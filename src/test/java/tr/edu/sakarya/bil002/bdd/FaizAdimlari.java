@@ -24,12 +24,12 @@ public class FaizAdimlari {
 
     @Given("faiz için bakiyesi {int} TL olan aktif bir hesap")
     public void faizIcinHesap(int bakiye) {
-        hesap = accountService.createAccount("Faiz Müşteri", "STANDARD", (double) bakiye);
+        hesap = accountService.createAccount("Görkem", "STANDARD", (double) bakiye);
     }
 
     @Given("faiz için bakiyesi {double} TL olan aktif bir {word} hesap")
     public void faizIcinTureGoreHesap(double bakiye, String tur) {
-        hesap = accountService.createAccount("Faiz Müşteri", tur, bakiye);
+        hesap = accountService.createAccount("Görkem", tur, bakiye);
     }
 
     @Given("faiz hesabı dondurulmuş durumda")

@@ -26,7 +26,7 @@ public class HesapDondurmaAdimlari {
 
     @Given("dondurma için aktif bir hesap")
     public void dondurmaIcinAktifHesap() {
-        hesap = accountService.createAccount("Dondurma Müşteri", "STANDARD", 500.0);
+        hesap = accountService.createAccount("Görkem", "STANDARD", 500.0);
     }
 
     @Given("hesap dondurulmuş durumda")

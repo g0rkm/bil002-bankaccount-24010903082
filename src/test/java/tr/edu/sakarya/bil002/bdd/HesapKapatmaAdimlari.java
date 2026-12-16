@@ -24,7 +24,7 @@ public class HesapKapatmaAdimlari {
 
     @Given("kapatma için bakiyesi {int} TL olan aktif bir hesap")
     public void kapatmaIcinHesap(int bakiye) {
-        hesap = accountService.createAccount("Kapatma Müşteri", "STANDARD", (double) bakiye);
+        hesap = accountService.createAccount("Görkem", "STANDARD", (double) bakiye);
     }
 
     @Given("hesap kapatılmış durumda")

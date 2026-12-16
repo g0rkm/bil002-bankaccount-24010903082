@@ -44,7 +44,7 @@ class AccountServiceBlackBoxTest {
         // Teknik: EP (geçerli denklik sınıfı) — 0 < tutar <= limit aralığından bir değer.
 
         // Arrange: ACTIVE STANDARD hesap, başlangıç bakiyesi 100 TL (R1.6: hesap ACTIVE doğar)
-        Account hesap = accountService.createAccount("Gorkem", "STANDARD", 100.0);
+        Account hesap = accountService.createAccount("Görkem", "STANDARD", 100.0);
 
         // Act: geçerli tutar yatır (R-2.2: >0, R-2.4: 10.000 limitinin altında)
         accountService.deposit(hesap.getAccountNumber(), 500.0);
@@ -61,7 +61,7 @@ class AccountServiceBlackBoxTest {
         // Teknik: EP (geçersiz denklik sınıfı) — geçersiz sınıftan değer: 0
 
         // Arrange: ACTIVE STANDARD hesap
-        Account hesap = accountService.createAccount("Gorkem", "STANDARD", 100.0);
+        Account hesap = accountService.createAccount("Görkem", "STANDARD", 100.0);
 
         // Act + Assert: 0 TL yatırma denemesi reddedilmeli (exception fırlatmalı)
         assertThrows(IllegalArgumentException.class,
@@ -72,7 +72,7 @@ class AccountServiceBlackBoxTest {
     void deposit_negatifMiktar_reddedilmeli() {
         // R-2.2: amount <= 0 (negatif dahil) reddedilir. Negatif değer reddedilmeli.
         // Teknik: EP (geçersiz denklik sınıfı) — negatif değer
-        Account hesap = accountService.createAccount("Gorkem", "STANDARD", 100.0);
+        Account hesap = accountService.createAccount("Görkem", "STANDARD", 100.0);
 
         // Act + Assert: negatif tutar yatırma denemesi reddedilmeli (exception fırlatmalı)
         assertThrows(IllegalArgumentException.class,
@@ -86,7 +86,7 @@ class AccountServiceBlackBoxTest {
 
         // Arrange: hesabı aç, sonra dondur (dönüş değerini geri ATAMIYORUZ ki
         // 'hesap' effectively final kalsın ve lambda içinde kullanılabilsin)
-        Account hesap = accountService.createAccount("Gorkem", "STANDARD", 100.0);
+        Account hesap = accountService.createAccount("Görkem", "STANDARD", 100.0);
         accountService.freezeAccount(hesap.getAccountNumber());
 
         // Act + Assert: FROZEN hesaba geçerli tutar (100) yatırma durum hatası vermeli
@@ -102,7 +102,7 @@ class AccountServiceBlackBoxTest {
         // Arrange: bakiyesi 0 hesap aç ve kurallara uygun şekilde (R-7.2: bakiye = 0) kapat.
         // Böylece kurulum, bakiyeli hesabı kapatan H-03 hatasına bağımlı olmaz.
         // (Dönüş değerini geri ATAMIYORUZ ki 'hesap' effectively final kalsın ve lambda içinde kullanılabilsin)
-        Account hesap = accountService.createAccount("Gorkem", "STANDARD", 0.0);
+        Account hesap = accountService.createAccount("Görkem", "STANDARD", 0.0);
         accountService.closeAccount(hesap.getAccountNumber());
 
         // Act + Assert: CLOSED hesaba geçerli tutar (100) yatırma durum hatası vermeli
@@ -133,7 +133,7 @@ class AccountServiceBlackBoxTest {
         // Beklenen: red (exception). Kod 0'ı kabul ettiği için KIRMIZI => H-01 ile aynı hatayı yakalar.
 
         // Arrange: ACTIVE STANDARD hesap
-        Account hesap = accountService.createAccount("Gorkem", "STANDARD", 100.0);
+        Account hesap = accountService.createAccount("Görkem", "STANDARD", 100.0);
 
         // Act + Assert: tam sınırdaki 0 TL yatırma denemesi reddedilmeli
         assertThrows(IllegalArgumentException.class,
@@ -147,7 +147,7 @@ class AccountServiceBlackBoxTest {
         // Beklenen: başarılı yatırma, bakiye 100 + 0.01 = 100.01 (yeşil).
 
         // Arrange: ACTIVE STANDARD hesap, başlangıç 100 TL
-        Account hesap = accountService.createAccount("Gorkem", "STANDARD", 100.0);
+        Account hesap = accountService.createAccount("Görkem", "STANDARD", 100.0);
 
         // Act: en küçük geçerli tutarı yatır
         accountService.deposit(hesap.getAccountNumber(), 0.01);
@@ -164,7 +164,7 @@ class AccountServiceBlackBoxTest {
         // Beklenen: başarılı yatırma, bakiye 100 + 10000 = 10100 (yeşil).
 
         // Arrange: ACTIVE STANDARD hesap, başlangıç 100 TL
-        Account hesap = accountService.createAccount("Gorkem", "STANDARD", 100.0);
+        Account hesap = accountService.createAccount("Görkem", "STANDARD", 100.0);
 
         // Act: tam limitte (10.000) yatır
         accountService.deposit(hesap.getAccountNumber(), 10000.0);
@@ -182,7 +182,7 @@ class AccountServiceBlackBoxTest {
         //   (IllegalArgumentException DEĞİL; o amount<=0 gibi 400'lük girdi hataları içindir).
 
         // Arrange: ACTIVE STANDARD hesap
-        Account hesap = accountService.createAccount("Gorkem", "STANDARD", 100.0);
+        Account hesap = accountService.createAccount("Görkem", "STANDARD", 100.0);
 
         // Act + Assert: limiti aşan yatırma limit hatası vermeli
         assertThrows(LimitExceededException.class,
@@ -195,7 +195,7 @@ class AccountServiceBlackBoxTest {
         // Teknik: BVA — PREMIUM üst sınır NOKTASI: tam 50.000,00 TL (kabul edilmeli).
 
         // Arrange: ACTIVE PREMIUM hesap, başlangıç 100 TL
-        Account hesap = accountService.createAccount("Gorkem", "PREMIUM", 100.0);
+        Account hesap = accountService.createAccount("Görkem", "PREMIUM", 100.0);
 
         // Act: tam limitte (50.000) yatır
         accountService.deposit(hesap.getAccountNumber(), 50000.0);
@@ -212,7 +212,7 @@ class AccountServiceBlackBoxTest {
         // §7: yatırma limiti aşımı => 422 => LimitExceededException.
 
         // Arrange: ACTIVE PREMIUM hesap
-        Account hesap = accountService.createAccount("Gorkem", "PREMIUM", 100.0);
+        Account hesap = accountService.createAccount("Görkem", "PREMIUM", 100.0);
 
         // Act + Assert: PREMIUM limitini aşan yatırma limit hatası vermeli
         assertThrows(LimitExceededException.class,
@@ -230,7 +230,7 @@ class AccountServiceBlackBoxTest {
         //   Bu yüzden tam bakiye çekimi yanlışlıkla reddediliyor => test KIRMIZI.
 
         // Arrange: ACTIVE STANDARD hesap, başlangıç 100 TL
-        Account hesap = accountService.createAccount("Gorkem", "STANDARD", 100.0);
+        Account hesap = accountService.createAccount("Görkem", "STANDARD", 100.0);
 
         // Act: bakiyenin tamamını çek
         accountService.withdraw(hesap.getAccountNumber(), 100.0);
@@ -248,7 +248,7 @@ class AccountServiceBlackBoxTest {
         // Beklenen: red (exception). Assert'siz test ŞARTNAMEYE AYKIRIDIR; assertThrows şart.
 
         // Arrange: ACTIVE STANDARD hesap, bakiye 100 TL
-        Account hesap = accountService.createAccount("Gorkem", "STANDARD", 100.0);
+        Account hesap = accountService.createAccount("Görkem", "STANDARD", 100.0);
 
         // Act + Assert: bakiyeden fazla (1000) çekim yetersiz bakiye hatası vermeli
         assertThrows(InsufficientBalanceException.class,
@@ -262,7 +262,7 @@ class AccountServiceBlackBoxTest {
         // Bakiye 10.000 (>5000) => yetersiz bakiye kuralı tetiklenmez; sadece limit sınanır.
 
         // Arrange: ACTIVE STANDARD hesap, bakiye 10.000
-        Account hesap = accountService.createAccount("Gorkem", "STANDARD", 10000.0);
+        Account hesap = accountService.createAccount("Görkem", "STANDARD", 10000.0);
 
         // Act: tam günlük limit kadar çek
         accountService.withdraw(hesap.getAccountNumber(), 5000.0);
@@ -280,7 +280,7 @@ class AccountServiceBlackBoxTest {
         // Bakiye 10.000 (>5000,01) => red SADECE limit yüzünden olur, yetersiz bakiye yüzünden değil.
 
         // Arrange: ACTIVE STANDARD hesap, bakiye 10.000
-        Account hesap = accountService.createAccount("Gorkem", "STANDARD", 10000.0);
+        Account hesap = accountService.createAccount("Görkem", "STANDARD", 10000.0);
 
         // Act + Assert: günlük limiti aşan çekim limit hatası vermeli
         assertThrows(LimitExceededException.class,
@@ -297,7 +297,7 @@ class AccountServiceBlackBoxTest {
         //   Bu yüzden tam 20.000 çekim yanlışlıkla reddediliyor => test KIRMIZI.
 
         // Arrange: ACTIVE PREMIUM hesap, bakiye 30.000 (>20000 => yetersiz bakiye tetiklenmez)
-        Account hesap = accountService.createAccount("Gorkem", "PREMIUM", 30000.0);
+        Account hesap = accountService.createAccount("Görkem", "PREMIUM", 30000.0);
 
         // Act: tam günlük limit kadar çek (şartnameye göre izinli olmalı)
         accountService.withdraw(hesap.getAccountNumber(), 20000.0);
@@ -316,7 +316,7 @@ class AccountServiceBlackBoxTest {
         // Durum geçiş testinde DEĞER değil, DURUM (status) doğrulanır.
 
         // Arrange: hesap ACTIVE doğar (R-1.6)
-        Account hesap = accountService.createAccount("Gorkem", "STANDARD", 100.0);
+        Account hesap = accountService.createAccount("Görkem", "STANDARD", 100.0);
 
         // Act: dondurma olayını tetikle
         accountService.freezeAccount(hesap.getAccountNumber());
@@ -332,7 +332,7 @@ class AccountServiceBlackBoxTest {
         // Teknik: Durum Geçiş — geçerli geçiş: FROZEN --unfreezeAccount--> ACTIVE.
 
         // Arrange: hesabı aç ve önce FROZEN durumuna getir (başlangıç durumu = FROZEN)
-        Account hesap = accountService.createAccount("Gorkem", "STANDARD", 100.0);
+        Account hesap = accountService.createAccount("Görkem", "STANDARD", 100.0);
         accountService.freezeAccount(hesap.getAccountNumber());
 
         // Act: dondurmayı kaldırma olayını tetikle
@@ -351,7 +351,7 @@ class AccountServiceBlackBoxTest {
         //   0.0 bakiye ile açıyoruz; aksi halde test asıl geçişi değil kurulumu test etmiş olur.
 
         // Arrange: bakiyesi 0 olan ACTIVE hesap
-        Account hesap = accountService.createAccount("Gorkem", "STANDARD", 0.0);
+        Account hesap = accountService.createAccount("Görkem", "STANDARD", 0.0);
 
         // Act: kapatma olayını tetikle
         accountService.closeAccount(hesap.getAccountNumber());
@@ -368,7 +368,7 @@ class AccountServiceBlackBoxTest {
         // Kurulum için hesabı önce kurallara uygun şekilde (bakiye=0) kapatıyoruz.
 
         // Arrange: bakiyesi 0 hesap aç ve CLOSED durumuna getir
-        Account hesap = accountService.createAccount("Gorkem", "STANDARD", 0.0);
+        Account hesap = accountService.createAccount("Görkem", "STANDARD", 0.0);
         accountService.closeAccount(hesap.getAccountNumber());
 
         // Act + Assert: kapalı hesabı yeniden açma denemesi durum hatası vermeli ve hesap CLOSED kalmalı
@@ -385,7 +385,7 @@ class AccountServiceBlackBoxTest {
         // DİKKAT: Bu BAŞARILI senaryodur => assertThrows DEĞİL, CLOSED durumu doğrulanır.
 
         // Arrange: bakiyesi 0 hesap aç ve FROZEN durumuna getir
-        Account hesap = accountService.createAccount("Gorkem", "STANDARD", 0.0);
+        Account hesap = accountService.createAccount("Görkem", "STANDARD", 0.0);
         accountService.freezeAccount(hesap.getAccountNumber());
 
         // Act: FROZEN hesabı kapat (bakiye 0 olduğu için izinli)
@@ -405,7 +405,7 @@ class AccountServiceBlackBoxTest {
         // HATA H-03'ün FROZEN varyantı: closeAccount bakiye kontrolü yapmadığından red GERÇEKLEŞMEZ => KIRMIZI.
 
         // Arrange: bakiyesi 100 TL hesap aç ve FROZEN durumuna getir
-        Account hesap = accountService.createAccount("Gorkem", "STANDARD", 100.0);
+        Account hesap = accountService.createAccount("Görkem", "STANDARD", 100.0);
         accountService.freezeAccount(hesap.getAccountNumber());
 
         // Act + Assert: bakiyeli FROZEN hesabı kapatma denemesi durum hatası vermeli ve hesap FROZEN kalmalı.
@@ -427,7 +427,7 @@ class AccountServiceBlackBoxTest {
         //   Beklenen red GERÇEKLEŞMEDİĞİ için test KIRMIZI => hatayı kanıtlar.
 
         // Arrange: bakiyesi 100 TL olan ACTIVE hesap (kapatılmaya UYGUN DEĞİL)
-        Account hesap = accountService.createAccount("Gorkem", "STANDARD", 100.0);
+        Account hesap = accountService.createAccount("Görkem", "STANDARD", 100.0);
 
         // Act + Assert: bakiyeli hesabı kapatma denemesi durum hatası vermeli ve hesap ACTIVE kalmalı.
         // assertAll iki doğrulamayı da çalıştırır; istisna fırlatılmasa bile gerçekleşen durum raporlanır.
@@ -444,7 +444,7 @@ class AccountServiceBlackBoxTest {
         // Teknik: Durum Geçiş — geçersiz geçiş: ACTIVE --unfreezeAccount--> red (§7: 409).
 
         // Arrange: ACTIVE hesap
-        Account hesap = accountService.createAccount("Gorkem", "STANDARD", 100.0);
+        Account hesap = accountService.createAccount("Görkem", "STANDARD", 100.0);
 
         // Act + Assert: aktif hesabı çözme denemesi durum hatası vermeli, durum değişmemeli (G-4)
         assertThrows(InvalidAccountStateException.class,
@@ -460,7 +460,7 @@ class AccountServiceBlackBoxTest {
         // HATA H-10: Dondurma işlemi zaten FROZEN olan hesabı reddetmiyor => beklenen red YOK => KIRMIZI.
 
         // Arrange: hesabı aç ve FROZEN durumuna getir
-        Account hesap = accountService.createAccount("Gorkem", "STANDARD", 100.0);
+        Account hesap = accountService.createAccount("Görkem", "STANDARD", 100.0);
         accountService.freezeAccount(hesap.getAccountNumber());
 
         // Act + Assert: ikinci dondurma denemesi durum hatası vermeli; durum FROZEN ve bakiye 100.0 kalmalı.
@@ -479,7 +479,7 @@ class AccountServiceBlackBoxTest {
         // Teknik: Durum Geçiş — geçersiz geçiş: CLOSED --freezeAccount--> red.
 
         // Arrange: bakiyesi 0 hesap aç ve kurallara uygun şekilde CLOSED durumuna getir
-        Account hesap = accountService.createAccount("Gorkem", "STANDARD", 0.0);
+        Account hesap = accountService.createAccount("Görkem", "STANDARD", 0.0);
         accountService.closeAccount(hesap.getAccountNumber());
 
         // Act + Assert: kapalı hesabı dondurma denemesi reddedilmeli, durum CLOSED kalmalı
@@ -494,7 +494,7 @@ class AccountServiceBlackBoxTest {
         // Teknik: Durum Geçiş — geçersiz geçiş: CLOSED --closeAccount--> red.
 
         // Arrange: bakiyesi 0 hesap aç ve CLOSED durumuna getir
-        Account hesap = accountService.createAccount("Gorkem", "STANDARD", 0.0);
+        Account hesap = accountService.createAccount("Görkem", "STANDARD", 0.0);
         accountService.closeAccount(hesap.getAccountNumber());
 
         // Act + Assert: ikinci kapatma denemesi reddedilmeli, durum CLOSED kalmalı
@@ -510,7 +510,7 @@ class AccountServiceBlackBoxTest {
         // R-1.2, R-1.5, R-1.6: Geçerli tür (STANDARD) ile hesap açılır; ACTIVE doğar,
         //   10 haneli, yalnızca rakamlı, ilk hanesi 0 olmayan hesap numarası alır (§2.1).
         // Teknik: EP (geçerli sınıf — accountType = "STANDARD").
-        Account hesap = accountService.createAccount("Gorkem", "STANDARD", 100.0);
+        Account hesap = accountService.createAccount("Görkem", "STANDARD", 100.0);
 
         assertEquals(AccountStatus.ACTIVE, hesap.getStatus());
         assertEquals("STANDARD", hesap.getAccountType());
@@ -523,7 +523,7 @@ class AccountServiceBlackBoxTest {
     void createAccount_gecerliPremium_basarili() {
         // R-1.2, R-1.6: Geçerli tür (PREMIUM) ile hesap ACTIVE olarak açılır.
         // Teknik: EP (geçerli sınıf — accountType = "PREMIUM").
-        Account hesap = accountService.createAccount("Gorkem", "PREMIUM", 2500.0);
+        Account hesap = accountService.createAccount("Görkem", "PREMIUM", 2500.0);
 
         assertEquals(AccountStatus.ACTIVE, hesap.getStatus());
         assertEquals("PREMIUM", hesap.getAccountType());
@@ -535,7 +535,7 @@ class AccountServiceBlackBoxTest {
         // R-1.2: Tür büyük harf ve birebir eşleşmeli; "standard" reddedilir. §7: 400.
         // Teknik: EP (geçersiz sınıf — büyük/küçük harf farkı olan tür).
         assertThrows(IllegalArgumentException.class,
-                () -> accountService.createAccount("Gorkem", "standard", 100.0));
+                () -> accountService.createAccount("Görkem", "standard", 100.0));
     }
 
     @Test
@@ -543,7 +543,7 @@ class AccountServiceBlackBoxTest {
         // R-1.2: accountType null ise reddedilir. §7: 400.
         // Teknik: EP (geçersiz sınıf — tür verilmemiş).
         assertThrows(IllegalArgumentException.class,
-                () -> accountService.createAccount("Gorkem", null, 100.0));
+                () -> accountService.createAccount("Görkem", null, 100.0));
     }
 
     @Test
@@ -558,7 +558,7 @@ class AccountServiceBlackBoxTest {
     void createAccount_nullBaslangicBakiyesi_sifirKabul() {
         // R-1.3: initialBalance null ise bakiye 0.0 kabul edilir.
         // Teknik: EP (geçerli sınıf — başlangıç bakiyesi verilmemiş).
-        Account hesap = accountService.createAccount("Gorkem", "STANDARD", null);
+        Account hesap = accountService.createAccount("Görkem", "STANDARD", null);
 
         assertEquals(0.0, hesap.getBalance(), 0.001);
     }
@@ -567,7 +567,7 @@ class AccountServiceBlackBoxTest {
     void createAccount_sifirBaslangicBakiyesi_kabul() {
         // R-1.4: 0 ve pozitif değerler kabul edilir.
         // Teknik: BVA — başlangıç bakiyesinin alt sınır NOKTASI: 0 (kabul edilmeli).
-        Account hesap = accountService.createAccount("Gorkem", "STANDARD", 0.0);
+        Account hesap = accountService.createAccount("Görkem", "STANDARD", 0.0);
 
         assertEquals(0.0, hesap.getBalance(), 0.001);
         assertEquals(AccountStatus.ACTIVE, hesap.getStatus());
@@ -580,7 +580,7 @@ class AccountServiceBlackBoxTest {
         // Teknik: EP (geçersiz sınıf — negatif başlangıç bakiyesi) / BVA (0'ın hemen altı: -0,01).
         // HATA H-08: negatif başlangıç bakiyesiyle hesap açılabiliyor => KIRMIZI.
         assertThrows(IllegalArgumentException.class,
-                () -> accountService.createAccount("Gorkem", "STANDARD", -0.01));
+                () -> accountService.createAccount("Görkem", "STANDARD", -0.01));
     }
 
     @Test
@@ -591,7 +591,7 @@ class AccountServiceBlackBoxTest {
         // HATA H-11: FROZEN hesaptan para çekilebiliyor => beklenen red YOK => KIRMIZI.
 
         // Arrange: bakiyesi 1000 TL hesap aç ve dondur
-        Account hesap = accountService.createAccount("Gorkem", "STANDARD", 1000.0);
+        Account hesap = accountService.createAccount("Görkem", "STANDARD", 1000.0);
         accountService.freezeAccount(hesap.getAccountNumber());
 
         // Act + Assert: FROZEN hesaptan çekim durum hatası vermeli; bakiye korunmalı (§4.3)
@@ -611,7 +611,7 @@ class AccountServiceBlackBoxTest {
         // HATA H-13: reddedilen denemeler için hiç FAILED kaydı oluşmuyor => KIRMIZI.
 
         // Arrange: bakiyesi 100 TL STANDARD hesap
-        Account hesap = accountService.createAccount("Gorkem", "STANDARD", 100.0);
+        Account hesap = accountService.createAccount("Görkem", "STANDARD", 100.0);
 
         // Act: STANDARD limitini (10.000) aşan yatırma denemesi reddedilir (R-2.4, §7: 422)
         assertThrows(LimitExceededException.class,
@@ -635,7 +635,7 @@ class AccountServiceBlackBoxTest {
         // HATA H-13: reddedilen çekim için de FAILED kaydı oluşmuyor => KIRMIZI.
 
         // Arrange: bakiyesi 100 TL STANDARD hesap
-        Account hesap = accountService.createAccount("Gorkem", "STANDARD", 100.0);
+        Account hesap = accountService.createAccount("Görkem", "STANDARD", 100.0);
 
         // Act: bakiyeden fazla çekim denemesi reddedilir (R-3.4, §7: 422)
         assertThrows(InsufficientBalanceException.class,
@@ -656,7 +656,7 @@ class AccountServiceBlackBoxTest {
     void limit_standartHesap_20000Yatirma_reddedilmeli() {
         // Limit Karar Tablosu L2: tür=STANDARD, tutar STANDARD limitinin (10.000) üstünde,
         //   PREMIUM limitinin (50.000) altında => red. R-2.4, Bölüm 3. §7: 422.
-        Account hesap = accountService.createAccount("Gorkem", "STANDARD", 100.0);
+        Account hesap = accountService.createAccount("Görkem", "STANDARD", 100.0);
 
         assertThrows(LimitExceededException.class,
                 () -> accountService.deposit(hesap.getAccountNumber(), 20000.0));
@@ -667,7 +667,7 @@ class AccountServiceBlackBoxTest {
     void limit_premiumHesap_20000Yatirma_kabul() {
         // Limit Karar Tablosu L3: tür=PREMIUM, aynı tutar (20.000) PREMIUM limitinin altında => kabul.
         //   L2 ile aynı tutar; sonucu yalnızca hesap türü değiştirir. R-2.4, R-2.5.
-        Account hesap = accountService.createAccount("Gorkem", "PREMIUM", 100.0);
+        Account hesap = accountService.createAccount("Görkem", "PREMIUM", 100.0);
 
         accountService.deposit(hesap.getAccountNumber(), 20000.0);
 
@@ -678,7 +678,7 @@ class AccountServiceBlackBoxTest {
     void limit_standartGunlukKumulatif_5000_kabul() {
         // Limit Karar Tablosu L5: tür=STANDARD, bugünkü toplam (3.000 + 2.000) = 5.000 <= limit => kabul.
         //   Bölüm 3: (bugünkü başarılı çekimler + yeni çekim) <= günlük limit. R-3.5.
-        Account hesap = accountService.createAccount("Gorkem", "STANDARD", 10000.0);
+        Account hesap = accountService.createAccount("Görkem", "STANDARD", 10000.0);
 
         accountService.withdraw(hesap.getAccountNumber(), 3000.0);
         accountService.withdraw(hesap.getAccountNumber(), 2000.0);
@@ -689,7 +689,7 @@ class AccountServiceBlackBoxTest {
     @Test
     void limit_standartGunlukKumulatif_asim_reddedilmeli() {
         // Limit Karar Tablosu L6: tür=STANDARD, bugünkü toplam (3.000 + 2.000,01) > 5.000 => red. §7: 422.
-        Account hesap = accountService.createAccount("Gorkem", "STANDARD", 10000.0);
+        Account hesap = accountService.createAccount("Görkem", "STANDARD", 10000.0);
         accountService.withdraw(hesap.getAccountNumber(), 3000.0);
 
         assertThrows(LimitExceededException.class,
@@ -701,7 +701,7 @@ class AccountServiceBlackBoxTest {
     void limit_premiumHesap_10000Cekim_kabul() {
         // Limit Karar Tablosu L7: tür=PREMIUM, tutar 10.000 (STANDARD limitini aşar ama
         //   PREMIUM limiti 20.000'in altında) => kabul. R-3.5, R-3.6.
-        Account hesap = accountService.createAccount("Gorkem", "PREMIUM", 30000.0);
+        Account hesap = accountService.createAccount("Görkem", "PREMIUM", 30000.0);
 
         accountService.withdraw(hesap.getAccountNumber(), 10000.0);
 
@@ -711,7 +711,7 @@ class AccountServiceBlackBoxTest {
     @Test
     void limit_premiumGunlukLimitiAsan_reddedilmeli() {
         // Limit Karar Tablosu L8: tür=PREMIUM, tutar 20.000,01 > 20.000 => red. §7: 422.
-        Account hesap = accountService.createAccount("Gorkem", "PREMIUM", 30000.0);
+        Account hesap = accountService.createAccount("Görkem", "PREMIUM", 30000.0);
 
         assertThrows(LimitExceededException.class,
                 () -> accountService.withdraw(hesap.getAccountNumber(), 20000.01));
@@ -728,7 +728,7 @@ class AccountServiceBlackBoxTest {
         // Teknik: Karar Tablosu (tüm koşullar TRUE olan "pozitif" satır).
 
         // Arrange: iki ACTIVE STANDARD hesap (kaynak 500, hedef 100)
-        Account gonderen = accountService.createAccount("Gorkem", "STANDARD", 500.0);
+        Account gonderen = accountService.createAccount("Görkem", "STANDARD", 500.0);
         Account alici = accountService.createAccount("Mutlu", "STANDARD", 100.0);
 
         // Act: 200 TL transfer et
@@ -750,7 +750,7 @@ class AccountServiceBlackBoxTest {
         // NOT: kaynak bakiyesi (500) > amount (200) => C6 sağlanır; test SADECE C4 yüzünden kırmızı olur.
 
         // Arrange: iki ACTIVE hesap, sonra KAYNAĞI dondur
-        Account gonderen = accountService.createAccount("Gorkem", "STANDARD", 500.0);
+        Account gonderen = accountService.createAccount("Görkem", "STANDARD", 500.0);
         Account alici = accountService.createAccount("Mutlu", "STANDARD", 100.0);
         accountService.freezeAccount(gonderen.getAccountNumber());
 
@@ -769,7 +769,7 @@ class AccountServiceBlackBoxTest {
         //   FROZEN hedefe transfer yine de gerçekleşiyor => beklenen red YOK => KIRMIZI.
 
         // Arrange: iki ACTIVE hesap, sonra HEDEFİ dondur (kaynak ACTIVE kalır)
-        Account gonderen = accountService.createAccount("Gorkem", "STANDARD", 500.0);
+        Account gonderen = accountService.createAccount("Görkem", "STANDARD", 500.0);
         Account alici = accountService.createAccount("Mutlu", "STANDARD", 100.0);
         accountService.freezeAccount(alici.getAccountNumber());
 
@@ -788,7 +788,7 @@ class AccountServiceBlackBoxTest {
         //   transfer sorunsuz geçiyor => beklenen red YOK => KIRMIZI.
 
         // Arrange: tek ACTIVE hesap
-        Account gonderen = accountService.createAccount("Gorkem", "STANDARD", 500.0);
+        Account gonderen = accountService.createAccount("Görkem", "STANDARD", 500.0);
 
         // Act + Assert: hesabın kendine transferi geçersiz girdi hatası vermeli
         assertThrows(IllegalArgumentException.class,
@@ -802,7 +802,7 @@ class AccountServiceBlackBoxTest {
         // Teknik: Karar Tablosu (C1 bozulan negatif satır).
 
         // Arrange: iki ACTIVE hesap
-        Account gonderen = accountService.createAccount("Gorkem", "STANDARD", 500.0);
+        Account gonderen = accountService.createAccount("Görkem", "STANDARD", 500.0);
         Account alici = accountService.createAccount("Mutlu", "STANDARD", 100.0);
 
         // Act + Assert: 0 TL transfer geçersiz girdi hatası vermeli
@@ -817,7 +817,7 @@ class AccountServiceBlackBoxTest {
         // Teknik: Karar Tablosu (C2 bozulan negatif satır).
 
         // Arrange: yalnızca kaynak hesap mevcut; hedef numara sistemde yok
-        Account gonderen = accountService.createAccount("Gorkem", "STANDARD", 500.0);
+        Account gonderen = accountService.createAccount("Görkem", "STANDARD", 500.0);
 
         // Act + Assert: var olmayan hedefe transfer hesap bulunamadı hatası vermeli
         assertThrows(AccountNotFoundException.class,
@@ -831,7 +831,7 @@ class AccountServiceBlackBoxTest {
         // Teknik: Karar Tablosu (C6 bozulan negatif satır).
 
         // Arrange: iki ACTIVE hesap; kaynak bakiyesi (100) transfer tutarından (200) az
-        Account gonderen = accountService.createAccount("Gorkem", "STANDARD", 100.0);
+        Account gonderen = accountService.createAccount("Görkem", "STANDARD", 100.0);
         Account alici = accountService.createAccount("Mutlu", "STANDARD", 100.0);
 
         // Act + Assert: bakiyeden fazla transfer yetersiz bakiye hatası vermeli

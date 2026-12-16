@@ -29,7 +29,7 @@ public class ParaCekmeAdimlari {
     // --- Given: senaryonun başlangıç durumu ---
     @Given("bakiyesi {int} TL olan aktif bir hesap")
     public void bakiyesiOlanAktifHesap(int bakiye) {
-        hesap = accountService.createAccount("Çekim Müşteri", "STANDARD", (double) bakiye);
+        hesap = accountService.createAccount("Görkem", "STANDARD", (double) bakiye);
     }
 
     // --- When: gerçekleşen eylem (başarılı çekim) ---

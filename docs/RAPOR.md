@@ -36,13 +36,13 @@ Yerel çalıştırmada `mvn checkstyle:check` komutu **`You have 0 Checkstyle vi
 | `deposit_dondurulmusHesap_reddedilmeli` | `FROZEN` `STANDARD` hesap (bakiye: `100.0`), `deposit(no, 100.0)` | `InvalidAccountStateException` fırlatılarak reddedilir (R-2.3) | `InvalidAccountStateException` fırlatıldı | ✔ |
 | `deposit_kapaliHesap_reddedilmeli` | Bakiyesi `0.0` iken kurallara uygun kapatılmış `CLOSED` `STANDARD` hesap (R-7.2), `deposit(no, 100.0)` | `InvalidAccountStateException` fırlatılarak reddedilir (R-2.3) | `InvalidAccountStateException` fırlatıldı | ✔ |
 | `deposit_olmayanHesap_reddedilmeli` | Sistemde olmayan hesap (`"9999999999"`), `deposit("9999999999", 100.0)` | `AccountNotFoundException` fırlatılarak reddedilir (R-2.1) | `AccountNotFoundException` fırlatıldı | ✔ |
-| `createAccount_gecerliStandart_basarili` | `createAccount("Gorkem", "STANDARD", 100.0)` | `ACTIVE` hesap; bakiye `100.0`; 10 haneli, yalnızca rakamlı, ilk hanesi 0 olmayan numara (R-1.2, R-1.6, §2.1) | Beklendiği gibi oluşturuldu | ✔ |
-| `createAccount_gecerliPremium_basarili` | `createAccount("Gorkem", "PREMIUM", 2500.0)` | `ACTIVE` `PREMIUM` hesap; bakiye `2500.0` (R-1.2, R-1.6) | Beklendiği gibi oluşturuldu | ✔ |
-| `createAccount_kucukHarfTur_reddedilmeli` | `createAccount("Gorkem", "standard", 100.0)` | `IllegalArgumentException` ile reddedilir (R-1.2 — birebir büyük harf) | `IllegalArgumentException` fırlatıldı | ✔ |
-| `createAccount_nullTur_reddedilmeli` | `createAccount("Gorkem", null, 100.0)` | `IllegalArgumentException` ile reddedilir (R-1.2) | `IllegalArgumentException` fırlatıldı | ✔ |
+| `createAccount_gecerliStandart_basarili` | `createAccount("Görkem", "STANDARD", 100.0)` | `ACTIVE` hesap; bakiye `100.0`; 10 haneli, yalnızca rakamlı, ilk hanesi 0 olmayan numara (R-1.2, R-1.6, §2.1) | Beklendiği gibi oluşturuldu | ✔ |
+| `createAccount_gecerliPremium_basarili` | `createAccount("Görkem", "PREMIUM", 2500.0)` | `ACTIVE` `PREMIUM` hesap; bakiye `2500.0` (R-1.2, R-1.6) | Beklendiği gibi oluşturuldu | ✔ |
+| `createAccount_kucukHarfTur_reddedilmeli` | `createAccount("Görkem", "standard", 100.0)` | `IllegalArgumentException` ile reddedilir (R-1.2 — birebir büyük harf) | `IllegalArgumentException` fırlatıldı | ✔ |
+| `createAccount_nullTur_reddedilmeli` | `createAccount("Görkem", null, 100.0)` | `IllegalArgumentException` ile reddedilir (R-1.2) | `IllegalArgumentException` fırlatıldı | ✔ |
 | `createAccount_bosluktanOlusanAd_reddedilmeli` | `createAccount("   ", "STANDARD", 100.0)` (ad yalnızca üç boşluk karakterinden oluşur) | `IllegalArgumentException` ile reddedilir (R-1.1) | `IllegalArgumentException` fırlatıldı | ✔ |
-| `createAccount_nullBaslangicBakiyesi_sifirKabul` | `createAccount("Gorkem", "STANDARD", null)` | Hesap açılır; bakiye `0.0` (R-1.3) | Bakiye `0.0` | ✔ |
-| `createAccount_negatifBaslangicBakiyesi_reddedilmeli` | `createAccount("Gorkem", "STANDARD", -0.01)` | `IllegalArgumentException` ile reddedilir (R-1.4) | İstisna fırlatılmadı; negatif bakiyeli hesap açıldı | ✘ (H-08) |
+| `createAccount_nullBaslangicBakiyesi_sifirKabul` | `createAccount("Görkem", "STANDARD", null)` | Hesap açılır; bakiye `0.0` (R-1.3) | Bakiye `0.0` | ✔ |
+| `createAccount_negatifBaslangicBakiyesi_reddedilmeli` | `createAccount("Görkem", "STANDARD", -0.01)` | `IllegalArgumentException` ile reddedilir (R-1.4) | İstisna fırlatılmadı; negatif bakiyeli hesap açıldı | ✘ (H-08) |
 | `withdraw_dondurulmusHesap_reddedilmeli` | `FROZEN` `STANDARD` hesap (bakiye: `1000.0`), `withdraw(no, 100.0)` | `InvalidAccountStateException` ile reddedilir; bakiye `1000.0` kalır (R-3.3, §4.3) | İstisna fırlatılmadı; çekim gerçekleşti (bakiye `900.0`) | ✘ (H-11) |
 | `deposit_reddedilenDeneme_FAILEDKaydiOlusmali` | `ACTIVE` `STANDARD` hesap (bakiye: `100.0`), limit aşan `deposit(no, 20000.0)` ardından işlem geçmişi | Yatırma `LimitExceededException` ile reddedilir; geçmişte `DEPOSIT`/`FAILED`, tutar `20000.0`, `balanceAfter` `100.0` kaydı oluşur (R-2.7, §6) | Yatırma reddedildi ancak geçmişte hiç kayıt yok | ✘ (H-13) |
 | `withdraw_reddedilenDeneme_FAILEDKaydiOlusmali` | `ACTIVE` `STANDARD` hesap (bakiye: `100.0`), yetersiz bakiyeli `withdraw(no, 500.0)` ardından işlem geçmişi | Çekim `InsufficientBalanceException` ile reddedilir; geçmişte `WITHDRAWAL`/`FAILED`, tutar `500.0`, `balanceAfter` `100.0` kaydı oluşur (R-3.8, §6) | Çekim reddedildi ancak geçmişte hiç kayıt yok | ✘ (H-13) |
@@ -397,7 +397,7 @@ Ekran görüntüleri `main` dalındaki `0b1d48b` commit'i için tetiklenen **#19
 |---|---|
 | Açıklama | `0 TL` tutarında para yatırma işlemi reddedilmesi gerekirken `amount < 0` kontrolü nedeniyle kabul edilmektedir. |
 | İhlal edilen gereksinim | `R-2.2` (§5.2, §7) |
-| Yeniden üretme adımları | 1) `POST /api/accounts` `{"ownerName":"Ali","accountType":"STANDARD","initialBalance":1000}`<br>2) `POST /api/accounts/{no}/deposit` `{"amount":0}` |
+| Yeniden üretme adımları | 1) `POST /api/accounts` `{"ownerName":"Görkem","accountType":"STANDARD","initialBalance":1000}`<br>2) `POST /api/accounts/{no}/deposit` `{"amount":0}` |
 | Beklenen | Servis katmanında `IllegalArgumentException` fırlatılması, API'nin `400 Bad Request` döndürmesi ve bakiye/durumun değişmemesi (`G-4`). |
 | Gerçekleşen | `AccountService.deposit` içindeki `amount == null \|\| amount < 0` koşulu `0` değerini yakalamadığı için istisna fırlatılmamakta, API `200 OK` döndürerek işlemi kabul etmektedir. |
 | Yakalayan test | `AccountServiceBlackBoxTest.deposit_sifirMiktar_reddedilmeli`, `AccountServiceBlackBoxTest.deposit_sifirTL_sinirDegeri` |
@@ -411,7 +411,7 @@ Ekran görüntüleri `main` dalındaki `0b1d48b` commit'i için tetiklenen **#19
 |---|---|
 | Açıklama | Hesaptaki bakiyenin tamamının çekilmek istenmesi `amount >= account.getBalance()` koşulu nedeniyle reddedilmektedir. |
 | İhlal edilen gereksinim | `R-3.4` (§5.3, §7) |
-| Yeniden üretme adımları | 1) `POST /api/accounts` `{"ownerName":"Ali","accountType":"STANDARD","initialBalance":1000}`<br>2) `POST /api/accounts/{no}/withdraw` `{"amount":1000}` |
+| Yeniden üretme adımları | 1) `POST /api/accounts` `{"ownerName":"Görkem","accountType":"STANDARD","initialBalance":1000}`<br>2) `POST /api/accounts/{no}/withdraw` `{"amount":1000}` |
 | Beklenen | İstisna fırlatılmadan çekimin gerçekleşmesi, API'nin `200 OK` döndürmesi ve bakiyenin `0.0` olması (`R-3.6`). |
 | Gerçekleşen | `AccountService.ensureSufficientBalance` içindeki `amount >= account.getBalance()` kontrolü nedeniyle servis katmanında `InsufficientBalanceException` fırlatılmakta ve API `422 Unprocessable Entity` döndürmektedir. |
 | Yakalayan test | `AccountServiceBlackBoxTest.withdraw_tamBakiye_cekilebilmeli`; `para_cekme.feature` — `"Bakiye ve günlük limit dahilinde farklı tutarlarda para çekme"` (`@hata` `Examples`: `1000→1000`) |
@@ -425,7 +425,7 @@ Ekran görüntüleri `main` dalındaki `0b1d48b` commit'i için tetiklenen **#19
 |---|---|
 | Açıklama | Bakiyesi sıfırdan büyük olan `ACTIVE` ve `FROZEN` hesaplar `closeAccount` içinde bakiye kontrolü yapılmadığı için kapatılabilmektedir. |
 | İhlal edilen gereksinim | `R-7.2` (§4.2 satır 4 ve 8, §5.7, §7) |
-| Yeniden üretme adımları | 1) `POST /api/accounts` `{"ownerName":"Ali","accountType":"STANDARD","initialBalance":100}`<br>2) (`FROZEN` durumu için isteğe bağlı) `POST /api/accounts/{no}/freeze`<br>3) `POST /api/accounts/{no}/close` |
+| Yeniden üretme adımları | 1) `POST /api/accounts` `{"ownerName":"Görkem","accountType":"STANDARD","initialBalance":100}`<br>2) (`FROZEN` durumu için isteğe bağlı) `POST /api/accounts/{no}/freeze`<br>3) `POST /api/accounts/{no}/close` |
 | Beklenen | Servis katmanında `InvalidAccountStateException` fırlatılması, API'nin `409 Conflict` döndürmesi ve hesabın `ACTIVE`/`FROZEN` durumunda kalması. |
 | Gerçekleşen | `AccountService.closeAccount` yalnızca `CLOSED` durumunu kontrol edip bakiye kontrolü yapmadığından istisna fırlatılmamakta, API `200 OK` döndürerek bakiyeli hesabı `CLOSED` durumuna geçirmektedir. |
 | Yakalayan test | `AccountServiceBlackBoxTest.hesap_bakiyeliHesapKapatilamaz`, `AccountServiceBlackBoxTest.hesap_dondurulmusHesapKapatma_bakiyeVarsa` |
@@ -439,7 +439,7 @@ Ekran görüntüleri `main` dalındaki `0b1d48b` commit'i için tetiklenen **#19
 |---|---|
 | Açıklama | Gönderen ve alıcı hesap numarası aynı olduğunda transfer işlemi reddedilmesi gerekirken kabul edilmektedir. |
 | İhlal edilen gereksinim | `R-4.4` (§5.4, §7) |
-| Yeniden üretme adımları | 1) `POST /api/accounts` `{"ownerName":"Ali","accountType":"STANDARD","initialBalance":1000}`<br>2) `POST /api/transactions/transfer` `{"fromAccount":"{no}","toAccount":"{no}","amount":100}` |
+| Yeniden üretme adımları | 1) `POST /api/accounts` `{"ownerName":"Görkem","accountType":"STANDARD","initialBalance":1000}`<br>2) `POST /api/transactions/transfer` `{"fromAccount":"{no}","toAccount":"{no}","amount":100}` |
 | Beklenen | Servis katmanında `IllegalArgumentException` fırlatılması ve API'nin `400 Bad Request` döndürmesi. |
 | Gerçekleşen | `AccountService.transfer` ve `validateTransferParties` içinde aynı hesap kontrolü bulunmadığından istisna fırlatılmamakta ve API `200 OK` döndürmektedir. |
 | Yakalayan test | `AccountServiceBlackBoxTest.transfer_ayniHesap_reddedilmeli`, `AccountControllerIntegrationTest.transfer_ayniHesap_400Donmeli` |
@@ -453,7 +453,7 @@ Ekran görüntüleri `main` dalındaki `0b1d48b` commit'i için tetiklenen **#19
 |---|---|
 | Açıklama | Hedef hesap `FROZEN` durumundayken yapılan transfer, yalnızca kaynak hesabın durumu kontrol edildiği için gerçekleşmektedir. |
 | İhlal edilen gereksinim | `R-4.3` (§4.3, §5.4, §7) |
-| Yeniden üretme adımları | 1) `POST /api/accounts` `{"ownerName":"Kaynak","accountType":"STANDARD","initialBalance":1000}` (kaynak `{no1}`)<br>2) `POST /api/accounts` `{"ownerName":"Hedef","accountType":"STANDARD","initialBalance":500}` (hedef `{no2}`)<br>3) `POST /api/accounts/{no2}/freeze`<br>4) `POST /api/transactions/transfer` `{"fromAccount":"{no1}","toAccount":"{no2}","amount":100}`<br>Bu değerler Postman canlı doğrulamasında kullanılan değerlerdir; yerel kara kutu testi (`transfer_hedefDondurulmus_reddedilmeli`) aynı durumu 500 TL ve 100 TL bakiyeli hesaplar arasında 200 TL transferle sınar. |
+| Yeniden üretme adımları | 1) `POST /api/accounts` `{"ownerName":"Görkem","accountType":"STANDARD","initialBalance":1000}` (kaynak `{no1}`)<br>2) `POST /api/accounts` `{"ownerName":"Mutlu","accountType":"STANDARD","initialBalance":500}` (hedef `{no2}`)<br>3) `POST /api/accounts/{no2}/freeze`<br>4) `POST /api/transactions/transfer` `{"fromAccount":"{no1}","toAccount":"{no2}","amount":100}`<br>Başlangıç bakiyeleri ve transfer tutarı Postman canlı doğrulamasında kullanılan değerlerle aynıdır; yerel kara kutu testi (`transfer_hedefDondurulmus_reddedilmeli`) aynı durumu 500 TL ve 100 TL bakiyeli hesaplar arasında 200 TL transferle sınar. |
 | Beklenen | Servis katmanında `InvalidAccountStateException` fırlatılması, API'nin `409 Conflict` döndürmesi ve her iki hesabın bakiyesinin değişmemesi (`G-4`, `G-5`). |
 | Gerçekleşen | `AccountService.validateTransferParties` yalnızca `source.getStatus()` kontrolü yaptığından istisna fırlatılmamakta, API `200 OK` döndürerek `FROZEN` hedef hesaba transferi tamamlamaktadır. |
 | Yakalayan test | `AccountServiceBlackBoxTest.transfer_hedefDondurulmus_reddedilmeli` |
@@ -467,7 +467,7 @@ Ekran görüntüleri `main` dalındaki `0b1d48b` commit'i için tetiklenen **#19
 |---|---|
 | Açıklama | `PREMIUM` hesapta günlük çekim limiti olan tam `20.000 TL` çekilmek istendiğinde `total >= 20000` koşulu nedeniyle işlem reddedilmektedir. |
 | İhlal edilen gereksinim | `R-3.5` + Bölüm 3 (§5.3, §7) |
-| Yeniden üretme adımları | 1) `POST /api/accounts` `{"ownerName":"Ali","accountType":"PREMIUM","initialBalance":30000}`<br>2) `POST /api/accounts/{no}/withdraw` `{"amount":20000}` |
+| Yeniden üretme adımları | 1) `POST /api/accounts` `{"ownerName":"Görkem","accountType":"PREMIUM","initialBalance":30000}`<br>2) `POST /api/accounts/{no}/withdraw` `{"amount":20000}` |
 | Beklenen | İstisna fırlatılmadan çekimin kabul edilmesi, API'nin `200 OK` döndürmesi ve bakiyenin `10000.0` olması. |
 | Gerçekleşen | `AccountService.checkDailyWithdrawalLimit` içindeki `PREMIUM` dalı `total >= 20000` (`PREMIUM_DAILY_WITHDRAWAL_LIMIT`) kontrolü yaptığından servis katmanında `LimitExceededException` fırlatılmakta ve API `422 Unprocessable Entity` döndürmektedir. |
 | Yakalayan test | `AccountServiceBlackBoxTest.withdraw_premiumGunlukLimitTam_20000_cekilebilmeli` |
@@ -481,7 +481,7 @@ Ekran görüntüleri `main` dalındaki `0b1d48b` commit'i için tetiklenen **#19
 |---|---|
 | Açıklama | Aylık faiz `.longValue()` ve tam sayı bölmesi (`/ 100 / 12`) ile hesaplandığından kuruş hassasiyeti kaybolmakta ve bakiye eksik güncellenmektedir. |
 | İhlal edilen gereksinim | `R-8.3` (§5.8) |
-| Yeniden üretme adımları | 1) `POST /api/accounts` `{"ownerName":"Ali","accountType":"STANDARD","initialBalance":1000}` (veya `PREMIUM` ile `1000` ya da `2500.50`)<br>2) `POST /api/accounts/{no}/interest`<br>3) `GET /api/accounts/{no}` |
+| Yeniden üretme adımları | 1) `POST /api/accounts` `{"ownerName":"Görkem","accountType":"STANDARD","initialBalance":1000}` (veya `PREMIUM` ile `1000` ya da `2500.50`)<br>2) `POST /api/accounts/{no}/interest`<br>3) `GET /api/accounts/{no}` |
 | Beklenen | İstisna olmadan `200 OK` yanıtıyla aylık faizin kuruşa yuvarlanarak eklenmesi: `STANDARD 1000` için `1002,50`; `PREMIUM 1000` için `1004,17`; `PREMIUM 2500,50` için `2510,92`. |
 | Gerçekleşen | HTTP `200 OK` dönmesine karşın `account.getBalance().longValue() * annualRate / 100 / 12` hesabı kuruş kısmını kırptığından bakiyeler sırasıyla `1002,00`, `1004,00` ve `2510,50` olarak güncellenmektedir. |
 | Yakalayan test | `AccountServiceWhiteBoxTest.calculateInterest_standartHesap_dogruFaiz`, `AccountServiceWhiteBoxTest.calculateInterest_premiumHesap_dogruFaiz`; `faiz.feature` — `"Aylık faiz kuruşa yuvarlanarak bakiyeye eklenir"` (`@hata` `Examples`) |
@@ -495,7 +495,7 @@ Ekran görüntüleri `main` dalındaki `0b1d48b` commit'i için tetiklenen **#19
 |---|---|
 | Açıklama | `createAccount` metodunda negatif `initialBalance` kontrolü bulunmadığı için eksi bakiyeli hesap oluşturulabilmektedir. |
 | İhlal edilen gereksinim | `R-1.4` (§5.1, §7) |
-| Yeniden üretme adımları | 1) `POST /api/accounts` `{"ownerName":"Ali","accountType":"STANDARD","initialBalance":-0.01}` |
+| Yeniden üretme adımları | 1) `POST /api/accounts` `{"ownerName":"Görkem","accountType":"STANDARD","initialBalance":-0.01}` |
 | Beklenen | Servis katmanında `IllegalArgumentException` fırlatılması, API'nin `400 Bad Request` döndürmesi ve hesabın açılmaması. |
 | Gerçekleşen | `AccountService.createAccount` içinde negatif bakiye kontrolü bulunmadığından istisna fırlatılmamakta ve API `201 Created` döndürerek negatif bakiyeli hesabı oluşturmaktadır. |
 | Yakalayan test | `AccountServiceWhiteBoxTest.createAccount_negatifBakiye_reddedilmeli`, `AccountServiceBlackBoxTest.createAccount_negatifBaslangicBakiyesi_reddedilmeli` (`-0.01`) |
@@ -523,7 +523,7 @@ Ekran görüntüleri `main` dalındaki `0b1d48b` commit'i için tetiklenen **#19
 |---|---|
 | Açıklama | Zaten `FROZEN` durumundaki hesap tekrar dondurulmak istendiğinde `freezeAccount` yalnızca `CLOSED` durumunu kontrol ettiği için `409 Conflict` yerine `200 OK` dönmektedir. |
 | İhlal edilen gereksinim | `R-5.1` + `§4.2` satır 5 (§5.5, §7) |
-| Yeniden üretme adımları | 1) `POST /api/accounts` `{"ownerName":"Ali","accountType":"STANDARD","initialBalance":100}`<br>2) `POST /api/accounts/{no}/freeze`<br>3) `POST /api/accounts/{no}/freeze` |
+| Yeniden üretme adımları | 1) `POST /api/accounts` `{"ownerName":"Görkem","accountType":"STANDARD","initialBalance":100}`<br>2) `POST /api/accounts/{no}/freeze`<br>3) `POST /api/accounts/{no}/freeze` |
 | Beklenen | İkinci dondurma isteğinde servis katmanında `InvalidAccountStateException` fırlatılması, API'nin `409 Conflict` döndürmesi ve durumun `FROZEN` kalması. |
 | Gerçekleşen | `AccountService.freezeAccount` `FROZEN` durumunu kontrol etmediğinden istisna fırlatılmamakta, API `409 Conflict` yerine `200 OK` döndürmektedir (durum `FROZEN` kalmakta ve bakiye değişmemektedir). |
 | Yakalayan test | `AccountServiceBlackBoxTest.hesap_dondurulmusHesapTekrarDondurulamaz`, `AccountControllerIntegrationTest.freeze_dondurulmusHesap_409Donmeli`, `hesap_dondurma.feature` — `"Zaten dondurulmuş hesap tekrar dondurulamaz"` |
@@ -537,7 +537,7 @@ Ekran görüntüleri `main` dalındaki `0b1d48b` commit'i için tetiklenen **#19
 |---|---|
 | Açıklama | `withdraw` metodunda hesap durumu kontrolü bulunmadığından `FROZEN` hesaptan para çekilebilmekte ve bakiye düşmektedir. |
 | İhlal edilen gereksinim | `R-3.3` + `§4.3` (§5.3, §7) |
-| Yeniden üretme adımları | 1) `POST /api/accounts` `{"ownerName":"Ali","accountType":"STANDARD","initialBalance":1000}`<br>2) `POST /api/accounts/{no}/freeze`<br>3) `POST /api/accounts/{no}/withdraw` `{"amount":100}` |
+| Yeniden üretme adımları | 1) `POST /api/accounts` `{"ownerName":"Görkem","accountType":"STANDARD","initialBalance":1000}`<br>2) `POST /api/accounts/{no}/freeze`<br>3) `POST /api/accounts/{no}/withdraw` `{"amount":100}` |
 | Beklenen | Servis katmanında `InvalidAccountStateException` fırlatılması, API'nin `409 Conflict` döndürmesi ve bakiyenin `1000.0` olarak korunması (`G-4`). |
 | Gerçekleşen | `AccountService.withdraw` içinde hesap durumunu doğrulayan bir kontrol bulunmadığından istisna fırlatılmamakta, API `409 Conflict` yerine `200 OK` döndürerek `1000.0 TL` bakiyeyi `900.0 TL`'ye düşürmektedir. |
 | Yakalayan test | `AccountServiceBlackBoxTest.withdraw_dondurulmusHesap_reddedilmeli`, `AccountControllerIntegrationTest.withdraw_dondurulmusHesap_409Donmeli`, `hesap_dondurma.feature` — `"Dondurulmuş hesapta para hareketi reddedilir ve bakiye korunur"` (`@hata` `Examples`: çekim) |
@@ -551,7 +551,7 @@ Ekran görüntüleri `main` dalındaki `0b1d48b` commit'i için tetiklenen **#19
 |---|---|
 | Açıklama | Günlük çekim limiti hesaplanırken yalnızca o günün değil, hesabın önceki günlerdeki başarılı çekimleri de toplandığından, gün değişse bile limit sıfırlanmamaktadır. |
 | İhlal edilen gereksinim | Bölüm 3 (günlük çekim limiti hesabı) + `R-3.5` + `G-6` |
-| Yeniden üretme adımları | 1) 1. gün: `POST /api/accounts` `{"ownerName":"Ali","accountType":"STANDARD","initialBalance":10000}`<br>2) 1. gün: `POST /api/accounts/{no}/withdraw` `{"amount":5000}` (günlük limit tam kullanılır)<br>3) 2. gün (sunucu saatiyle 00:00'dan sonra): `POST /api/accounts/{no}/withdraw` `{"amount":1000}`<br>Testte bir gün beklenemeyeceği için 1–2. adımlar, dün tarihli `WITHDRAWAL`/`SUCCESS` kaydı `TransactionRepository` ile doğrudan eklenerek hazırlanmıştır. |
+| Yeniden üretme adımları | 1) 1. gün: `POST /api/accounts` `{"ownerName":"Görkem","accountType":"STANDARD","initialBalance":10000}`<br>2) 1. gün: `POST /api/accounts/{no}/withdraw` `{"amount":5000}` (günlük limit tam kullanılır)<br>3) 2. gün (sunucu saatiyle 00:00'dan sonra): `POST /api/accounts/{no}/withdraw` `{"amount":1000}`<br>Testte bir gün beklenemeyeceği için 1–2. adımlar, dün tarihli `WITHDRAWAL`/`SUCCESS` kaydı `TransactionRepository` ile doğrudan eklenerek hazırlanmıştır. |
 | Beklenen | Bugünkü toplam `1.000 TL <= 5.000 TL` olduğundan çekimin kabul edilmesi ve API'nin `200 OK` döndürmesi. API adımlarıyla son bakiye `4000.0` olmalıdır (`10.000 − 5.000 − 1.000`). Beyaz kutu testinde dünkü çekim yalnızca işlem kaydı olarak eklendiğinden başlangıç bakiyesi `10.000 TL` korunur ve beklenen son bakiye `9000.0`'dır. |
 | Gerçekleşen | `TransactionService.getDailyWithdrawalTotal`, `findByAccountNumberAndTypeAndStatus` ile tarih filtresi olmadan tüm başarılı çekimleri topladığından toplam `6.000 TL` hesaplanmakta; servis katmanında `LimitExceededException` (`"Günlük çekim limiti aşıldı: 5000.0 TL"`) fırlatılmaktadır. `GlobalExceptionHandler` bu istisnayı `422 Unprocessable Entity` yanıtına eşlediğinden aynı durumun HTTP katmanındaki karşılığı `422`'dir; senaryo HTTP üzerinden ayrıca çalıştırılmamıştır. |
 | Yakalayan test | `AccountServiceWhiteBoxTest.withdraw_gunlukLimit_oncekiGunCekimleriSayilmamali` |
@@ -565,7 +565,7 @@ Ekran görüntüleri `main` dalındaki `0b1d48b` commit'i için tetiklenen **#19
 |---|---|
 | Açıklama | Var olan bir hesapta iş kuralı nedeniyle reddedilen para yatırma ve çekme denemeleri için şartnamenin istediği `FAILED` durumlu işlem kaydı oluşturulmamaktadır. |
 | İhlal edilen gereksinim | `R-2.7`, `R-3.8` + §6 (İşlem kaydı tablosu) |
-| Yeniden üretme adımları | 1) `POST /api/accounts` `{"ownerName":"Ali","accountType":"STANDARD","initialBalance":100}`<br>2) `POST /api/accounts/{no}/deposit` `{"amount":20000}` (limit aşımı, `422`) veya `POST /api/accounts/{no}/withdraw` `{"amount":500}` (yetersiz bakiye, `422`)<br>3) `GET /api/accounts/{no}/transactions` |
+| Yeniden üretme adımları | 1) `POST /api/accounts` `{"ownerName":"Görkem","accountType":"STANDARD","initialBalance":100}`<br>2) `POST /api/accounts/{no}/deposit` `{"amount":20000}` (limit aşımı, `422`) veya `POST /api/accounts/{no}/withdraw` `{"amount":500}` (yetersiz bakiye, `422`)<br>3) `GET /api/accounts/{no}/transactions` |
 | Beklenen | Geçmişte reddedilen deneme için `DEPOSIT` (veya `WITHDRAWAL`) tipinde, `FAILED` durumunda, `amount` = istenen tutar ve `balanceAfter` = değişmemiş bakiye (`100.0`) olan bir kayıt bulunması. |
 | Gerçekleşen | Denemeler doğru şekilde `LimitExceededException` / `InsufficientBalanceException` ile reddedilmekte, ancak `TransactionService.record` yalnızca `SUCCESS` kayıt üretip reddetme yolunda hiç çağrılmadığından işlem geçmişi boş (`[]`) dönmektedir. |
 | Yakalayan test | `AccountServiceBlackBoxTest.deposit_reddedilenDeneme_FAILEDKaydiOlusmali`, `AccountServiceBlackBoxTest.withdraw_reddedilenDeneme_FAILEDKaydiOlusmali` |
@@ -642,7 +642,7 @@ Projenin UI test otomasyonu çalışması için **Swag Labs** (`https://www.sauc
   1. **Giriş ve Oturum Yönetimi (`giris.feature`):** Standart kullanıcı (`standard_user`) ile başarılı giriş, hatalı/eksik bilgilerle girişin hata mesajıyla reddedilmesi, menü üzerinden oturumun kapatılması ve kimlik doğrulaması olmadan ürünler sayfasına doğrudan erişimin engellenmesi.
   2. **Ürün Listeleme ve Detay (`urunler.feature`):** Ürün listesinin `Name (A to Z)`, `Name (Z to A)`, `Price (low to high)` ve `Price (high to low)` ölçütlerine göre sıralanması, ürün detay sayfasında ad ve fiyat doğrulaması (`Sauce Labs Bike Light` / `$9.99`) ve detay sayfasından ürün listesine geri dönülmesi.
   3. **Alışveriş Sepeti (`sepet.feature`):** Ürünlerin sepete eklenerek sepet rozeti ve sepet listesi üzerinden tam liste eşitliğiyle doğrulanması, sepet sayfasından ve ürünler sayfasından ürün çıkarılmasıyla sepet rozetinin güncellenmesi veya tamamen kaybolması.
-  4. **Ödeme Süreci (`odeme.feature`):** Teslimat bilgileri formunda zorunlu alan (`ad`, `soyad`, `posta kodu`) doğrulamaları, geçerli bilgilerle (`Ayşe`, `Yılmaz`, `54050`) sipariş özetindeki ara toplam (`Item total: $29.99`), vergi (`Tax: $2.40`) ve genel toplam (`Total: $32.39`) değerlerinin doğrulanarak siparişin tamamlanması (`Thank you for your order!`) ile ödeme adımından vazgeçilip sepete dönülmesi.
+  4. **Ödeme Süreci (`odeme.feature`):** Teslimat bilgileri formunda zorunlu alan (`ad`, `soyad`, `posta kodu`) doğrulamaları, geçerli bilgilerle (`Görkem`, `Mutlu`, `54050`) sipariş özetindeki ara toplam (`Item total: $29.99`), vergi (`Tax: $2.40`) ve genel toplam (`Total: $32.39`) değerlerinin doğrulanarak siparişin tamamlanması (`Thank you for your order!`) ile ödeme adımından vazgeçilip sepete dönülmesi.
 
 ## K2.2 Senaryo Tablosu
 
@@ -781,7 +781,7 @@ Sayfa açılışı ve geçiş doğrulamalarında bu koşullar bir arada kullanı
 | Görünür mod doğrulaması (`mvn test -Dheadless=false`, Selenium 4.27.0) | Görünür Chrome 159 | 22/22 geçti | 44,1 sn (Maven toplam) |
 | Selenium 4.55.0 ile ilk tam çalıştırma (`mvn test`) | Headless Chrome 159 | 22/22 geçti (0 CDP uyarısı) | 54,62 sn (test) / 01:07 dk (Maven toplam, ilk bağımlılık indirmesi dâhil) |
 | Tam çalıştırma (`mvn test`, Selenium 4.55.0, 14.12.2026) | Headless Chrome 159 | 22/22 geçti | 39,21 sn (test) |
-| Teslim öncesi son tam çalıştırma (`mvn test`, Selenium 4.55.0, 16.12.2026; sepet rozeti adımları yeniden adlandırıldıktan sonra) | Headless Chrome 159 (`159.0.8154.59`) | 22/22 geçti (0 CDP uyarısı) | 66,12 sn (test) / 01:09 dk (Maven toplam) |
+| Teslim öncesi son tam çalıştırma (`mvn test`, Selenium 4.55.0, 16.12.2026; sepet rozeti adımları ve ödeme test verisi güncellendikten sonra) | Headless Chrome 159 (`159.0.8154.59`) | 22/22 geçti (0 CDP uyarısı) | 35,44 sn (test) / 38,35 sn (Maven toplam) |
 
 İlk tam çalıştırmada beklenen metinler (hata mesajları, `Tax: $2.40`, `Total: $32.39`, sipariş onay metni) ve locator tanımları sitedeki gerçek değerlerle ilk denemede uyuşmuş; her senaryoda yeni Chrome oturumu açılması nedeniyle senaryo başına ortalama süre ~2 sn olarak gözlenmiştir. Tüm senaryolar geçtiği için başarısızlık ekran görüntüsü kancası bu normal koşumlarda tetiklenmemiş, kancanın çalışması ayrıca geçici olarak kırılan senaryolarla doğrulanmıştır (bkz. K2.5.3).
 

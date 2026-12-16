@@ -47,7 +47,7 @@ class AccountServiceWhiteBoxTest {
         //   Kök neden: .longValue() kuruşu kırpıyor VE / 100 / 12 tamsayı bölmesi ondalığı yok ediyor.
 
         // Arrange: ACTIVE STANDARD hesap, bakiye tam 1.000 TL (örnek tabloyla aynı)
-        Account hesap = accountService.createAccount("Gorkem", "STANDARD", 1000.0);
+        Account hesap = accountService.createAccount("Görkem", "STANDARD", 1000.0);
 
         // Act: aylık faizi uygula
         accountService.calculateInterest(hesap.getAccountNumber());
@@ -66,7 +66,7 @@ class AccountServiceWhiteBoxTest {
         //   Beklenen 1004.17, kod 1004.00 verir => test KIRMIZI.
 
         // Arrange: ACTIVE PREMIUM hesap, bakiye 1.000 TL
-        Account hesap = accountService.createAccount("Gorkem", "PREMIUM", 1000.0);
+        Account hesap = accountService.createAccount("Görkem", "PREMIUM", 1000.0);
 
         // Act: aylık faizi uygula
         accountService.calculateInterest(hesap.getAccountNumber());
@@ -83,7 +83,7 @@ class AccountServiceWhiteBoxTest {
         // Bakiye 10.000 => red SADECE günlük limit yüzünden olur (yetersiz bakiye değil).
 
         // Arrange: ACTIVE STANDARD hesap, bakiye 10.000
-        Account hesap = accountService.createAccount("Gorkem", "STANDARD", 10000.0);
+        Account hesap = accountService.createAccount("Görkem", "STANDARD", 10000.0);
 
         // Act: 1. çekim başarılı (bugün toplam = 3.000)
         accountService.withdraw(hesap.getAccountNumber(), 3000.0);
@@ -101,7 +101,7 @@ class AccountServiceWhiteBoxTest {
         //   (Sınır noktası 20.000'deki H-06 ayrıca black-box tarafında belgelendi.)
 
         // Arrange: ACTIVE PREMIUM hesap, bakiye 30.000
-        Account hesap = accountService.createAccount("Gorkem", "PREMIUM", 30000.0);
+        Account hesap = accountService.createAccount("Görkem", "PREMIUM", 30000.0);
 
         // Act: 1. çekim başarılı (bugün toplam = 15.000)
         accountService.withdraw(hesap.getAccountNumber(), 15000.0);
@@ -128,14 +128,14 @@ class AccountServiceWhiteBoxTest {
         // Beyaz kutu dalı: createAccount satır 49 (!STANDARD && !PREMIUM) THROW dalı.
         // Beklenen: 🟢. İpucu: assertThrows + geçersiz tür (örn. "GOLD").
         assertThrows(IllegalArgumentException.class,
-            () -> accountService.createAccount("Gorkem", "GOLD", 1000.0));}
+            () -> accountService.createAccount("Görkem", "GOLD", 1000.0));}
 
     @Test
     void createAccount_nullBakiye_sifirKabul() {
         // R-1.3: initialBalance null ise bakiye 0.0 KABUL edilir (reddedilmez!).
         // Beyaz kutu dalı: createAccount satır 52 ternary'nin NULL dalı (initialBalance == null => 0.0).
         // Beklenen: 🟢 başarılı; dönen hesabın bakiyesi tam 0.0 olmalı.
-        Account hesap = accountService.createAccount("Gorkem", "STANDARD", null);
+        Account hesap = accountService.createAccount("Görkem", "STANDARD", null);
         assertEquals(0.0, hesap.getBalance(), 0.001);
     }
     @Test
@@ -146,14 +146,14 @@ class AccountServiceWhiteBoxTest {
         // HATA H-08: createAccount negatif başlangıç bakiyesini reddetmiyor; -100 ile hesap açılabiliyor
         //   => beklenen red GERÇEKLEŞMEZ => test KIRMIZI => hatayı kanıtlar.
         assertThrows(IllegalArgumentException.class,
-            () -> accountService.createAccount("Gorkem", "STANDARD", -100.0));
+            () -> accountService.createAccount("Görkem", "STANDARD", -100.0));
     }
     @Test
     void withdraw_sifirTutar_reddedilmeli() {
         // R-3.2: withdraw amount <= 0 reddedilir. §7: 400 => IllegalArgumentException.
         // Beyaz kutu dalı: withdraw satır 95 (amount == null || amount <= 0) THROW dalı.
         // Beklenen: 🟢. İpucu: ACTIVE hesap aç, assertThrows + 0.0 (veya negatif) ile çek.
-        Account hesap = accountService.createAccount("Gorkem", "STANDARD", 1000.0);
+        Account hesap = accountService.createAccount("Görkem", "STANDARD", 1000.0);
         assertThrows(IllegalArgumentException.class,
             () -> accountService.withdraw(hesap.getAccountNumber(), 0.0));
     }
@@ -163,7 +163,7 @@ class AccountServiceWhiteBoxTest {
         // R-3.2: withdraw amount <= 0 reddedilir. §7: 400 => IllegalArgumentException.
         // Beyaz kutu dalı: withdraw satır 95 (amount == null || amount <= 0) THROW dalı.
         // Beklenen: 🟢. İpucu: ACTIVE hesap aç, assertThrows + 0.0 (veya negatif) ile çek.
-        Account hesap = accountService.createAccount("Gorkem", "STANDARD", 1000.0);
+        Account hesap = accountService.createAccount("Görkem", "STANDARD", 1000.0);
         assertThrows(IllegalArgumentException.class,
             () -> accountService.withdraw(hesap.getAccountNumber(), -100.0));
     }
@@ -184,7 +184,7 @@ class AccountServiceWhiteBoxTest {
         // R-2.2: amount null => reddedilir. §7: 400 => IllegalArgumentException.
         // Beyaz kutu dalı: deposit satır 79 (amount == null) NULL alt-dalı.
         // Beklenen: 🟢. İpucu: ACTIVE hesap aç, deposit(hesapNo, null) ile assertThrows.
-        Account hesap = accountService.createAccount("Gorkem", "STANDARD", 1000.0);
+        Account hesap = accountService.createAccount("Görkem", "STANDARD", 1000.0);
         assertThrows(IllegalArgumentException.class,
             () -> accountService.deposit(hesap.getAccountNumber(), null));
     }
@@ -194,7 +194,7 @@ class AccountServiceWhiteBoxTest {
         // R-3.2: amount null => reddedilir. §7: 400 => IllegalArgumentException.
         // Beyaz kutu dalı: withdraw satır 95 (amount == null) NULL alt-dalı.
         // Beklenen: 🟢. İpucu: ACTIVE hesap aç, withdraw(hesapNo, null) ile assertThrows.
-        Account hesap = accountService.createAccount("Gorkem", "STANDARD", 1000.0);
+        Account hesap = accountService.createAccount("Görkem", "STANDARD", 1000.0);
         assertThrows(IllegalArgumentException.class,
             () -> accountService.withdraw(hesap.getAccountNumber(), null));
     }
@@ -204,7 +204,7 @@ class AccountServiceWhiteBoxTest {
         // R-4.1: amount null => reddedilir. §7: 400 => IllegalArgumentException.
         // Beyaz kutu dalı: transfer satır 110 (amount == null) NULL alt-dalı.
         // Beklenen: 🟢. İpucu: iki ACTIVE hesap aç, transfer(kaynak, hedef, null) ile assertThrows.
-        Account gonderen = accountService.createAccount("Gorkem", "STANDARD", 1000.0);
+        Account gonderen = accountService.createAccount("Görkem", "STANDARD", 1000.0);
         Account alici = accountService.createAccount("Mutlu", "STANDARD", 500.0);
         assertThrows(IllegalArgumentException.class,
             () -> accountService.transfer(gonderen.getAccountNumber(), alici.getAccountNumber(), null));
@@ -215,7 +215,7 @@ class AccountServiceWhiteBoxTest {
         // R-5.1: CLOSED hesap dondurulamaz. §7: geçersiz durum => 409 => InvalidAccountStateException.
         // Beyaz kutu dalı: freezeAccount satır 135 (status == CLOSED) THROW dalı.
         // Beklenen: 🟢. İpucu: bakiye 0 hesap aç -> closeAccount -> sonra freezeAccount'u assertThrows içinde dene.
-        Account hesap = accountService.createAccount("Gorkem", "STANDARD", 0.0);
+        Account hesap = accountService.createAccount("Görkem", "STANDARD", 0.0);
         accountService.closeAccount(hesap.getAccountNumber());
         assertThrows(InvalidAccountStateException.class,
             () -> accountService.freezeAccount(hesap.getAccountNumber()));
@@ -226,7 +226,7 @@ class AccountServiceWhiteBoxTest {
         // R-7.1: Zaten CLOSED hesap tekrar kapatılamaz. §7: geçersiz durum => 409 => InvalidAccountStateException.
         // Beyaz kutu dalı: closeAccount satır 157 (status == CLOSED) THROW dalı.
         // Beklenen: 🟢. İpucu: bakiye 0 hesap aç -> closeAccount -> ikinci closeAccount'u assertThrows içinde dene.
-        Account hesap = accountService.createAccount("Gorkem", "STANDARD", 0.0);
+        Account hesap = accountService.createAccount("Görkem", "STANDARD", 0.0);
         accountService.closeAccount(hesap.getAccountNumber());
         assertThrows(InvalidAccountStateException.class,
             () -> accountService.closeAccount(hesap.getAccountNumber()));
@@ -244,7 +244,7 @@ class AccountServiceWhiteBoxTest {
         // HATA H-12: dünkü 5.000 TL çekim bugünün limitine sayılıyor; bugün 1.000 TL çekim reddediliyor => KIRMIZI.
 
         // Arrange: bakiyesi 10.000 TL STANDARD hesap + dün yapılmış 5.000 TL'lik başarılı çekim kaydı
-        Account hesap = accountService.createAccount("Gorkem", "STANDARD", 10000.0);
+        Account hesap = accountService.createAccount("Görkem", "STANDARD", 10000.0);
         Transaction dunkuCekim = new Transaction(hesap.getAccountNumber(), TransactionType.WITHDRAWAL, 5000.0,
                 10000.0, "Dünkü para çekme", TransactionStatus.SUCCESS);
         dunkuCekim.setTimestamp(LocalDateTime.now().minusDays(1));

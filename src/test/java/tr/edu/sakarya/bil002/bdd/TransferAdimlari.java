@@ -31,12 +31,12 @@ public class TransferAdimlari {
     // --- Given: iki hesabı kur ---
     @Given("gönderen hesabın bakiyesi {int} TL")
     public void gonderenHesabinBakiyesi(int bakiye) {
-        gonderen = accountService.createAccount("Gönderen", "STANDARD", (double) bakiye);
+        gonderen = accountService.createAccount("Görkem", "STANDARD", (double) bakiye);
     }
 
     @Given("alıcı hesabın bakiyesi {int} TL")
     public void aliciHesabinBakiyesi(int bakiye) {
-        alici = accountService.createAccount("Alıcı", "STANDARD", (double) bakiye);
+        alici = accountService.createAccount("Mutlu", "STANDARD", (double) bakiye);
     }
 
     // --- When: başarılı transfer ---
