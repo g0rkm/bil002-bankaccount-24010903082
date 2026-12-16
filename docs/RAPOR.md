@@ -2,7 +2,7 @@
 
 **Öğrenci Adı:** Görkem Mutlu\
 **Öğrenci No:** 24010903082\
-**Tarih:** 14 Aralık 2026\
+**Tarih:** 16 Aralık 2026\
 **Kısım 1 Repo URL (BankAccount):** https://github.com/g0rkm/bil002-bankaccount-24010903082\
 **Kısım 2 Repo URL (Selenium + Cucumber):** https://github.com/g0rkm/bil002-selenium-24010903082
 
@@ -141,18 +141,18 @@ JaCoCo HTML raporuna ait paket/sınıf bazlı kapsama ekran görüntüsü (`targ
 
 | Metot | Dal (koşul) | Test Metodu | Kapsandı mı? |
 |-------|-------------|-------------|--------------|
-| `createAccount` | `ownerName == null` (null ad alt-dalı) | `createAccount_nullAd_reddedilmeli` | Evet |
-| `createAccount` | `ownerName.isBlank()` (boş ad alt-dalı) | `createAccount_bosAd_reddedilmeli` | Evet |
+| `createAccount` | `ownerName == null` (null ad alt dalı) | `createAccount_nullAd_reddedilmeli` | Evet |
+| `createAccount` | `ownerName.isBlank()` (boş ad alt dalı) | `createAccount_bosAd_reddedilmeli` | Evet |
 | `createAccount` | `!STANDARD.equals(accountType) && !PREMIUM.equals(accountType)` (geçersiz hesap türü) | `createAccount_gecersizTur_reddedilmeli` | Evet |
 | `createAccount` | `initialBalance != null ? initialBalance : 0.0` (`null` bakiye dalı) | `createAccount_nullBakiye_sifirKabul` | Evet |
 | `createAccount` | `initialBalance < 0` kontrolü (negatif başlangıç bakiyesi) | `createAccount_negatifBakiye_reddedilmeli` | Kodda dal yok (H-08 tespit edildi) |
-| `deposit` | `amount == null` (null tutar alt-dalı) | `deposit_nullTutar_reddedilmeli` | Evet |
-| `withdraw` | `amount == null` (null tutar alt-dalı) | `withdraw_nullTutar_reddedilmeli` | Evet |
+| `deposit` | `amount == null` (null tutar alt dalı) | `deposit_nullTutar_reddedilmeli` | Evet |
+| `withdraw` | `amount == null` (null tutar alt dalı) | `withdraw_nullTutar_reddedilmeli` | Evet |
 | `withdraw` | `amount <= 0` (`0.0` sınır değeri) | `withdraw_sifirTutar_reddedilmeli` | Evet |
 | `withdraw` | `amount <= 0` (negatif tutar) | `withdraw_negatifTutar_reddedilmeli` | Evet |
 | `withdraw` (`checkDailyWithdrawalLimit`) | `STANDARD` hesap günlük limit aşımı (`total > 5000.0`) | `withdraw_gunlukLimitKontrol_standart` | Evet |
 | `withdraw` (`checkDailyWithdrawalLimit`) | `PREMIUM` hesap günlük limit aşımı (`total >= 20000.0`) | `withdraw_gunlukLimitKontrol_premium` | Evet |
-| `transfer` | `amount == null` (null tutar alt-dalı) | `transfer_nullTutar_reddedilmeli` | Evet |
+| `transfer` | `amount == null` (null tutar alt dalı) | `transfer_nullTutar_reddedilmeli` | Evet |
 | `calculateInterest` | `PREMIUM.equals(accountType) ? 5 : 3` (`STANDARD` / `false` dalı) | `calculateInterest_standartHesap_dogruFaiz` | Evet (H-07 tespit edildi) |
 | `calculateInterest` | `PREMIUM.equals(accountType) ? 5 : 3` (`PREMIUM` / `true` dalı) | `calculateInterest_premiumHesap_dogruFaiz` | Evet (H-07 tespit edildi) |
 | `freezeAccount` | `account.getStatus() == AccountStatus.CLOSED` (kapalı hesap dondurma) | `freeze_kapaliHesap_reddedilmeli` | Evet |
@@ -173,19 +173,22 @@ JaCoCo HTML raporuna ait paket/sınıf bazlı kapsama ekran görüntüsü (`targ
 
 Test Odaklı Geliştirme (TDD) yaklaşımı, mevcut bankacılık API'sine yeni bir özellik eklenirken **Kırmızı (Red) → Yeşil (Green) → Yeniden Düzenleme (Refactor)** döngüsü izlenerek uygulanmıştır.
 
-- **Özellik:** Hesap sahibine göre arama (`GET /api/accounts?owner=...`). `owner` sorgu parametresi verildiğinde, `ownerName` alanı aranan metni büyük/küçük harf duyarsız olarak içeren hesapları filtreleyip döndürür; parametre verilmediğinde veya boş bırakıldığında mevcut davranışı koruyarak tüm hesapları listeler.
+- **Özellik:** Hesap sahibine göre arama (`GET /api/accounts?owner=...`). `owner` sorgu parametresi verildiğinde, `ownerName` alanı aranan metni büyük/küçük harfe duyarsız olarak içeren hesapları filtreleyip döndürür; parametre verilmediğinde veya boş bırakıldığında mevcut davranışı koruyarak tüm hesapları listeler.
 - **Kırmızı (Red):** Uygulama kodunda herhangi bir değişiklik yapılmadan önce `src/test/java/tr/edu/sakarya/bil002/tdd/OwnerSearchTest.java` dosyasında `@SpringBootTest` ve `@AutoConfigureMockMvc` (`MockMvc`) kullanılarak beklenen davranışı tanımlayan 2 test yazılmıştır:
   - `ownerAramasi_sadeceEslesenHesaplariDondurur`: `ZZArananSahip` ve `ZZBaskaSahip` adlarıyla iki hesap oluşturup `GET /api/accounts?owner=ZZArananSahip` isteğinde yalnızca eşleşen 1 hesabın dönmesini doğrular.
-  - `ownerAramasi_buyukKucukHarfDuyarsiz`: `ZZKaraMustafa` hesabı oluşturulduktan sonra `GET /api/accounts?owner=zzkaramustafa` isteğinde büyük/küçük harf duyarsız eşleşmeyle 1 hesabın dönmesini doğrular.
+  - `ownerAramasi_buyukKucukHarfDuyarsiz`: `ZZKaraMustafa` hesabı oluşturulduktan sonra `GET /api/accounts?owner=zzkaramustafa` isteğinde büyük/küçük harfe duyarsız eşleşmeyle 1 hesabın dönmesini doğrular.
 
-  Özellik henüz geliştirilmediği için `owner` parametresi yok sayılmış, endpoint tüm hesapları döndürmüş ve testler beklenen şekilde başarısız olmuştur:
+  Özellik henüz geliştirilmediği için `owner` parametresi yok sayılmış ve endpoint tüm hesapları döndürmüştür. Eşleşmeyen hesapları da içeren bu sonuç nedeniyle filtreleme testi başarısız olmuş ve döngünün kırmızı aşaması elde edilmiştir:
 
   ```text
-  JSON path "$.length()" expected:<1> but was:<3>
+  Tests run: 2, Failures: 1, Errors: 0, Skipped: 0
+  OwnerSearchTest.ownerAramasi_sadeceEslesenHesaplariDondurur:38 JSON path "$.length()" expected:<1> but was:<3>
   ```
 
-- **Yeşil (Green):** Başarısız olan testleri geçirmek için gereken en küçük kod değişikliği iki dosyada yapılmıştır:
-  - `src/main/java/tr/edu/sakarya/bil002/service/AccountService.java`: `@Transactional(readOnly = true)` anotasyonlu `searchByOwner(String owner)` metodu eklenmiştir. `owner` değeri `null` veya boş (`isBlank()`) ise `getAllAccounts()` çağrılır; aksi durumda `accountRepository.findAll()` sonucu `ownerName != null` ve büyük/küçük harf duyarsız içerme (`toLowerCase().contains(aranan)`) koşuluyla filtrelenerek döndürülür.
+  İki testten yalnızca biri kırmızı olmuştur. JUnit 5'in varsayılan metot sırasında `ownerAramasi_buyukKucukHarfDuyarsiz` önce çalışmıştır. Boş test veritabanında yalnızca bu testin oluşturduğu tek hesap bulunduğundan, filtre uygulanmadan da beklenen sonuç (1 hesap, `ZZKaraMustafa`) dönmüş ve test tesadüfen geçmiştir. Ardından çalışan `ownerAramasi_sadeceEslesenHesaplariDondurur` önceki testin hesabıyla birlikte 3 hesap gördüğü için başarısız olmuştur. Dolayısıyla büyük/küçük harf testi kırmızı aşamada özelliğin eksikliğini kanıtlamamıştır; testlerin aynı veritabanını paylaşması ve çalışma sırası sonucu etkilemiştir. Bu durum, kırmızı commit'i (`1612831`) tek başına yeniden çalıştırarak doğrulanmıştır.
+
+- **Yeşil (Green):** Başarısız olan testi geçirmek için gereken en küçük kod değişikliği iki dosyada yapılmıştır:
+  - `src/main/java/tr/edu/sakarya/bil002/service/AccountService.java`: `@Transactional(readOnly = true)` anotasyonlu `searchByOwner(String owner)` metodu eklenmiştir. `owner` değeri `null` veya boş (`isBlank()`) ise `getAllAccounts()` çağrılır; aksi durumda `accountRepository.findAll()` sonucu `ownerName != null` ve büyük/küçük harfe duyarsız içerme (`toLowerCase().contains(aranan)`) koşuluyla filtrelenerek döndürülür.
   - `src/main/java/tr/edu/sakarya/bil002/controller/AccountController.java`: `@GetMapping` ile tanımlı `getAllAccounts` metoduna opsiyonel `@RequestParam(required = false) String owner` parametresi eklenmiştir. İlk aşamada `if (owner != null)` kontrolü ile `accountService.searchByOwner(owner)`, aksi durumda `accountService.getAllAccounts()` çağrılmış ve her iki test de geçmiştir.
 - **Yeniden düzenleme (Refactor):** `AccountService.searchByOwner(String owner)` metodu `owner` değerinin `null` veya boş olması halinde zaten tüm hesapları döndürdüğü için `AccountController.getAllAccounts` içindeki `if (owner != null)` dallanması gereksiz bulunarak kaldırılmıştır. Controller metodu tek satırlık `return ResponseEntity.ok(accountService.searchByOwner(owner));` çağrısına sadeleştirilmiş; davranış değişmeden tüm testlerin yeşil kaldığı doğrulanmıştır.
 - **İlgili commit'ler:**
@@ -382,7 +385,7 @@ Ekran görüntüleri `main` dalındaki `61c740a` commit'i için tetiklenen **#16
 | H-09 | Mevcut olmayan hesap sorgusunda `404 Not Found` yerine `200 OK` ve boş gövde dönmektedir. | API (MockMvc + Postman) | Orta |
 | H-10 | Zaten `FROZEN` olan hesap tekrar dondurulmak istendiğinde `409` yerine `200` dönmektedir. | Durum geçişi + API + BDD | Orta |
 | H-11 | `FROZEN` hesaptan para çekme işlemi reddedilmemekte, bakiyeyi düşürerek `200` dönmektedir. | EP (hesap durumu) + API + BDD | Yüksek |
-| H-12 | Günlük çekim limiti hesabında önceki günlerin çekimleri de sayılmakta, bugünkü geçerli çekim `422` ile reddedilmektedir. | Beyaz kutu (kontrollü zaman verisi) | Orta |
+| H-12 | Günlük çekim limiti hesabında önceki günlerin çekimleri de sayılmakta, bugünkü geçerli çekim limit aşımı gerekçesiyle reddedilmektedir (`LimitExceededException`; HTTP karşılığı `422`). | Beyaz kutu (kontrollü zaman verisi) | Orta |
 | H-13 | Reddedilen para yatırma ve çekme denemeleri için `FAILED` durumlu işlem kaydı oluşturulmamaktadır. | EP (reddedilen deneme sınıfı) | Düşük |
 
 ### H-01 — 0 TL Para Yatırmanın Kabul Edilmesi
@@ -447,7 +450,7 @@ Ekran görüntüleri `main` dalındaki `61c740a` commit'i için tetiklenen **#16
 |---|---|
 | Açıklama | Hedef hesap `FROZEN` durumundayken yapılan transfer, yalnızca kaynak hesabın durumu kontrol edildiği için gerçekleşmektedir. |
 | İhlal edilen gereksinim | `R-4.3` (§4.3, §5.4, §7) |
-| Yeniden üretme adımları | 1) `POST /api/accounts` `{"ownerName":"Ali","accountType":"STANDARD","initialBalance":1000}` (kaynak `{no1}`)<br>2) `POST /api/accounts` `{"ownerName":"Veli","accountType":"STANDARD","initialBalance":500}` (hedef `{no2}`)<br>3) `POST /api/accounts/{no2}/freeze`<br>4) `POST /api/transactions/transfer` `{"fromAccount":"{no1}","toAccount":"{no2}","amount":200}` |
+| Yeniden üretme adımları | 1) `POST /api/accounts` `{"ownerName":"Ali","accountType":"STANDARD","initialBalance":1000}` (kaynak `{no1}`)<br>2) `POST /api/accounts` `{"ownerName":"Veli","accountType":"STANDARD","initialBalance":500}` (hedef `{no2}`)<br>3) `POST /api/accounts/{no2}/freeze`<br>4) `POST /api/transactions/transfer` `{"fromAccount":"{no1}","toAccount":"{no2}","amount":100}`<br>Bu değerler Postman canlı doğrulamasında kullanılan değerlerdir; yerel kara kutu testi (`transfer_hedefDondurulmus_reddedilmeli`) aynı durumu 500 TL ve 100 TL bakiyeli hesaplar arasında 200 TL transferle sınar. |
 | Beklenen | Servis katmanında `InvalidAccountStateException` fırlatılması, API'nin `409 Conflict` döndürmesi ve her iki hesabın bakiyesinin değişmemesi (`G-4`, `G-5`). |
 | Gerçekleşen | `AccountService.validateTransferParties` yalnızca `source.getStatus()` kontrolü yaptığından istisna fırlatılmamakta, API `200 OK` döndürerek `FROZEN` hedef hesaba transferi tamamlamaktadır. |
 | Yakalayan test | `AccountServiceBlackBoxTest.transfer_hedefDondurulmus_reddedilmeli` |
@@ -547,7 +550,7 @@ Ekran görüntüleri `main` dalındaki `61c740a` commit'i için tetiklenen **#16
 | İhlal edilen gereksinim | Bölüm 3 (günlük çekim limiti hesabı) + `R-3.5` + `G-6` |
 | Yeniden üretme adımları | 1) 1. gün: `POST /api/accounts` `{"ownerName":"Ali","accountType":"STANDARD","initialBalance":10000}`<br>2) 1. gün: `POST /api/accounts/{no}/withdraw` `{"amount":5000}` (günlük limit tam kullanılır)<br>3) 2. gün (sunucu saatiyle 00:00'dan sonra): `POST /api/accounts/{no}/withdraw` `{"amount":1000}`<br>Testte bir gün beklenemeyeceği için 1–2. adımlar, dün tarihli `WITHDRAWAL`/`SUCCESS` kaydı `TransactionRepository` ile doğrudan eklenerek hazırlanmıştır. |
 | Beklenen | Bugünkü toplam `1.000 TL <= 5.000 TL` olduğundan çekimin kabul edilmesi ve API'nin `200 OK` döndürmesi. API adımlarıyla son bakiye `4000.0` olmalıdır (`10.000 − 5.000 − 1.000`). Beyaz kutu testinde dünkü çekim yalnızca işlem kaydı olarak eklendiğinden başlangıç bakiyesi `10.000 TL` korunur ve beklenen son bakiye `9000.0`'dır. |
-| Gerçekleşen | `TransactionService.getDailyWithdrawalTotal`, `findByAccountNumberAndTypeAndStatus` ile tarih filtresi olmadan tüm başarılı çekimleri topladığından toplam `6.000 TL` hesaplanmakta; servis katmanında `LimitExceededException` (`"Günlük çekim limiti aşıldı: 5000.0 TL"`) fırlatılmakta ve API `422 Unprocessable Entity` döndürmektedir. |
+| Gerçekleşen | `TransactionService.getDailyWithdrawalTotal`, `findByAccountNumberAndTypeAndStatus` ile tarih filtresi olmadan tüm başarılı çekimleri topladığından toplam `6.000 TL` hesaplanmakta; servis katmanında `LimitExceededException` (`"Günlük çekim limiti aşıldı: 5000.0 TL"`) fırlatılmaktadır. `GlobalExceptionHandler` bu istisnayı `422 Unprocessable Entity` yanıtına eşlediğinden aynı durumun HTTP katmanındaki karşılığı `422`'dir; senaryo HTTP üzerinden ayrıca çalıştırılmamıştır. |
 | Yakalayan test | `AccountServiceWhiteBoxTest.withdraw_gunlukLimit_oncekiGunCekimleriSayilmamali` |
 | Hangi teknikle bulundu | Beyaz kutu (kontrollü zaman verisi) |
 | Etki seviyesi | Orta (geçerli bir çekim yanlış hata koduyla reddediliyor) |
@@ -587,7 +590,7 @@ Yürütülen testler sonucunda gereksinimlerle çelişen toplam **13** kasıtlı
 | Teknik | Bulduğu hatalar | Hata türü / örüntüsü |
 |---|---|---|
 | Kara Kutu — Denklik Sınıfı (EP) | `H-01`, `H-11`, `H-13` *(+ `H-08`)* | Geçersiz girdi sınıfları ve hesap durumu kontrollerinin eksikliği (`0` tutar, negatif başlangıç bakiyesi, `FROZEN` hesapta çekim) ile reddedilen denemelerin kayıt davranışındaki eksiklik (`FAILED` kaydı yok). |
-| Kara Kutu — Sınır Değer Analizi (BVA) | `H-01`, `H-02`, `H-06` *(+ `H-08`)* | `<`/`<=` ve `>`/`>=` karşılaştırma (*off-by-one*) sınır hataları. |
+| Kara Kutu — Sınır Değer Analizi (BVA) | `H-01`, `H-02`, `H-06` *(+ `H-08`)* | `H-01`, `H-02` ve `H-06`: `<`/`<=` ve `>`/`>=` karşılaştırma (*off-by-one*) sınır hataları. `H-08` ise bir karşılaştırma hatası değil, başlangıç bakiyesinin alt sınır kontrolünün (`initialBalance < 0`) tamamen eksik olmasıdır; alt sınırın hemen altındaki BVA değeri (`-0,01`) bu eksikliği ortaya çıkarmıştır. |
 | Kara Kutu — Karar Tablosu | `H-04`, `H-05` | Birden fazla ön koşulun birlikte değerlendirildiği işlemlerde eksik koşul kombinasyonları (aynı hesaba transfer, hedef hesap durumu kontrolü). |
 | Kara Kutu — Durum Geçişi | `H-03`, `H-10` | Durum makinesinde eksik *guard* koşulları (`bakiye == 0` kontrolsüz kapatma) ve geçersiz durum geçişi kontrolleri (`FROZEN` hesabı tekrar dondurma). |
 | Beyaz Kutu | `H-07`, `H-08`, `H-12` | Hesaplama/aritmetik hataları (tam sayı bölmesi ile kuruş kaybı), kaynak kodda yer almayan eksik kontrol dalı (`initialBalance < 0`) ve zamana bağlı kuralda eksik tarih filtresi (önceki günlerin çekimleri). |
@@ -701,9 +704,9 @@ Projede zamanlama kaynaklı kararsızlıkları önlemek amacıyla yalnızca **a�
 |---|---|---|---|
 | `visibilityOfElementLocated` | `waitVisible(By)` (ayrıca `type(By, String)` ve `textOf(By)` içinden) | `LoginPage` (`open`, `loginAs`, `getErrorMessage`, `isOpen`), `InventoryPage` (`isLoaded`, `getTitle`, `sortBy` içinde `Select` öğesi, `getCartButtonText`), `ProductDetailPage` (`isLoaded`, `getName`, `getPrice`), `HeaderComponent` (`getCartBadgeText`), `CartPage` (`isLoaded`), `CheckoutInformationPage` (`isOpen`, `fillAndContinue`, `getErrorMessage`), `CheckoutOverviewPage` (`isLoaded`, `getSubtotal`, `getTax`, `getTotal`), `CheckoutCompletePage` (`isLoaded`, `getConfirmationHeader`) | Veri girişi, metin okuma veya sayfa yüklenme kontrolü öncesinde öğenin DOM'da bulunmasını ve görünür duruma gelmesini garanti altına alır. |
 | `elementToBeClickable` | `click(By)` | `LoginPage.loginAs`, `InventoryPage` (`addToCart`, `removeFromCart`, `openProduct`), `ProductDetailPage.backToProducts`, `HeaderComponent` (`openCart`, `logout`), `CartPage` (`remove`, `checkout`), `CheckoutInformationPage` (`fillAndContinue`, `cancel`), `CheckoutOverviewPage.finish` | Tıklama öncesinde öğenin yalnızca görünür değil etkileşime hazır olmasını bekler; özellikle `HeaderComponent.logout()` akışında yan menü kayarak açıldığı için `LOGOUT_LINK` bağlantısı tıklanabilir olmadan işlem yapılmasını önler. |
-| `visibilityOfAllElementsLocatedBy` | `textsOf(By)` | `InventoryPage.getProductNames`, `InventoryPage.getProductPrices`, `CartPage.getItemNames` | Ürün sıralama ve sepet içeriği doğrulamalarında listeyi oluşturan tüm öğeler görünür hâle gelmeden okuma yapılmasını ve eksik liste elde edilmesini engeller. |
+| `visibilityOfAllElementsLocatedBy` | `textsOf(By)` | `InventoryPage.getProductNames`, `InventoryPage.getProductPrices`, `CartPage.getItemNames` | Ürün sıralama ve sepet içeriği doğrulamalarında, seçiciyle eşleşen öğelerin tamamı görünür hâle gelmeden okuma yapılmasını önler. Koşul beklenen öğe sayısını denetlemez; yalnızca o anda eşleşen öğelerin görünür olmasını bekler. Sepet içeriğinin eksiksiz olduğu, adım tanımında okunan listenin beklenen listeyle (`assertEquals`) karşılaştırılmasıyla doğrulanır; sıralama senaryolarında ise okunan listenin sıralı olduğu kontrol edilir. |
 | `textToBe` | `waitForText(By, String)` | `InventoryPage.sortBy` (`ACTIVE_SORT` metninin seçilen sıralama seçeneğine eşitlenmesi), `InventoryPage.addToCart` (ürün düğmesinin `"Remove"` olması), `InventoryPage.removeFromCart` (ürün düğmesinin `"Add to cart"` olması) | Bir etkileşim sonrasında yalnızca tıklama/seçim işleminin gönderilmesini değil, beklenen arayüz durum değişiminin DOM'a yansımasını doğrulayarak sonraki adıma erken geçilmesini önler. |
-| `invisibilityOfElementLocated` | `waitInvisible(By)` | `HeaderComponent.isCartBadgeGone` (sepet boşaldığında `CART_BADGE` rozetinin DOM'dan kalkması), `CartPage.remove` (sepetten çıkarılan ürün adının sayfadan kalkması) | Bir öğenin kaldırılmasıyla sonuçlanan işlemlerde, kaybolma tamamlanmadan yapılan kontrollerin eski DOM durumunu okumasını önler. |
+| `invisibilityOfElementLocated` | `waitInvisible(By)` | `HeaderComponent.isCartBadgeGone` (sepet boşaldığında `CART_BADGE` rozetinin görünmez olması), `CartPage.remove` (sepetten çıkarılan ürün adının görünmez olması) | Bir öğenin kaldırılmasıyla sonuçlanan işlemlerde, kaybolma tamamlanmadan yapılan kontrollerin eski DOM durumunu okumasını önler. Koşul, öğe DOM'dan kaldırıldığında da yalnızca gizlendiğinde de sağlanır; yani öğenin DOM'dan silindiğini değil, artık görünmediğini doğrular. |
 | `urlContains` | `waitForUrlContaining(String)` | `InventoryPage.isLoaded` (`/inventory.html`), `ProductDetailPage.isLoaded` (`/inventory-item.html`), `CartPage.isLoaded` (`/cart.html`), `CheckoutInformationPage.isOpen` (`/checkout-step-one.html`), `CheckoutOverviewPage.isLoaded` (`/checkout-step-two.html`), `CheckoutCompletePage.isLoaded` (`/checkout-complete.html`) | Sayfa geçişi sonrasında önce hedef URL parçasına ulaşıldığını doğrular; ardından her metodun ikinci aşamasında sayfaya özgü bir öğenin görünürlüğü (`waitVisible`) beklenerek sayfanın etkileşime hazır olduğu teyit edilir. |
 
 Sayfa açılışı ve geçiş doğrulamalarında bu koşullar bir arada kullanılmaktadır: `LoginPage.open()` metodu `BASE_URL` adresine gittikten sonra kullanıcı adı alanının görünür olmasını beklemekte; alt sayfalardaki `isLoaded()` ve `CheckoutInformationPage.isOpen()` metotları önce `waitForUrlContaining` ile hedef adresi, ardından sayfaya özgü öğenin görünürlüğünü (`waitVisible`) doğrulamaktadır. Kök adresi kontrol eden `LoginPage.isOpen()` metodu ise giriş düğmesinin görünürlüğünü (`waitVisible`) bekledikten sonra mevcut URL'nin `BASE_URL` ile birebir eşitliğini kontrol etmektedir. Tüm kaynak dosyalar incelenmiş ve hiçbir test ya da sayfa sınıfında `Thread.sleep` çağrısının bulunmadığı doğrulanmıştır.
@@ -713,16 +716,17 @@ Sayfa açılışı ve geçiş doğrulamalarında bu koşullar bir arada kullanı
 ### K2.5.1 Türkçe Gherkin Anahtar Kelimelerinin Yanlış Kullanımı
 
 - **Sorun:** Şartname örneğinde yer alan `Eğer` ve `Senaryo Taslağı` ifadeleri, Cucumber Gherkin ayrıştırıcısının (`gherkin 28.0.0`, `GherkinDialects`) Türkçe (`tr`) dil tanımıyla uyuşmamaktadır.
-- **Tespit ve Kanıt:** `GherkinDialects` Türkçe sözlüğünde `when` karşılığı `Eğer ki`, `scenarioOutline` karşılığı ise küçük `t` ile `Senaryo taslağı` olarak tanımlanmıştır. Proje testlerine dokunulmadan doğrudan Gherkin ayrıştırıcısına verilen şartname örneği üzerinde yapılan deneyde iki farklı davranış gözlenmiştir:
+- **Tespit ve Kanıt:** `GherkinDialects` Türkçe sözlüğünde `when` karşılığı `Eğer ki`, `scenarioOutline` karşılığı ise küçük `t` ile `Senaryo taslağı` olarak tanımlanmıştır. Proje testlerine dokunulmadan şartname örneği hem bütün olarak hem de blok blok doğrudan Gherkin ayrıştırıcısına verilmiş ve aşağıdaki sonuçlar gözlenmiştir:
 
 | Yazım | Ayrıştırıcı Sonucu |
 |---|---|
-| `Eğer "standard_user" / ...` | **Parse hatası:** `(6:5): expected: #EOF, #TableRow, #DocStringSeparator, #StepLine, ... got 'Eğer "standard_user" / "secret_sauce" bilgileriyle giriş yaparsam'` — test çalıştırılmamakta ve hata hemen görülmektedir. |
-| `Senaryo Taslağı:` (büyük `T`) | **Hata yok, senaryo da yok:** Satır anahtar kelime olarak tanınmamış; başlık, adımlar ve `Örnekler` tablosu özellik açıklaması (`description`) olarak okunarak **0** senaryo üretilmiştir. |
-| `Eğer ki ...` | **Sorunsuz:** 1 senaryo, 3 adım olarak ayrıştırılmıştır. |
+| `Eğer "standard_user" / ...` (örneğin tamamı) | **Parse hatası:** `(6:5): expected: #EOF, #TableRow, #DocStringSeparator, #StepLine, ... got 'Eğer "standard_user" / "secret_sauce" bilgileriyle giriş yaparsam'` — test çalıştırılmamakta ve hata hemen görülmektedir. |
+| `Senaryo Taslağı:` (büyük `T`), şartname örneğindeki konumunda (geçerli `Senaryo` bloğundan sonra; `Eğer` → `Eğer ki` düzeltilmiş) | **Parse hatası:** `(8:3): expected: #EOF, #TableRow, #DocStringSeparator, #StepLine, #TagLine, #ExamplesLine, #ScenarioLine, ... got 'Senaryo Taslağı: Geçersiz bilgiler reddedilir'` — hata hemen görülmektedir. |
+| `Senaryo Taslağı:` (büyük `T`), tek başına (`Özellik:` satırının hemen ardından) | **Hata yok, senaryo da yok:** Satır anahtar kelime olarak tanınmamış; başlık, adımlar ve `Örnekler` tablosu özellik açıklaması (`description`) olarak okunarak **0** senaryo üretilmiştir. |
+| `Eğer ki ...` (ilk `Senaryo` bloğu) | **Sorunsuz:** 1 senaryo, 3 adım olarak ayrıştırılmıştır. |
 
-  İlk varsayımda her iki yazımın da okunmayacağı düşünülmüşse de deney, `Eğer` yazımının derhal ayrıştırma hatası verdiğini, `Senaryo Taslağı` yazımının ise **sessiz bir kayba** yol açtığını ortaya koymuştur. Aynı `.feature` dosyasında geçerli başka senaryolar bulunduğu takdirde `mvn test` komutu yeşil sonuç verecek, ancak `Scenario Outline` bloğu hiç çalıştırılmamış olacaktır.
-- **Çözüm:** Tüm `.feature` dosyalarında `# language: tr` başlığı ile birlikte Gherkin `tr` tanımına uygun `Eğer ki` ve `Senaryo taslağı` anahtar kelimeleri kullanılmıştır. Sessiz kaybı yakalamak için her `Scenario Outline` eklendiğinde feature dosyası çalıştırılmadan önce Gherkin ayrıştırıcısından geçirilmiş ve üretilen senaryo sayısı beklenen sayıyla karşılaştırılmıştır (ör. `Senaryo taslağı:` içeren `giris.feature` ilk hâliyle beklenen **6** senaryoyu üretmiştir).
+  Deney, `Eğer` yazımının derhal ayrıştırma hatası verdiğini; `Senaryo Taslağı` yazımının etkisinin ise bloğun konumuna bağlı olduğunu göstermiştir. Yanlış başlık geçerli bir senaryodan veya `Geçmiş:` bloğundan sonra geldiğinde ayrıştırıcı bunu kabul etmemekte ve hata vermektedir. Yalnızca `Özellik:` satırının hemen ardından gelen ilk blok olduğunda hata üretmeden özellik açıklamasına karışmakta ve **sessiz bir kayba** yol açmaktadır. Bu durumda dosyadaki sonraki geçerli senaryolar çalışacağından `mvn test` yeşil sonuç verebilir, ancak `Scenario Outline` örnekleri hiç çalıştırılmamış olur. Projedeki dört `.feature` dosyasının tamamı `Geçmiş:` bloğuyla başladığından, bu projenin dosya düzeninde yanlış yazım görünür bir ayrıştırma hatasına yol açardı.
+- **Çözüm:** Tüm `.feature` dosyalarında `# language: tr` başlığı ile birlikte Gherkin `tr` tanımına uygun `Eğer ki` ve `Senaryo taslağı` anahtar kelimeleri kullanılmıştır. Sessiz kaybı yakalamak için her `Scenario Outline` eklendiğinde feature dosyası çalıştırılmadan önce Gherkin ayrıştırıcısından geçirilmiş ve üretilen senaryo sayısı beklenen sayıyla karşılaştırılmıştır (ör. `Scenario Outline`'ın eklendiği `d7acbc2` sürümündeki `giris.feature` beklenen **8** senaryoyu üretmektedir).
 - **Sonuç:** Gherkin ayrıştırıcısı ve Cucumber `dry-run` kontrolü 4 `.feature` dosyası için beklenen toplam **22** senaryonun tamamını (3 `Scenario Outline` / 12 örnek dahil) eksiksiz algılamıştır.
 
 ### K2.5.2 Selenium CDP Sürüm Uyumsuzluğu Uyarısı
@@ -745,7 +749,7 @@ Sayfa açılışı ve geçiş doğrulamalarında bu koşullar bir arada kullanı
 
 ### Çalıştırma Ortamı ve Komutlar
 
-- **Çalıştırma Ortamı:** Maven `3.9.9`, Java `17.0.21` (Temurin), Chrome `159.0.8154.58`, Selenium `4.27.0` (sonrasında `4.55.0`), Cucumber-JVM `7.18.1`, JUnit `5.11.3`, Maven Surefire `3.5.2`.
+- **Çalıştırma Ortamı:** Maven `3.9.9`, Java `17.0.21.1` (Eclipse Temurin `17.0.21.1+2`), Chrome `159.0.8154.58`, Selenium `4.27.0` (sonrasında `4.55.0`), Cucumber-JVM `7.18.1`, JUnit `5.11.3`, Maven Surefire `3.5.2`.
 - **Çalıştırma Komutları:**
   - Varsayılan (headless) koşum: `mvn test`
   - Görünür tarayıcı ile koşum: `mvn test -Dheadless=false`
