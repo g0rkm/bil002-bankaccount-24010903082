@@ -34,9 +34,9 @@ hesap aç (POST) → para yatır (POST) → hesabı sorgula (GET).
 | Maksimum | 18916 ms |
 | Hata oranı | %0.02 |
 
-**Not:** Değerler, 1000 kullanıcının tamamı aktifken 09:41'de alınan Aggregate Report ara ölçümüdür; test planlanan 20 dk dolmadan ~11 dk 50 sn'de elle durdurulmuştur. Summary Report görüntüsü 09:28'de alındığından değerleri biraz farklıdır (153.279 istek, ort. 2695 ms).
+**Not:** Değerler, testin 09:41'inde (581. sn) alınan Aggregate Report ara ölçümüdür. Kullanıcı sayısı 300 sn'lik ramp-up ile 1000'e ulaştığından ölçüm anında 1000 kullanıcının tamamı ~281 sn'dir aktiftir. Aggregate Report değerleri test başlangıcından itibaren kümülatiftir: 266.1 istek/sn, tırmanış dâhil 581 sn'lik ortalamadır (154.590 / 581 ≈ 266,1); ortalama ve yüzdelik yanıt süreleri de tırmanış dönemindeki düşük yüklü örnekleri içerir. Sabit 1000 kullanıcı yükü altındaki throughput ayrıca ölçülmemiştir. Test planlanan 20 dk dolmadan ~11 dk 50 sn'de elle durdurulmuştur. Summary Report görüntüsü 09:28'de alındığından değerleri biraz farklıdır (153.279 istek, ort. 2695 ms).
 
-**Yorum:** Servis ÇÖKMEDİ (hata ~%0) ama ciddi yavaşladı. Throughput ≈266 istek/sn düzeyinde kalırken yanıt süreleri saniyelere çıktı (graceful degradation);
+**Yorum:** Servis ÇÖKMEDİ (hata ~%0) ama ciddi yavaşladı. Tırmanış dâhil kümülatif throughput ≈266 istek/sn olurken yanıt süreleri saniyelere çıktı (graceful degradation);
 bu bir kapasite darboğazına işaret ediyor, ancak ham .jtl kaydı ve zaman serisi olmadığından kaynağı kesin belirlenemiyor.
 Kullanılabilirlik açısından kırılma: %10 dilim 8.5 sn, en kötü 19 sn.
 
@@ -65,5 +65,5 @@ göstermiyor; zaman serisi kaydedilmediğinden yanıt sürelerinin zaman içinde
 | Max | 1219 ms | 18916 ms | 16554 ms |
 | Hata | %0.00 | %0.02 | %0.01 |
 
-**Genel sonuç:** Normal yükte hızlı (113ms), aşırı yükte çökmeden yavaşlıyor (throughput ~266/sn civarında kalırken
+**Genel sonuç:** Normal yükte hızlı (113ms), aşırı yükte çökmeden yavaşlıyor (tırmanış dâhil kümülatif throughput ~266/sn iken
 latency saniyelere çıkıyor), 2 saatlik soak testinde hata oranı ~%0.
