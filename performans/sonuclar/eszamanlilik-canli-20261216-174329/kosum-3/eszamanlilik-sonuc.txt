@@ -1,0 +1,27 @@
+ESZAMANLILIK DENEYI SONUCU
+Tarih : 2026-12-16 17:44:15
+Hedef : https://lab.mykucukkara.com:443 (basePath gizlendi)
+
+[1] AYNI HESABA ESZAMANLI PARA YATIRMA (hesap D=5778340256)
+  Gonderilen yatirma istegi        : 1000 (50 thread x 20 tur, her biri 10.00 TL)
+  HTTP 200 / diger                 : 1000 / 0
+  Baslangic bakiyesi               : 10000.00
+  Beklenen son bakiye              : 20000.00  (= baslangic + 1000 x 10.00)
+  Gerceklesen son bakiye           : 12300.00
+  Fark (beklenen - gerceklesen)    : 7700.00 TL  (~770 yatirma kayboldu)
+  Islem gecmisinde DEPOSIT kaydi   : 1000 kayit, toplam 10000.00 TL
+  Ayni balanceAfter tasiyan kayit  : 763  (sirali yurutmede 0 olmali)
+  Ayni bakiyeyi donen 200 yaniti   : 763  (sirali yurutmede 0 olmali)
+  SONUC                            : TUTARSIZ
+
+[2] AYNI IKI HESAP ARASINDA ESZAMANLI TRANSFER (A=6747410088, B=1360919474)
+  Gonderilen transfer istegi       : 1000 (cift threadler A->B, tek threadler B->A, her biri 10.00 TL)
+  HTTP 200  A->B / B->A            : 449 / 461   diger: 90
+  A: baslangic / beklenen / gercek : 10000.00 / 10120.00 / 10080.00
+  B: baslangic / beklenen / gercek : 10000.00 / 9880.00 / 9840.00
+  A+B toplami baslangic / son      : 20000.00 / 19920.00  (fark -80.00 TL; korunmali)
+  TRANSFER kaydi A / B             : 910 / 910  (basarili transfer: 910)
+  SONUC                            : TUTARSIZ
+
+Basarisiz istek kodlari           : [transfer:500:90]
+GENEL SONUC                       : TUTARSIZ - eszamanli islemlerde bakiye kaybi/fazlasi var

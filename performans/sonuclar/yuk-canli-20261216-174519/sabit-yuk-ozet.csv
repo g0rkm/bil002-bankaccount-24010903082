@@ -1,0 +1,9 @@
+kapsam,istek_adi,istek,sure_sn,throughput_istek_sn,ortalama_ms,medyan_ms,p90_ms,p95_ms,p99_ms,min_ms,maks_ms,hata_yuzde
+tum_kosum,01 Hesap Ac (POST),82528,600.0,137.5,107,100,116,125,184,89,10079,0.02
+tum_kosum,02 Para Yatir (POST),82516,599.5,137.6,120,112,145,159,210,90,10088,0.03
+tum_kosum,03 Hesap Sorgula (GET),82492,599.4,137.6,119,111,142,156,208,89,27483,0.01
+tum_kosum,TOPLAM,247536,600.0,412.5,115,107,137,151,202,89,27483,0.02
+sabit_yuk,01 Hesap Ac (POST),77703,541.3,143.6,107,101,116,125,183,89,10079,0.02
+sabit_yuk,02 Para Yatir (POST),77705,541.4,143.5,121,113,146,160,212,91,10088,0.03
+sabit_yuk,03 Hesap Sorgula (GET),77700,541.3,143.5,120,112,143,157,210,90,27483,0.02
+sabit_yuk,TOPLAM,233108,541.4,430.6,116,108,138,152,204,89,27483,0.02

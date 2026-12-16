@@ -1,4 +1,6 @@
-senaryo,test_plani,kullanici,toplam_istek,throughput_istek_sn,ortalama_ms,medyan_ms,p90_ms,p99_ms,maks_ms,hata_yuzde
-Yuk (Load) 10 dk; 600 sn ramp-up,bankaccount-yuk-testi.jmx,50,135158,170.5,113,109,131,165,1219,0.00
-Stres (Tirmanis; 09:41 ara olcumu),BankAccount-02-Stress.jmx,1000,154590,266.1,2756,1339,8548,11991,18916,0.02
-Dayaniklilik (Soak) 2 saat,BankAccount-03-Soak.jmx,20,287896,40,498,331,1034,2160,16554,0.01
+senaryo,test_plani,kullanici,olcum_araligi_sn,toplam_istek,throughput_istek_sn,ortalama_ms,medyan_ms,p90_ms,p99_ms,maks_ms,hata_yuzde
+Yuk (Load) - sabit yuk; 60 sn ramp + 600 sn,bankaccount-yuk-testi.jmx,50,541.4,233108,430.6,116,108,138,204,27483,0.02
+Yuk (Load) - tum kosum,bankaccount-yuk-testi.jmx,0-50,600.0,247536,412.5,115,107,137,202,27483,0.02
+Stres - sabit yuk; 300 sn ramp + 300 sn,BankAccount-02-Stress.jmx,1000,334.6,25040,74.8,12751,12356,16320,20015,69757,0.00
+Stres - tum kosum,BankAccount-02-Stress.jmx,0-1000,613.2,82603,134.7,5535,2571,13698,18524,69757,0.00
+Dayaniklilik (Soak) 2 saat; JMeter GUI Aggregate Report,BankAccount-03-Soak.jmx,20,7200,287896,40,498,331,1034,2160,16554,0.01

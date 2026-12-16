@@ -1,0 +1,4 @@
+tarih,hedef,threads,loops,tutar,yatirma_gonderilen,yatirma_200,yatirma_hata,d_baslangic,d_beklenen,d_gerceklesen,d_fark_tl,d_tekrar_balanceAfter,d_tekrar_yanit,transfer_gonderilen,transfer_200_AB,transfer_200_BA,transfer_hata,a_beklenen,a_gerceklesen,b_beklenen,b_gerceklesen,toplam_baslangic,toplam_son,sonuc
+2026-12-16 17:43:45,https://lab.mykucukkara.com:443,50,20,10.00,1000,1000,0,10000.00,20000.00,11710.00,8290.00,827,827,1000,441,438,121,9970.00,9840.00,10030.00,10160.00,20000.00,20000.00,TUTARSIZ
+2026-12-16 17:44:00,https://lab.mykucukkara.com:443,50,20,10.00,1000,1000,0,10000.00,20000.00,11880.00,8120.00,812,812,1000,440,455,105,10150.00,10120.00,9850.00,9990.00,20000.00,20110.00,TUTARSIZ
+2026-12-16 17:44:15,https://lab.mykucukkara.com:443,50,20,10.00,1000,1000,0,10000.00,20000.00,12300.00,7700.00,763,763,1000,449,461,90,10120.00,10080.00,9880.00,9840.00,20000.00,19920.00,TUTARSIZ

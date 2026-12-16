@@ -1,0 +1,2 @@
+tarih,hedef,threads,loops,tutar,yatirma_gonderilen,yatirma_200,yatirma_hata,d_baslangic,d_beklenen,d_gerceklesen,d_fark_tl,d_tekrar_balanceAfter,d_tekrar_yanit,transfer_gonderilen,transfer_200_AB,transfer_200_BA,transfer_hata,a_beklenen,a_gerceklesen,b_beklenen,b_gerceklesen,toplam_baslangic,toplam_son,sonuc
+2026-12-16 17:40:54,http://localhost:8080,50,20,10.00,1000,1000,0,10000.00,20000.00,12480.00,7520.00,749,749,1000,414,400,186,9860.00,9950.00,10140.00,10020.00,20000.00,19970.00,TUTARSIZ

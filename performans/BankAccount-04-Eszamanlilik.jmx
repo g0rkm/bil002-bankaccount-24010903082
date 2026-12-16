@@ -1,0 +1,648 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jmeterTestPlan version="1.2" properties="5.0" jmeter="5.6.3">
+  <hashTree>
+    <TestPlan guiclass="TestPlanGui" testclass="TestPlan" testname="BankAccount - Eszamanlilik ve Bakiye Tutarliligi">
+      <stringProp name="TestPlan.comments">Ayni hesaba eszamanli para yatirma ve ayni iki hesap arasinda eszamanli transfer; sonunda bakiye tutarliligi dogrulanir. Parametreler: threads (50), loops (20), amount (10), initialBalance (10000). Sonuc: tearDown'daki "99d Tutarlilik sonucu" ornegi (View Results Tree) ve -JsonucKlasoru verilirse eszamanlilik-sonuc.txt / eszamanlilik-ozet.csv.</stringProp>
+      <boolProp name="TestPlan.functional_mode">false</boolProp>
+      <boolProp name="TestPlan.serialize_threadgroups">true</boolProp>
+      <boolProp name="TestPlan.tearDown_on_shutdown">true</boolProp>
+      <elementProp name="TestPlan.user_defined_variables" elementType="Arguments" guiclass="ArgumentsPanel" testclass="Arguments" testname="User Defined Variables">
+        <collectionProp name="Arguments.arguments"/>
+      </elementProp>
+    </TestPlan>
+    <hashTree>
+      <ConfigTestElement guiclass="HttpDefaultsGui" testclass="ConfigTestElement" testname="HTTP Request Defaults">
+        <stringProp name="HTTPSampler.domain">${__P(host,localhost)}</stringProp>
+        <stringProp name="HTTPSampler.port">${__P(port,8080)}</stringProp>
+        <stringProp name="HTTPSampler.protocol">${__P(protocol,http)}</stringProp>
+        <stringProp name="HTTPSampler.contentEncoding">UTF-8</stringProp>
+        <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables">
+          <collectionProp name="Arguments.arguments"/>
+        </elementProp>
+        <stringProp name="HTTPSampler.implementation"></stringProp>
+      </ConfigTestElement>
+      <hashTree/>
+      <HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" testname="HTTP Header Manager">
+        <collectionProp name="HeaderManager.headers">
+          <elementProp name="" elementType="Header">
+            <stringProp name="Header.name">Content-Type</stringProp>
+            <stringProp name="Header.value">application/json</stringProp>
+          </elementProp>
+        </collectionProp>
+      </HeaderManager>
+      <hashTree/>
+
+      <SetupThreadGroup guiclass="SetupThreadGroupGui" testclass="SetupThreadGroup" testname="00 Kurulum - test hesaplarini ac">
+        <intProp name="ThreadGroup.num_threads">1</intProp>
+        <intProp name="ThreadGroup.ramp_time">1</intProp>
+        <boolProp name="ThreadGroup.same_user_on_next_iteration">true</boolProp>
+        <stringProp name="ThreadGroup.on_sample_error">continue</stringProp>
+        <elementProp name="ThreadGroup.main_controller" elementType="LoopController" guiclass="LoopControlPanel" testclass="LoopController" testname="Loop Controller">
+          <stringProp name="LoopController.loops">1</stringProp>
+          <boolProp name="LoopController.continue_forever">false</boolProp>
+        </elementProp>
+      </SetupThreadGroup>
+      <hashTree>
+        <JSR223Sampler guiclass="TestBeanGUI" testclass="JSR223Sampler" testname="00a Sayaclari sifirla">
+          <stringProp name="scriptLanguage">groovy</stringProp>
+          <stringProp name="parameters"></stringProp>
+          <stringProp name="filename"></stringProp>
+          <stringProp name="cacheKey">true</stringProp>
+          <stringProp name="script">import java.util.concurrent.atomic.AtomicLong
+import java.util.concurrent.ConcurrentLinkedQueue
+
+// Tum thread gruplari ayni sayaclari JMeter ozellikleri (props) uzerinden paylasir.
+['okDeposit', 'failDeposit', 'okAB', 'failAB', 'okBA', 'failBA'].each { props.put(it, new AtomicLong()) }
+props.put('depositBalances', new ConcurrentLinkedQueue())
+props.put('failCodes', new ConcurrentLinkedQueue())
+['accD', 'accA', 'accB', 'balD0', 'balA0', 'balB0'].each { props.remove(it) }
+SampleResult.setIgnore()
+</stringProp>
+        </JSR223Sampler>
+        <hashTree/>
+        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="00b Hesap ac - D (yatirma hesabi)">
+          <stringProp name="HTTPSampler.path">${__P(basePath,)}/api/accounts</stringProp>
+          <stringProp name="HTTPSampler.method">POST</stringProp>
+          <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+          <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+          <boolProp name="HTTPSampler.postBodyRaw">true</boolProp>
+          <elementProp name="HTTPsampler.Arguments" elementType="Arguments">
+            <collectionProp name="Arguments.arguments">
+              <elementProp name="" elementType="HTTPArgument">
+                <boolProp name="HTTPArgument.always_encode">false</boolProp>
+                <stringProp name="Argument.value">{&quot;ownerName&quot;:&quot;Eszamanlilik D&quot;,&quot;accountType&quot;:&quot;STANDARD&quot;,&quot;initialBalance&quot;:${__P(initialBalance,10000)}}</stringProp>
+                <stringProp name="Argument.metadata">=</stringProp>
+              </elementProp>
+            </collectionProp>
+          </elementProp>
+        </HTTPSamplerProxy>
+        <hashTree>
+          <JSR223PostProcessor guiclass="TestBeanGUI" testclass="JSR223PostProcessor" testname="D numarasini ve bakiyesini paylas">
+            <stringProp name="scriptLanguage">groovy</stringProp>
+            <stringProp name="parameters">D</stringProp>
+            <stringProp name="filename"></stringProp>
+            <stringProp name="cacheKey">true</stringProp>
+            <stringProp name="script">def k = args[0]
+if (prev.getResponseCode() == '201') {
+    def j = new groovy.json.JsonSlurper().parseText(prev.getResponseDataAsString())
+    props.put('acc' + k, j.accountNumber.toString())
+    props.put('bal' + k + '0', j.balance.toString())
+} else {
+    log.error('Kurulum: hesap ' + k + ' acilamadi, kod=' + prev.getResponseCode())
+}
+</stringProp>
+          </JSR223PostProcessor>
+          <hashTree/>
+        </hashTree>
+        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="00c Hesap ac - A (transfer)">
+          <stringProp name="HTTPSampler.path">${__P(basePath,)}/api/accounts</stringProp>
+          <stringProp name="HTTPSampler.method">POST</stringProp>
+          <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+          <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+          <boolProp name="HTTPSampler.postBodyRaw">true</boolProp>
+          <elementProp name="HTTPsampler.Arguments" elementType="Arguments">
+            <collectionProp name="Arguments.arguments">
+              <elementProp name="" elementType="HTTPArgument">
+                <boolProp name="HTTPArgument.always_encode">false</boolProp>
+                <stringProp name="Argument.value">{&quot;ownerName&quot;:&quot;Eszamanlilik A&quot;,&quot;accountType&quot;:&quot;STANDARD&quot;,&quot;initialBalance&quot;:${__P(initialBalance,10000)}}</stringProp>
+                <stringProp name="Argument.metadata">=</stringProp>
+              </elementProp>
+            </collectionProp>
+          </elementProp>
+        </HTTPSamplerProxy>
+        <hashTree>
+          <JSR223PostProcessor guiclass="TestBeanGUI" testclass="JSR223PostProcessor" testname="A numarasini ve bakiyesini paylas">
+            <stringProp name="scriptLanguage">groovy</stringProp>
+            <stringProp name="parameters">A</stringProp>
+            <stringProp name="filename"></stringProp>
+            <stringProp name="cacheKey">true</stringProp>
+            <stringProp name="script">def k = args[0]
+if (prev.getResponseCode() == '201') {
+    def j = new groovy.json.JsonSlurper().parseText(prev.getResponseDataAsString())
+    props.put('acc' + k, j.accountNumber.toString())
+    props.put('bal' + k + '0', j.balance.toString())
+} else {
+    log.error('Kurulum: hesap ' + k + ' acilamadi, kod=' + prev.getResponseCode())
+}
+</stringProp>
+          </JSR223PostProcessor>
+          <hashTree/>
+        </hashTree>
+        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="00d Hesap ac - B (transfer)">
+          <stringProp name="HTTPSampler.path">${__P(basePath,)}/api/accounts</stringProp>
+          <stringProp name="HTTPSampler.method">POST</stringProp>
+          <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+          <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+          <boolProp name="HTTPSampler.postBodyRaw">true</boolProp>
+          <elementProp name="HTTPsampler.Arguments" elementType="Arguments">
+            <collectionProp name="Arguments.arguments">
+              <elementProp name="" elementType="HTTPArgument">
+                <boolProp name="HTTPArgument.always_encode">false</boolProp>
+                <stringProp name="Argument.value">{&quot;ownerName&quot;:&quot;Eszamanlilik B&quot;,&quot;accountType&quot;:&quot;STANDARD&quot;,&quot;initialBalance&quot;:${__P(initialBalance,10000)}}</stringProp>
+                <stringProp name="Argument.metadata">=</stringProp>
+              </elementProp>
+            </collectionProp>
+          </elementProp>
+        </HTTPSamplerProxy>
+        <hashTree>
+          <JSR223PostProcessor guiclass="TestBeanGUI" testclass="JSR223PostProcessor" testname="B numarasini ve bakiyesini paylas">
+            <stringProp name="scriptLanguage">groovy</stringProp>
+            <stringProp name="parameters">B</stringProp>
+            <stringProp name="filename"></stringProp>
+            <stringProp name="cacheKey">true</stringProp>
+            <stringProp name="script">def k = args[0]
+if (prev.getResponseCode() == '201') {
+    def j = new groovy.json.JsonSlurper().parseText(prev.getResponseDataAsString())
+    props.put('acc' + k, j.accountNumber.toString())
+    props.put('bal' + k + '0', j.balance.toString())
+} else {
+    log.error('Kurulum: hesap ' + k + ' acilamadi, kod=' + prev.getResponseCode())
+}
+</stringProp>
+          </JSR223PostProcessor>
+          <hashTree/>
+        </hashTree>
+      </hashTree>
+
+      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="01 Ayni hesaba eszamanli para yatirma">
+        <stringProp name="ThreadGroup.num_threads">${__P(threads,50)}</stringProp>
+        <stringProp name="ThreadGroup.ramp_time">0</stringProp>
+        <boolProp name="ThreadGroup.same_user_on_next_iteration">true</boolProp>
+        <boolProp name="ThreadGroup.scheduler">false</boolProp>
+        <stringProp name="ThreadGroup.duration"></stringProp>
+        <stringProp name="ThreadGroup.delay"></stringProp>
+        <stringProp name="ThreadGroup.on_sample_error">continue</stringProp>
+        <elementProp name="ThreadGroup.main_controller" elementType="LoopController" guiclass="LoopControlPanel" testclass="LoopController" testname="Loop Controller">
+          <stringProp name="LoopController.loops">${__P(loops,20)}</stringProp>
+          <boolProp name="LoopController.continue_forever">false</boolProp>
+        </elementProp>
+      </ThreadGroup>
+      <hashTree>
+        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="01 Para Yatir - ayni hesap (POST)">
+          <stringProp name="HTTPSampler.path">${__P(basePath,)}/api/accounts/${__P(accD,YOK)}/deposit</stringProp>
+          <stringProp name="HTTPSampler.method">POST</stringProp>
+          <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+          <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+          <boolProp name="HTTPSampler.postBodyRaw">true</boolProp>
+          <elementProp name="HTTPsampler.Arguments" elementType="Arguments">
+            <collectionProp name="Arguments.arguments">
+              <elementProp name="" elementType="HTTPArgument">
+                <boolProp name="HTTPArgument.always_encode">false</boolProp>
+                <stringProp name="Argument.value">{&quot;amount&quot;:${__P(amount,10)}}</stringProp>
+                <stringProp name="Argument.metadata">=</stringProp>
+              </elementProp>
+            </collectionProp>
+          </elementProp>
+        </HTTPSamplerProxy>
+        <hashTree>
+          <SyncTimer guiclass="TestBeanGUI" testclass="SyncTimer" testname="Ayni anda gonder (Synchronizing Timer)">
+            <intProp name="groupSize">0</intProp>
+            <longProp name="timeoutInMs">10000</longProp>
+          </SyncTimer>
+          <hashTree/>
+          <JSR223PostProcessor guiclass="TestBeanGUI" testclass="JSR223PostProcessor" testname="Basarili yatirmalari say">
+            <stringProp name="scriptLanguage">groovy</stringProp>
+            <stringProp name="parameters"></stringProp>
+            <stringProp name="filename"></stringProp>
+            <stringProp name="cacheKey">true</stringProp>
+            <stringProp name="script">if (prev.getResponseCode() == '200') {
+    props.get('okDeposit').incrementAndGet()
+    try {
+        def j = new groovy.json.JsonSlurper().parseText(prev.getResponseDataAsString())
+        props.get('depositBalances').add(j.balance.toString())
+    } catch (Exception e) {
+        log.warn('Yatirma yaniti okunamadi: ' + e.getMessage())
+    }
+} else {
+    props.get('failDeposit').incrementAndGet()
+    props.get('failCodes').add('yatirma:' + prev.getResponseCode())
+}
+</stringProp>
+          </JSR223PostProcessor>
+          <hashTree/>
+        </hashTree>
+        <ResultCollector guiclass="SummaryReport" testclass="ResultCollector" testname="Summary Report">
+          <boolProp name="ResultCollector.error_logging">false</boolProp>
+          <objProp>
+            <name>saveConfig</name>
+            <value class="SampleSaveConfiguration">
+              <time>true</time>
+              <latency>true</latency>
+              <timestamp>true</timestamp>
+              <success>true</success>
+              <label>true</label>
+              <code>true</code>
+              <message>true</message>
+              <threadName>true</threadName>
+              <dataType>true</dataType>
+              <encoding>false</encoding>
+              <assertions>true</assertions>
+              <subresults>true</subresults>
+              <responseData>false</responseData>
+              <samplerData>false</samplerData>
+              <xml>false</xml>
+              <fieldNames>true</fieldNames>
+              <responseHeaders>false</responseHeaders>
+              <requestHeaders>false</requestHeaders>
+              <responseDataOnError>false</responseDataOnError>
+              <saveAssertionResultsFailureMessage>true</saveAssertionResultsFailureMessage>
+              <assertionsResultsToSave>0</assertionsResultsToSave>
+              <bytes>true</bytes>
+              <sentBytes>true</sentBytes>
+              <url>false</url>
+              <threadCounts>true</threadCounts>
+              <idleTime>true</idleTime>
+              <connectTime>true</connectTime>
+            </value>
+          </objProp>
+          <stringProp name="filename"></stringProp>
+        </ResultCollector>
+        <hashTree/>
+      </hashTree>
+
+      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="02 Ayni iki hesap arasinda eszamanli transfer">
+        <stringProp name="ThreadGroup.num_threads">${__P(threads,50)}</stringProp>
+        <stringProp name="ThreadGroup.ramp_time">0</stringProp>
+        <boolProp name="ThreadGroup.same_user_on_next_iteration">true</boolProp>
+        <boolProp name="ThreadGroup.scheduler">false</boolProp>
+        <stringProp name="ThreadGroup.duration"></stringProp>
+        <stringProp name="ThreadGroup.delay"></stringProp>
+        <stringProp name="ThreadGroup.on_sample_error">continue</stringProp>
+        <elementProp name="ThreadGroup.main_controller" elementType="LoopController" guiclass="LoopControlPanel" testclass="LoopController" testname="Loop Controller">
+          <stringProp name="LoopController.loops">${__P(loops,20)}</stringProp>
+          <boolProp name="LoopController.continue_forever">false</boolProp>
+        </elementProp>
+      </ThreadGroup>
+      <hashTree>
+        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="02 Transfer - A ile B arasinda (POST)">
+          <stringProp name="HTTPSampler.path">${__P(basePath,)}/api/transactions/transfer</stringProp>
+          <stringProp name="HTTPSampler.method">POST</stringProp>
+          <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+          <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+          <boolProp name="HTTPSampler.postBodyRaw">true</boolProp>
+          <elementProp name="HTTPsampler.Arguments" elementType="Arguments">
+            <collectionProp name="Arguments.arguments">
+              <elementProp name="" elementType="HTTPArgument">
+                <boolProp name="HTTPArgument.always_encode">false</boolProp>
+                <stringProp name="Argument.value">{&quot;fromAccount&quot;:&quot;${kaynak}&quot;,&quot;toAccount&quot;:&quot;${hedef}&quot;,&quot;amount&quot;:${__P(amount,10)}}</stringProp>
+                <stringProp name="Argument.metadata">=</stringProp>
+              </elementProp>
+            </collectionProp>
+          </elementProp>
+        </HTTPSamplerProxy>
+        <hashTree>
+          <JSR223PreProcessor guiclass="TestBeanGUI" testclass="JSR223PreProcessor" testname="Yon sec: cift thread A-&gt;B, tek thread B-&gt;A">
+            <stringProp name="scriptLanguage">groovy</stringProp>
+            <stringProp name="parameters"></stringProp>
+            <stringProp name="filename"></stringProp>
+            <stringProp name="cacheKey">true</stringProp>
+            <stringProp name="script">if (ctx.getThreadNum() % 2 == 0) {
+    vars.put('kaynak', props.getProperty('accA', 'YOK'))
+    vars.put('hedef', props.getProperty('accB', 'YOK'))
+    vars.put('yon', 'AB')
+} else {
+    vars.put('kaynak', props.getProperty('accB', 'YOK'))
+    vars.put('hedef', props.getProperty('accA', 'YOK'))
+    vars.put('yon', 'BA')
+}
+</stringProp>
+          </JSR223PreProcessor>
+          <hashTree/>
+          <SyncTimer guiclass="TestBeanGUI" testclass="SyncTimer" testname="Ayni anda gonder (Synchronizing Timer)">
+            <intProp name="groupSize">0</intProp>
+            <longProp name="timeoutInMs">10000</longProp>
+          </SyncTimer>
+          <hashTree/>
+          <JSR223PostProcessor guiclass="TestBeanGUI" testclass="JSR223PostProcessor" testname="Basarili transferleri yone gore say">
+            <stringProp name="scriptLanguage">groovy</stringProp>
+            <stringProp name="parameters"></stringProp>
+            <stringProp name="filename"></stringProp>
+            <stringProp name="cacheKey">true</stringProp>
+            <stringProp name="script">def yon = vars.get('yon')
+if (prev.getResponseCode() == '200') {
+    props.get('ok' + yon).incrementAndGet()
+} else {
+    props.get('fail' + yon).incrementAndGet()
+    props.get('failCodes').add('transfer:' + prev.getResponseCode())
+}
+</stringProp>
+          </JSR223PostProcessor>
+          <hashTree/>
+        </hashTree>
+      </hashTree>
+
+      <PostThreadGroup guiclass="PostThreadGroupGui" testclass="PostThreadGroup" testname="99 Kapanis - bakiye tutarliligi kontrolu">
+        <intProp name="ThreadGroup.num_threads">1</intProp>
+        <intProp name="ThreadGroup.ramp_time">1</intProp>
+        <boolProp name="ThreadGroup.same_user_on_next_iteration">true</boolProp>
+        <stringProp name="ThreadGroup.on_sample_error">continue</stringProp>
+        <elementProp name="ThreadGroup.main_controller" elementType="LoopController" guiclass="LoopControlPanel" testclass="LoopController" testname="Loop Controller">
+          <stringProp name="LoopController.loops">1</stringProp>
+          <boolProp name="LoopController.continue_forever">false</boolProp>
+        </elementProp>
+      </PostThreadGroup>
+      <hashTree>
+        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="99a Hesap D sorgula (GET)">
+          <stringProp name="HTTPSampler.path">${__P(basePath,)}/api/accounts/${__P(accD,YOK)}</stringProp>
+          <stringProp name="HTTPSampler.method">GET</stringProp>
+          <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+          <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+          <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables">
+            <collectionProp name="Arguments.arguments"/>
+          </elementProp>
+        </HTTPSamplerProxy>
+        <hashTree>
+          <JSR223PostProcessor guiclass="TestBeanGUI" testclass="JSR223PostProcessor" testname="Yaniti sakla">
+            <stringProp name="scriptLanguage">groovy</stringProp>
+            <stringProp name="parameters">hesapD</stringProp>
+            <stringProp name="filename"></stringProp>
+            <stringProp name="cacheKey">true</stringProp>
+            <stringProp name="script">vars.put(args[0], prev.getResponseDataAsString())</stringProp>
+          </JSR223PostProcessor>
+          <hashTree/>
+        </hashTree>
+        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="99b Hesap D islem gecmisi (GET)">
+          <stringProp name="HTTPSampler.path">${__P(basePath,)}/api/accounts/${__P(accD,YOK)}/transactions</stringProp>
+          <stringProp name="HTTPSampler.method">GET</stringProp>
+          <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+          <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+          <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables">
+            <collectionProp name="Arguments.arguments"/>
+          </elementProp>
+        </HTTPSamplerProxy>
+        <hashTree>
+          <JSR223PostProcessor guiclass="TestBeanGUI" testclass="JSR223PostProcessor" testname="Yaniti sakla">
+            <stringProp name="scriptLanguage">groovy</stringProp>
+            <stringProp name="parameters">gecmisD</stringProp>
+            <stringProp name="filename"></stringProp>
+            <stringProp name="cacheKey">true</stringProp>
+            <stringProp name="script">vars.put(args[0], prev.getResponseDataAsString())</stringProp>
+          </JSR223PostProcessor>
+          <hashTree/>
+        </hashTree>
+        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="99c Hesap A sorgula (GET)">
+          <stringProp name="HTTPSampler.path">${__P(basePath,)}/api/accounts/${__P(accA,YOK)}</stringProp>
+          <stringProp name="HTTPSampler.method">GET</stringProp>
+          <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+          <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+          <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables">
+            <collectionProp name="Arguments.arguments"/>
+          </elementProp>
+        </HTTPSamplerProxy>
+        <hashTree>
+          <JSR223PostProcessor guiclass="TestBeanGUI" testclass="JSR223PostProcessor" testname="Yaniti sakla">
+            <stringProp name="scriptLanguage">groovy</stringProp>
+            <stringProp name="parameters">hesapA</stringProp>
+            <stringProp name="filename"></stringProp>
+            <stringProp name="cacheKey">true</stringProp>
+            <stringProp name="script">vars.put(args[0], prev.getResponseDataAsString())</stringProp>
+          </JSR223PostProcessor>
+          <hashTree/>
+        </hashTree>
+        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="99c Hesap B sorgula (GET)">
+          <stringProp name="HTTPSampler.path">${__P(basePath,)}/api/accounts/${__P(accB,YOK)}</stringProp>
+          <stringProp name="HTTPSampler.method">GET</stringProp>
+          <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+          <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+          <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables">
+            <collectionProp name="Arguments.arguments"/>
+          </elementProp>
+        </HTTPSamplerProxy>
+        <hashTree>
+          <JSR223PostProcessor guiclass="TestBeanGUI" testclass="JSR223PostProcessor" testname="Yaniti sakla">
+            <stringProp name="scriptLanguage">groovy</stringProp>
+            <stringProp name="parameters">hesapB</stringProp>
+            <stringProp name="filename"></stringProp>
+            <stringProp name="cacheKey">true</stringProp>
+            <stringProp name="script">vars.put(args[0], prev.getResponseDataAsString())</stringProp>
+          </JSR223PostProcessor>
+          <hashTree/>
+        </hashTree>
+        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="99c Hesap A islem gecmisi (GET)">
+          <stringProp name="HTTPSampler.path">${__P(basePath,)}/api/accounts/${__P(accA,YOK)}/transactions</stringProp>
+          <stringProp name="HTTPSampler.method">GET</stringProp>
+          <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+          <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+          <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables">
+            <collectionProp name="Arguments.arguments"/>
+          </elementProp>
+        </HTTPSamplerProxy>
+        <hashTree>
+          <JSR223PostProcessor guiclass="TestBeanGUI" testclass="JSR223PostProcessor" testname="Yaniti sakla">
+            <stringProp name="scriptLanguage">groovy</stringProp>
+            <stringProp name="parameters">gecmisA</stringProp>
+            <stringProp name="filename"></stringProp>
+            <stringProp name="cacheKey">true</stringProp>
+            <stringProp name="script">vars.put(args[0], prev.getResponseDataAsString())</stringProp>
+          </JSR223PostProcessor>
+          <hashTree/>
+        </hashTree>
+        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="99c Hesap B islem gecmisi (GET)">
+          <stringProp name="HTTPSampler.path">${__P(basePath,)}/api/accounts/${__P(accB,YOK)}/transactions</stringProp>
+          <stringProp name="HTTPSampler.method">GET</stringProp>
+          <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+          <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+          <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables">
+            <collectionProp name="Arguments.arguments"/>
+          </elementProp>
+        </HTTPSamplerProxy>
+        <hashTree>
+          <JSR223PostProcessor guiclass="TestBeanGUI" testclass="JSR223PostProcessor" testname="Yaniti sakla">
+            <stringProp name="scriptLanguage">groovy</stringProp>
+            <stringProp name="parameters">gecmisB</stringProp>
+            <stringProp name="filename"></stringProp>
+            <stringProp name="cacheKey">true</stringProp>
+            <stringProp name="script">vars.put(args[0], prev.getResponseDataAsString())</stringProp>
+          </JSR223PostProcessor>
+          <hashTree/>
+        </hashTree>
+        <JSR223Sampler guiclass="TestBeanGUI" testclass="JSR223Sampler" testname="99d Tutarlilik sonucu">
+          <stringProp name="scriptLanguage">groovy</stringProp>
+          <stringProp name="parameters"></stringProp>
+          <stringProp name="filename"></stringProp>
+          <stringProp name="cacheKey">true</stringProp>
+          <stringProp name="script">import groovy.json.JsonSlurper
+
+def js = new JsonSlurper()
+def bd = { x -&gt; new BigDecimal(x.toString()) }
+def tl = { BigDecimal x -&gt; x.setScale(2, java.math.RoundingMode.HALF_UP).toPlainString() }
+def say = { String k -&gt; props.get(k) == null ? 0L : props.get(k).get() }
+
+BigDecimal amt = bd(props.getProperty('amount', '10'))
+int threads = props.getProperty('threads', '50') as int
+int loops = props.getProperty('loops', '20') as int
+long gonderilen = (long) threads * loops
+
+long okDep = say('okDeposit'), failDep = say('failDeposit')
+long okAB = say('okAB'), failAB = say('failAB'), okBA = say('okBA'), failBA = say('failBA')
+def hataKodlari = (props.get('failCodes') ?: []).countBy { it }
+
+def satir = []
+boolean tutarli = true
+
+// ---- 1) Ayni hesaba eszamanli para yatirma ----
+BigDecimal d0 = bd(props.getProperty('balD0', '0'))
+def hesapD = js.parseText(vars.get('hesapD') ?: '{}')
+def gecmisD = js.parseText(vars.get('gecmisD') ?: '[]')
+BigDecimal d1 = bd(hesapD.balance ?: 0)
+BigDecimal dBeklenen = d0 + amt * okDep
+BigDecimal dFark = dBeklenen - d1
+def depKayit = gecmisD.findAll { it.type == 'DEPOSIT' }
+BigDecimal depKayitToplam = depKayit.inject(BigDecimal.ZERO) { s, t -&gt; s + bd(t.amount) }
+int depKayitSayisi = depKayit.size()
+int tekrarBalanceAfter = depKayitSayisi - depKayit.collect { tl(bd(it.balanceAfter)) }.unique().size()
+def yanitBakiyeleri = (props.get('depositBalances') ?: []).collect { tl(bd(it)) }
+int tekrarYanit = yanitBakiyeleri.size() - yanitBakiyeleri.unique(false).size()
+boolean dTamam = dFark.signum() == 0 &amp;&amp; tekrarBalanceAfter == 0 &amp;&amp; tekrarYanit == 0
+tutarli = tutarli &amp;&amp; dTamam
+
+satir &lt;&lt; '[1] AYNI HESABA ESZAMANLI PARA YATIRMA (hesap D=' + props.getProperty('accD', 'YOK') + ')'
+satir &lt;&lt; '  Gonderilen yatirma istegi        : ' + gonderilen + ' (' + threads + ' thread x ' + loops + ' tur, her biri ' + tl(amt) + ' TL)'
+satir &lt;&lt; '  HTTP 200 / diger                 : ' + okDep + ' / ' + failDep
+satir &lt;&lt; '  Baslangic bakiyesi               : ' + tl(d0)
+satir &lt;&lt; '  Beklenen son bakiye              : ' + tl(dBeklenen) + '  (= baslangic + ' + okDep + ' x ' + tl(amt) + ')'
+satir &lt;&lt; '  Gerceklesen son bakiye           : ' + tl(d1)
+satir &lt;&lt; '  Fark (beklenen - gerceklesen)    : ' + tl(dFark) + ' TL  (~' + (amt.signum() == 0 ? 0 : dFark.divide(amt, 0, java.math.RoundingMode.HALF_UP)) + ' yatirma kayboldu)'
+satir &lt;&lt; '  Islem gecmisinde DEPOSIT kaydi   : ' + depKayitSayisi + ' kayit, toplam ' + tl(depKayitToplam) + ' TL'
+satir &lt;&lt; '  Ayni balanceAfter tasiyan kayit  : ' + tekrarBalanceAfter + '  (sirali yurutmede 0 olmali)'
+satir &lt;&lt; '  Ayni bakiyeyi donen 200 yaniti   : ' + tekrarYanit + '  (sirali yurutmede 0 olmali)'
+satir &lt;&lt; '  SONUC                            : ' + (dTamam ? 'TUTARLI' : 'TUTARSIZ')
+satir &lt;&lt; ''
+
+// ---- 2) Ayni iki hesap arasinda eszamanli transfer ----
+BigDecimal a0 = bd(props.getProperty('balA0', '0')), b0 = bd(props.getProperty('balB0', '0'))
+def hesapA = js.parseText(vars.get('hesapA') ?: '{}')
+def hesapB = js.parseText(vars.get('hesapB') ?: '{}')
+def gecmisA = js.parseText(vars.get('gecmisA') ?: '[]')
+def gecmisB = js.parseText(vars.get('gecmisB') ?: '[]')
+BigDecimal a1 = bd(hesapA.balance ?: 0), b1 = bd(hesapB.balance ?: 0)
+BigDecimal aBeklenen = a0 - amt * okAB + amt * okBA
+BigDecimal bBeklenen = b0 + amt * okAB - amt * okBA
+BigDecimal toplam0 = a0 + b0, toplam1 = a1 + b1
+int trKayitA = gecmisA.count { it.type == 'TRANSFER' }
+int trKayitB = gecmisB.count { it.type == 'TRANSFER' }
+long okTr = okAB + okBA
+boolean tTamam = aBeklenen.compareTo(a1) == 0 &amp;&amp; bBeklenen.compareTo(b1) == 0 &amp;&amp; toplam0.compareTo(toplam1) == 0
+tutarli = tutarli &amp;&amp; tTamam
+
+satir &lt;&lt; '[2] AYNI IKI HESAP ARASINDA ESZAMANLI TRANSFER (A=' + props.getProperty('accA', 'YOK') + ', B=' + props.getProperty('accB', 'YOK') + ')'
+satir &lt;&lt; '  Gonderilen transfer istegi       : ' + gonderilen + ' (cift threadler A-&gt;B, tek threadler B-&gt;A, her biri ' + tl(amt) + ' TL)'
+satir &lt;&lt; '  HTTP 200  A-&gt;B / B-&gt;A            : ' + okAB + ' / ' + okBA + '   diger: ' + (failAB + failBA)
+satir &lt;&lt; '  A: baslangic / beklenen / gercek : ' + tl(a0) + ' / ' + tl(aBeklenen) + ' / ' + tl(a1)
+satir &lt;&lt; '  B: baslangic / beklenen / gercek : ' + tl(b0) + ' / ' + tl(bBeklenen) + ' / ' + tl(b1)
+satir &lt;&lt; '  A+B toplami baslangic / son      : ' + tl(toplam0) + ' / ' + tl(toplam1) + '  (fark ' + tl(toplam1 - toplam0) + ' TL; korunmali)'
+satir &lt;&lt; '  TRANSFER kaydi A / B             : ' + trKayitA + ' / ' + trKayitB + '  (basarili transfer: ' + okTr + ')'
+satir &lt;&lt; '  SONUC                            : ' + (tTamam ? 'TUTARLI' : 'TUTARSIZ')
+satir &lt;&lt; ''
+satir &lt;&lt; 'Basarisiz istek kodlari           : ' + (hataKodlari ?: 'yok')
+satir &lt;&lt; 'GENEL SONUC                       : ' + (tutarli ? 'TUTARLI - bakiye kaybi gozlenmedi' : 'TUTARSIZ - eszamanli islemlerde bakiye kaybi/fazlasi var')
+
+String hedef = props.getProperty('protocol', 'http') + '://' + props.getProperty('host', 'localhost') + ':' + props.getProperty('port', '8080')
+String zaman = new Date().format('yyyy-MM-dd HH:mm:ss')
+String metin = 'ESZAMANLILIK DENEYI SONUCU\nTarih : ' + zaman + '\nHedef : ' + hedef + ' (basePath gizlendi)\n\n' + satir.join('\n') + '\n'
+
+log.info('\n' + metin)
+SampleResult.setResponseData(metin, 'UTF-8')
+SampleResult.setDataType(org.apache.jmeter.samplers.SampleResult.TEXT)
+if (!tutarli) {
+    SampleResult.setSuccessful(false)
+    SampleResult.setResponseCode('TUTARSIZ')
+    SampleResult.setResponseMessage('Bakiye tutarsiz: D farki ' + tl(dFark) + ' TL; A+B farki ' + tl(toplam1 - toplam0) + ' TL')
+}
+
+// Komut satirinda kos-cli.ps1 klasoru verir; GUI'den calistirilinca plan klasorundeki sonuclar/ altina yazilir.
+String klasor = props.getProperty('sonucKlasoru') ?: new File(org.apache.jmeter.services.FileServer.getFileServer().getBaseDir(),
+        'sonuclar/eszamanlilik-gui-' + new Date().format('yyyyMMdd-HHmmss')).path
+if (klasor) {
+    new File(klasor).mkdirs()
+    new File(klasor, 'eszamanlilik-sonuc.txt').write(metin, 'UTF-8')
+    File ozet = new File(props.getProperty('ozetDosyasi', new File(klasor, 'eszamanlilik-ozet.csv').path))
+    if (!ozet.exists()) {
+        ozet.write('tarih,hedef,threads,loops,tutar,yatirma_gonderilen,yatirma_200,yatirma_hata,d_baslangic,d_beklenen,d_gerceklesen,d_fark_tl,d_tekrar_balanceAfter,d_tekrar_yanit,transfer_gonderilen,transfer_200_AB,transfer_200_BA,transfer_hata,a_beklenen,a_gerceklesen,b_beklenen,b_gerceklesen,toplam_baslangic,toplam_son,sonuc\n', 'UTF-8')
+    }
+    ozet.append([zaman, hedef, threads, loops, tl(amt), gonderilen, okDep, failDep, tl(d0), tl(dBeklenen), tl(d1), tl(dFark),
+                 tekrarBalanceAfter, tekrarYanit, gonderilen, okAB, okBA, failAB + failBA, tl(aBeklenen), tl(a1), tl(bBeklenen), tl(b1),
+                 tl(toplam0), tl(toplam1), (tutarli ? 'TUTARLI' : 'TUTARSIZ')].join(',') + '\n', 'UTF-8')
+}
+</stringProp>
+        </JSR223Sampler>
+        <hashTree/>
+        <ResultCollector guiclass="ViewResultsFullVisualizer" testclass="ResultCollector" testname="View Results Tree (sonuc burada)">
+          <boolProp name="ResultCollector.error_logging">false</boolProp>
+          <objProp>
+            <name>saveConfig</name>
+            <value class="SampleSaveConfiguration">
+              <time>true</time>
+              <latency>true</latency>
+              <timestamp>true</timestamp>
+              <success>true</success>
+              <label>true</label>
+              <code>true</code>
+              <message>true</message>
+              <threadName>true</threadName>
+              <dataType>true</dataType>
+              <encoding>false</encoding>
+              <assertions>true</assertions>
+              <subresults>true</subresults>
+              <responseData>false</responseData>
+              <samplerData>false</samplerData>
+              <xml>false</xml>
+              <fieldNames>true</fieldNames>
+              <responseHeaders>false</responseHeaders>
+              <requestHeaders>false</requestHeaders>
+              <responseDataOnError>false</responseDataOnError>
+              <saveAssertionResultsFailureMessage>true</saveAssertionResultsFailureMessage>
+              <assertionsResultsToSave>0</assertionsResultsToSave>
+              <bytes>true</bytes>
+              <sentBytes>true</sentBytes>
+              <url>false</url>
+              <threadCounts>true</threadCounts>
+              <idleTime>true</idleTime>
+              <connectTime>true</connectTime>
+            </value>
+          </objProp>
+          <stringProp name="filename"></stringProp>
+        </ResultCollector>
+        <hashTree/>
+      </hashTree>
+
+      <ResultCollector guiclass="StatVisualizer" testclass="ResultCollector" testname="Aggregate Report">
+        <boolProp name="ResultCollector.error_logging">false</boolProp>
+        <objProp>
+          <name>saveConfig</name>
+          <value class="SampleSaveConfiguration">
+            <time>true</time>
+            <latency>true</latency>
+            <timestamp>true</timestamp>
+            <success>true</success>
+            <label>true</label>
+            <code>true</code>
+            <message>true</message>
+            <threadName>true</threadName>
+            <dataType>true</dataType>
+            <encoding>false</encoding>
+            <assertions>true</assertions>
+            <subresults>true</subresults>
+            <responseData>false</responseData>
+            <samplerData>false</samplerData>
+            <xml>false</xml>
+            <fieldNames>true</fieldNames>
+            <responseHeaders>false</responseHeaders>
+            <requestHeaders>false</requestHeaders>
+            <responseDataOnError>false</responseDataOnError>
+            <saveAssertionResultsFailureMessage>true</saveAssertionResultsFailureMessage>
+            <assertionsResultsToSave>0</assertionsResultsToSave>
+            <bytes>true</bytes>
+            <sentBytes>true</sentBytes>
+            <url>false</url>
+            <threadCounts>true</threadCounts>
+            <idleTime>true</idleTime>
+            <connectTime>true</connectTime>
+          </value>
+        </objProp>
+        <stringProp name="filename"></stringProp>
+      </ResultCollector>
+      <hashTree/>
+    </hashTree>
+  </hashTree>
+</jmeterTestPlan>

@@ -358,6 +358,68 @@
       ]
     },
     {
+      "name": "09b Islem Gecmisi - transactions ucu (GET /api/transactions/{no})",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/transactions/{{hesapNo}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "transactions",
+            "{{hesapNo}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// API.md: GET /api/transactions/{accountNumber} - hesabin islem gecmisi (09 ile ayni veri, ayri uc).",
+              "pm.test(\"200 OK\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"dizi doner ve bos degil\", function () { var j = pm.response.json(); pm.expect(j).to.be.an(\"array\"); pm.expect(j.length).to.be.above(0); });",
+              "pm.test(\"tum kayitlar bu hesaba ait\", function () { pm.response.json().forEach(function (t) { pm.expect(t.accountNumber).to.eql(pm.environment.get(\"hesapNo\")); }); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09c HATA ornegi: Olmayan hesabin islem gecmisi (beklenen 404)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/transactions/9999999999",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "transactions",
+            "9999999999"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// R-10.2: olmayan hesap icin islem gecmisi istegi 404 donmeli.",
+              "pm.test(\"404 bekleniyor\", function () { pm.response.to.have.status(404); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
       "name": "10 Faiz Uygula (interest)",
       "request": {
         "method": "POST",

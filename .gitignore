@@ -26,3 +26,7 @@ token.txt
 docs/ekstra-testler-notu.md
 performans/calistir-canli.bat
 .claude
+# JMeter ham sonuclari: sikistirilmis hali (sonuc.jtl.gz) commit edilir
+performans/sonuclar/**/sonuc.jtl
+# JMeter HTML raporlari: jmeter -g sonuc.jtl -o <klasor> ile yeniden uretilebilir
+performans/sonuclar/**/html-rapor/
