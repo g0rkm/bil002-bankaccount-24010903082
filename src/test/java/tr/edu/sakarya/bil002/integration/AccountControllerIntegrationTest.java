@@ -229,6 +229,16 @@ class AccountControllerIntegrationTest {
     }
 
     @Test
+    void getAllAccounts_desteklenmeyenFormat_406Donmeli() throws Exception {
+        // API.md bu uç için iş kuralı hatası tanımlamaz; controller yalnızca JSON üretir
+        // (produces = application/json). XML yanıt istemek hatalı istektir => 406 Not Acceptable.
+        // İstemci JSON kabul etmediğinden hata gövdesi yazılamaz; yalnızca durum kodu doğrulanır.
+        // Endpoint: GET /api/accounts.
+        mockMvc.perform(get("/api/accounts").accept(MediaType.APPLICATION_XML))
+                .andExpect(status().isNotAcceptable());
+    }
+
+    @Test
     void withdraw_basarili_200Donmeli() throws Exception {
         // R-3.6 + API.md: Geçerli çekim => 200 OK + güncel hesap.
         // Endpoint: POST /api/accounts/{n}/withdraw. 300 < 1000 (yeterli) ve < günlük limit.
